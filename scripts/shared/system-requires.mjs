@@ -1,5 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 
+/** Code two or more systems share; a folder of `systems/` that is not a system */
+export const SHARED_DIR = '_shared';
+
+export const isSystemDir = (name) => name !== SHARED_DIR;
+
 export const parseRequires = (source) => {
     const body = /\brequires:\s*\[([^\]]*)\]/.exec(source)?.[1] ?? '';
 

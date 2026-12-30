@@ -3,8 +3,8 @@ import type { Ruleset, Translator } from '@/lib/utils/battle/kit';
 import { calculateAttackBonus } from '@/lib/utils/systems-kit/battle';
 import { rollAttackDamage } from '@/lib/utils/systems-kit/battle';
 import { ContentError } from '@/lib/utils/systems-kit/rules';
+import { rollD20WithMode } from '@/systems/_shared/rules/d20roll/roll-d20';
 import { rollCheck } from '@/systems/d20/rules/checks/roll-check';
-import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
 import { rollSave } from '@/systems/d20/rules/saves/roll-save';
 import type { BattleParticipant } from '@/types/battle';
 import type {

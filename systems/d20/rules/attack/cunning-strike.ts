@@ -26,7 +26,7 @@ import type {
     RuleSystemAttackHooks,
 } from '@/lib/utils/rules/systems/types';
 import { effectCover } from '@/lib/utils/systems-kit/battle';
-import { adjustSpellAttack } from '@/systems/d20/rules/dice/roll-mods';
+import { adjustSpellAttack } from '@/systems/_shared/rules/d20roll/roll-mods';
 import type { BattleParticipant } from '@/types/battle';
 import type { TextRef } from '@/types/text';
 

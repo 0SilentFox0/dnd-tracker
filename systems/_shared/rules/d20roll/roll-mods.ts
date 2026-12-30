@@ -1,3 +1,4 @@
+import type { ABILITY_KEYS } from '@/lib/constants/abilities';
 import {
     attackKindOf,
     attackSourceOf,
@@ -13,7 +14,6 @@ import type {
     ResolveAttackCtx,
     SpellAttackAdjustCtx,
 } from '@/lib/utils/rules/systems/types';
-import type { RollModifier } from '@/systems/d20/rules/ability-effects';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
@@ -22,6 +22,19 @@ import type { LogLine } from '@/types/text';
 type Ruleset = ResolveAttackCtx['rules'];
 
 export type RollModRoll = 'attack' | 'save' | 'check' | 'damage';
+
+export interface RollModifier {
+    kind: 'rollModifier';
+    roll: RollModRoll | 'd20';
+    mode: 'reroll' | 'keepHigher' | 'floor' | 'missToHit' | 'addDice';
+    below?: number;
+    min?: number;
+    maxMiss?: number;
+    dice?: string;
+    checkAbility?: (typeof ABILITY_KEYS)[number];
+    target?: 'self' | 'allAllies' | 'allEnemies';
+    rangeFeet?: number;
+}
 
 export interface RollModEntry {
     effect: RollModifier;

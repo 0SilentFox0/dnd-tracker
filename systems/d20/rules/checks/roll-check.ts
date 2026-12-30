@@ -9,11 +9,11 @@ import {
 } from '@/lib/utils/battle/kit';
 import { skillAbility, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { CheckRollInput, CheckRollResult, CheckSubject, D20Mode } from '@/lib/utils/systems-kit/battle';
-import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
+import { rollD20WithMode } from '@/systems/_shared/rules/d20roll/roll-d20';
 import {
     applyD20RollMods,
     rollModsFor,
-} from '@/systems/d20/rules/dice/roll-mods';
+} from '@/systems/_shared/rules/d20roll/roll-mods';
 import {
     armorPenalty,
     armorPenaltyAffects,

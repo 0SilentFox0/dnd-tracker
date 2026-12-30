@@ -14,7 +14,7 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import { autoCritsAdjacent } from '@/lib/utils/systems-kit/battle';
 import { cancelCritIfImmune } from '@/lib/utils/systems-kit/battle';
-import { adjustAttackRoll } from '@/systems/d20/rules/dice/roll-mods';
+import { adjustAttackRoll } from '@/systems/_shared/rules/d20roll/roll-mods';
 import type { LogLine, TextRef } from '@/types/text';
 
 const rollMode = (second: NonNullable<AttackRollResult['secondRoll']>) =>

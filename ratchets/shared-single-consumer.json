@@ -1,0 +1,10 @@
+[
+    {
+        "file": "systems/_shared/rules/d20roll/roll-d20.ts",
+        "consumer": "d20"
+    },
+    {
+        "file": "systems/_shared/rules/d20roll/roll-mods.ts",
+        "consumer": "d20"
+    }
+]

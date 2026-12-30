@@ -725,7 +725,7 @@ A player cannot pick an enemy that fog, darkness or a maze hides, by any action 
 ## Точки кидка й модифікатори (Ч6a/6b покриття здібностей)
 
 Дані й схеми — [abilities.md](abilities.md#кидки-й-тести-ч6a6b-покриття-здібностей).
-- **Точки кидка d20:** влучання (`attack`), кубики шкоди зброї (`damage`), рятівні кидки й перевірки (`save`/`check`) беруть `rollModsFor` (`systems/d20/rules/dice/roll-mods.ts`) і застосовують `applyD20RollMods`/`applyDamageRollMods` (кубики шкоди — `damage-roll-mods.ts` поруч).
+- **Точки кидка d20:** влучання (`attack`), кубики шкоди зброї (`damage`), рятівні кидки й перевірки (`save`/`check`) беруть `rollModsFor` (`systems/_shared/rules/d20roll/roll-mods.ts`) і застосовують `applyD20RollMods`/`applyDamageRollMods` (кубики шкоди — `damage-roll-mods.ts` поруч).
 - **`adjustDamageDice` / `adjustSpellAttack`:** хуки правил системи (`ResolveAttackCtx`) — кидок кубиків шкоди зброї й заклинальної атаки проходять через модифікатори; позаочерговий кидок зброї теж.
 - **`RollModUse` / `applyRollUses`:** застосований лімітований модифікатор повертає `uses`, їх записує `applyRollUses` у `usage` власника здібності; без змін результату витрати немає.
 - **Сейв-викликачі без лімітованих модифікаторів:** hit-rider, fire-burst, mastery, cunning-strike, grapple (немає `round`) — `rollModsFor` без `round` пропускає лімітовані; `save-ends` фіксує ліміт лише для повернутого учасника.

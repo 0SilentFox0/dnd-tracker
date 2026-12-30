@@ -18,8 +18,10 @@ import {
 import {
     baseSurfaces,
     foreignSystemGroup,
+    isSystemDir,
     readKind,
     readRequires,
+    SHARED_DIR,
 } from './scripts/shared/system-requires.mjs';
 import {
     RAW_CONTROL_FILES,
@@ -132,7 +134,7 @@ const MODE_IMPORT_PATTERN = {
 const SYSTEM_IDS = readdirSync(new URL('./systems', import.meta.url), {
     withFileTypes: true,
 })
-    .filter((d) => d.isDirectory())
+    .filter((d) => d.isDirectory() && isSystemDir(d.name))
     .map((d) => d.name);
 
 const SYSTEM_ROOTS = [
@@ -191,6 +193,11 @@ const SYSTEM_ZONE_PATTERN = {
     group: ['@/systems/*', '@/systems/**'],
     message:
         'Система — лише через реєстри (D38): корені SYSTEM_ROOTS або ratchets/system-imports-exempt.json',
+};
+
+const SHARED_ZONE_PATTERN = {
+    group: [`@/systems/${SHARED_DIR}`, `@/systems/${SHARED_DIR}/**`],
+    message: 'systems/_shared is for systems only; core takes nothing from it',
 };
 
 const SYSTEM_KIT_RULE = {
@@ -803,7 +810,7 @@ const eslintConfig = defineConfig([
             ],
         },
     },
-    ...SYSTEM_IDS.flatMap(SYSTEM_LAYERS),
+    ...[...SYSTEM_IDS, SHARED_DIR].flatMap(SYSTEM_LAYERS),
     {
         files: ['components/battle/modes/**/*.{ts,tsx}'],
         ignores: ['**/__tests__/**'],
@@ -844,6 +851,29 @@ const eslintConfig = defineConfig([
         },
         rules: {
             'systems/zone': ['error', { patterns: [SYSTEM_ZONE_PATTERN] }],
+        },
+    },
+    {
+        // Unlike `systems/zone`, the system roots get no exception
+        files: [
+            'app/**/*.{ts,tsx}',
+            'components/**/*.{ts,tsx}',
+            'lib/**/*.{ts,tsx}',
+            'types/**/*.{ts,tsx}',
+            'scripts/**/*.{ts,tsx}',
+        ],
+        ignores: [
+            '**/__tests__/**',
+            '**/*.test.{ts,tsx}',
+            'scripts/templates/systems/**',
+        ],
+        plugins: {
+            shared: {
+                rules: { zone: builtinRules.get('no-restricted-imports') },
+            },
+        },
+        rules: {
+            'shared/zone': ['error', { patterns: [SHARED_ZONE_PATTERN] }],
         },
     },
     {

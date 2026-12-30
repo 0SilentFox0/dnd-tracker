@@ -10,13 +10,13 @@ import { recordUse } from '@/lib/utils/abilities/engine/core/run/usage';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { applyDamageRollMods } from '@/systems/d20/rules/dice/damage-roll-mods';
 import {
     applyD20RollMods,
     type RollModEntry,
     type RollModRoll,
     rollModsFor,
-} from '@/systems/d20/rules/dice/roll-mods';
+} from '@/systems/_shared/rules/d20roll/roll-mods';
+import { applyDamageRollMods } from '@/systems/d20/rules/dice/damage-roll-mods';
 import type { BattleParticipant } from '@/types/battle';
 
 const rules = { ...DEFAULT_RULES, system: { key: 'd20' } } as Ruleset;
