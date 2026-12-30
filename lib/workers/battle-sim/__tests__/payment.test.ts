@@ -8,7 +8,8 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { chooseMove } from '@/lib/utils/battle/simulation/tactics';
 import { copyKey, MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import { DEFAULT_PRICES } from '@/lib/utils/rules/magic-layers/defaults';
-import { actionsOf, Table } from '@/lib/workers/battle-sim/table';
+import { actionsOf } from '@/lib/workers/battle-sim/actions';
+import { Table } from '@/lib/workers/battle-sim/table';
 import type { BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
 

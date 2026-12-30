@@ -125,7 +125,7 @@ export async function namedPicks(
     campaignId: string,
     enemies: Exclude<SimulationRequest['enemies'], { from: 'auto' }>
 ): Promise<EnemyPick[]> {
-    const picks =
+    const picks: EnemyPick[] =
         enemies.from === 'list'
             ? enemies.units
             : await battlePicks(campaignId, enemies.battleId);
