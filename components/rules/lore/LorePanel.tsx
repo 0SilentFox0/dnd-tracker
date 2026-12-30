@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Eye } from 'lucide-react';
@@ -21,15 +22,17 @@ import {
 } from '@/lib/hooks/campaign-lore';
 import { useConfirm } from '@/lib/hooks/common';
 import { useRichPageImage } from '@/lib/hooks/world';
-import { cn } from '@/lib/utils';
 import type { CampaignLore } from '@/types/campaign/lore';
 
 export function LorePanel({
     campaignId,
     active,
+    statusSlot,
 }: {
     campaignId: string;
     active: boolean;
+    /** Where the page header shows that the text saves by itself */
+    statusSlot: HTMLElement | null;
 }) {
     const saving = useCampaignLoreSaving(campaignId);
 
@@ -55,7 +58,12 @@ export function LorePanel({
         return <LoadingState variant="form" count={1} />;
 
     return (
-        <LoreDesk campaignId={campaignId} lore={lore.data} active={active} />
+        <LoreDesk
+            campaignId={campaignId}
+            lore={lore.data}
+            active={active}
+            statusSlot={statusSlot}
+        />
     );
 }
 
@@ -63,12 +71,16 @@ function LoreDesk({
     campaignId,
     lore,
     active,
+    statusSlot,
 }: {
     campaignId: string;
     lore: CampaignLore;
     active: boolean;
+    statusSlot: HTMLElement | null;
 }) {
     const t = useTranslations('ruleBook.lore');
+
+    const tDraft = useTranslations('richPage.draft');
 
     const confirm = useConfirm();
 
@@ -158,19 +170,28 @@ function LoreDesk({
                     <p className="text-hud-muted">{t('editor.empty')}</p>
                 )}
             </div>
-            {/* a lost save must be seen from anywhere in a long chapter */}
-            <div
-                data-float-bar={stuck ? 'page' : undefined}
-                className={cn(
-                    stuck &&
-                        'sticky bottom-[var(--rail-bottom-active,0px)] z-20 rounded-lg bg-hud-page'
+            {active &&
+                statusSlot &&
+                !stuck &&
+                createPortal(
+                    <p role="status" className="text-sm text-hud-muted">
+                        {t('editor.autosave', { state: tDraft(status.state) })}
+                    </p>,
+                    statusSlot
                 )}
-            >
-                <DraftSaveStatus
-                    status={status}
-                    reload={() => void reload()}
-                />
-            </div>
+            {/* a lost save must be seen from anywhere in a long chapter */}
+            {stuck && (
+                <div
+                    data-float-bar="page"
+                    className="sticky bottom-[var(--rail-bottom-active,0px)] z-20 rounded-lg bg-hud-page"
+                >
+                    <DraftSaveStatus
+                        status={status}
+                        reload={() => void reload()}
+                        retry={() => void flush()}
+                    />
+                </div>
+            )}
         </div>
     );
 }

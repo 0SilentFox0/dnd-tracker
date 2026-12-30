@@ -2,6 +2,7 @@
   "draft": {
     "notSaved": "Could not save. Retrying on the next change",
     "reloadFailed": "Could not reload the page",
+    "retry": "Try again",
     "conflict": "This page was changed elsewhere. Reload to continue editing",
     "reload": "Reload",
     "saved": "Saved",

@@ -79,7 +79,11 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+let slot: HTMLElement;
+
 const open = async () => {
+    slot = document.body.appendChild(document.createElement('div'));
+
     const client = new QueryClient({
         defaultOptions: { queries: { retry: false } },
     });
@@ -87,7 +91,11 @@ const open = async () => {
     const tree = (active: boolean) => (
         <QueryClientProvider client={client}>
             <ConfirmProvider>
-                <LorePanel campaignId="c1" active={active} />
+                <LorePanel
+                    campaignId="c1"
+                    active={active}
+                    statusSlot={slot}
+                />
             </ConfirmProvider>
         </QueryClientProvider>
     );
@@ -178,6 +186,29 @@ describe('LorePanel', () => {
             await screen.findByText(/ruleBook\.lore\.editor\.removeHint/)
         ).toBeTruthy();
         expect(rows()).toHaveLength(LORE_TEMPLATES.length - 1);
+    });
+
+    it('tells in the header that it saves, and saves again on request', async () => {
+        api.save.mockRejectedValueOnce(new ApiError('down', 500, '/lore'));
+
+        const { leave } = await open();
+
+        expect(within(slot).getByRole('status').textContent).toBe(
+            'ruleBook.lore.editor.autosave'
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'ruleBook.lore.editor.down' })
+        );
+        leave();
+
+        fireEvent.click(
+            await screen.findByRole('button', {
+                name: 'richPage.draft.retry',
+            })
+        );
+
+        await waitFor(() => expect(api.save).toHaveBeenCalledTimes(2));
     });
 
     it('stops on a conflict and keeps the local text until a confirmed reload', async () => {
