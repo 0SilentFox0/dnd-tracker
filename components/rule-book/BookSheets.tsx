@@ -24,6 +24,8 @@ export function BookSheets({
         paging: { pages: PageRange[]; page: number };
         pieces: Piece[];
         view: (piece: Piece) => ReactNode;
+        /** The lore chapter a page continues */
+        runningOf: (first: number) => string | undefined;
     };
     turns: { back: (() => void) | undefined; forward: (() => void) | undefined };
 }) {
@@ -33,6 +35,7 @@ export function BookSheets({
         id,
         pieces,
         view,
+        runningOf,
         paging: { pages, page },
     } = section;
 
@@ -44,6 +47,21 @@ export function BookSheets({
                 {pieces.slice(range.from, range.to).map(view)}
             </FitPage>
         ) : null;
+    };
+
+    const numberOf = (at: number) => {
+        const first = pieces[pages[at]?.from];
+
+        const running = first && runningOf(first.block);
+
+        return (
+            <>
+                {running && <span className="rb-running">{running}</span>}
+                <span>
+                    {at + 1} / {pages.length}
+                </span>
+            </>
+        );
     };
 
     return (
@@ -61,8 +79,9 @@ export function BookSheets({
                 )
             }
             numbers={{
-                left: page + 1,
-                right: page + 1 < pages.length ? page + 2 : undefined,
+                left: numberOf(page),
+                right:
+                    page + 1 < pages.length ? numberOf(page + 1) : undefined,
             }}
             turning={{
                 ...turns,

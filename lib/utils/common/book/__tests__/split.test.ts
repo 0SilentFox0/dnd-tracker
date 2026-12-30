@@ -108,3 +108,41 @@ describe('splitIntoPieces', () => {
         expect(kept([20, 50, 40, 50])).toEqual([0, 1, 2, 3]);
     });
 });
+
+describe('splitIntoPieces introduction of a list', () => {
+    const measured = (
+        heights: number[],
+        prefixes: Record<number, number[]> = {}
+    ) => ({ gap: 0, heights, prefixes });
+
+    const blocks = [
+        { atoms: 1 },
+        { atoms: 1, introduces: true },
+        { atoms: 4, splitInPlace: true },
+    ];
+
+    const prefixes = { 2: [0, 20, 40, 60, 80] };
+
+    const kept = (heights: number[]) =>
+        splitIntoPieces(blocks, measured(heights, prefixes), 100);
+
+    it('keeps it with the first item and divides the list after it', () => {
+        expect(kept([20, 20, 80])).toEqual([
+            { block: 0, from: 0, to: 1 },
+            { block: 1, from: 0, to: 1, keep: true },
+            { block: 2, from: 0, to: 3 },
+            { block: 2, from: 3, to: 4 },
+        ]);
+    });
+
+    it('counts it in the room of a list that moves to its page', () => {
+        expect(kept([70, 20, 80]).slice(1)).toEqual([
+            { block: 1, from: 0, to: 1, keep: true },
+            { block: 2, from: 0, to: 4 },
+        ]);
+    });
+
+    it('leaves it alone when a page cannot hold it with the first item', () => {
+        expect(kept([20, 90, 80])[1]).toEqual({ block: 1, from: 0, to: 1 });
+    });
+});

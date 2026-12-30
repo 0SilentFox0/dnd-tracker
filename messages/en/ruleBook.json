@@ -1,25 +1,35 @@
 {
-  "title": "Table rules",
+  "title": "Campaign book",
   "card": {
     "gist": "Gist",
     "when": "When",
     "steps": "What to do",
+    "how": "How it works",
     "results": "Result",
     "example": "Example",
     "exact": "Details",
+    "formula": "Exact formula",
     "continued": "continued"
   },
   "screen": {
     "inSection": "In this section",
     "sections": "Sections",
-    "chapter": "Chapter {number}",
+    "chapter": "Part {number}",
     "search": "Search the book",
     "nothing": "Nothing found",
     "more": "{count} more — narrow the search",
     "previous": "Previous page",
     "next": "Next page",
+    "tableBack": "Table: back to the left",
+    "tableForward": "Table: more to the right",
     "close": "Close",
-    "preview": "What players will see"
+    "preview": "What players will see",
+    "playerView": {
+      "text": "This is what players see. Secrets and empty chapters are hidden.",
+      "short": "What players see. Secrets are hidden.",
+      "empty": "Players see no lore yet: chapters are empty or hold only secrets.",
+      "back": "Back to editing"
+    }
   },
   "sections": {
     "system": "System",
@@ -95,7 +105,7 @@
   },
   "visibility": {
     "all": "Everyone sees the number",
-    "allies": "Allies see the number",
+    "allies": "Only allies see the number",
     "dm": "Only the DM sees the number"
   },
   "condition": {
@@ -175,29 +185,35 @@
   },
   "ready": {
     "courage": {
-      "gist": "An inspired fighter may act once more at the end of the round.",
+      "gist": "High morale may give you a second turn this round.",
       "when": "At the start of your turn, if morale is 1 or higher.",
       "steps": {
-        "0": "Roll a d10 and add your morale.",
+        "0": "Roll a d10, a ten-sided die, and add your morale.",
         "1": "Some abilities and items add a further bonus to the roll."
       },
       "results": {
         "success": {
           "label": "11 or more",
-          "text": "an extra turn at the end of the round."
+          "text": "you act now and again at the end of the round."
         },
         "fail": {
           "label": "Less",
-          "text": "an ordinary turn."
+          "text": "you act only now."
         }
+      },
+      "chance": {
+        "first": "Morale +{level}: you need a {need}.",
+        "second": "Morale +{level}: {need} or 10.",
+        "more": "Morale +{level}: {need} to 10.",
+        "note": "Without bonuses."
       },
       "example": "Morale +2, the die shows 9. That makes 11: you go again at the end of the round."
     },
     "panic": {
-      "gist": "A frightened fighter may freeze and lose the turn.",
+      "gist": "Low morale may make you freeze and miss your turn.",
       "when": "At the start of your turn, if morale is below 0.",
       "steps": {
-        "0": "Roll a d10 and take away as much as morale is below zero."
+        "0": "Roll a d10 and subtract 1 for each point of morale below zero. Morale −2: subtract 2."
       },
       "results": {
         "success": {
@@ -205,9 +221,14 @@
           "text": "you act as usual."
         },
         "fail": {
-          "label": "Less than 1",
-          "text": "you lose your turn and your reaction."
+          "label": "0 or less",
+          "text": "you miss your turn and have no reaction, that is, no action on someone else's turn."
         }
+      },
+      "chance": {
+        "first": "Morale −{level}: you freeze on a 1.",
+        "second": "Morale −{level}: on 1 or 2.",
+        "more": "Morale −{level}: on 1 to {level}."
       },
       "example": "Morale −2, the die shows 2. That makes 0: the turn is lost."
     },
@@ -230,7 +251,10 @@
       "example": "You run from a wolf: it bites you as you go."
     },
     "courageScale": {
-      "gist": "Shows how much a fighter believes in victory."
+      "keep": "Morale is not kept after a battle.",
+      "allies": "Only your allies and the DM see your morale.",
+      "fear": "If you are immune to fear, your morale never drops.",
+      "gist": "Shows how much a fighter believes in victory. Abilities, spells and items change it."
     }
   },
   "plain": {
@@ -336,8 +360,13 @@
       "known": "Where does the adventure begin, and what does everyone know?"
     },
     "editor": {
-      "intro": "Players read this in the rule book. They see no secrets and no empty chapters.",
-      "playerView": "What players see",
+      "intro": "Players read this in the book. Select text and press “Secret” to keep it to yourself. Empty chapters are hidden.",
+      "autosave": "Saves by itself · {state}",
+      "hasSecret": "Holds a secret",
+      "hidden": {
+        "empty": "empty, hidden from players",
+        "secretOnly": "only secrets, hidden from players"
+      },
       "chapters": "Chapters",
       "add": "Add chapter",
       "own": "Own chapter",

@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { BookTable } from './BookTable';
 import { RuleCardView } from './RuleCardView';
 
 import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
@@ -130,6 +131,7 @@ export function BookBlockView({
                             content: [sliceRich(block.node, from, to)],
                         }}
                         campaignId={campaignId}
+                        renderTable={(rows) => <BookTable rows={rows} />}
                     />
                 </div>
             );

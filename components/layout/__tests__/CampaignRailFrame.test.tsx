@@ -92,6 +92,26 @@ describe('CampaignRailFrame', () => {
         ]);
     });
 
+    it.each(['/help', '/help/dm-ai'])(
+        'marks the knowledge base on the public %s',
+        (path) => {
+            pathname = path;
+            render(
+                <CampaignRailFrame rail={rail} initialExpanded={false}>
+                    x
+                </CampaignRailFrame>
+            );
+
+            const current = screen
+                .getAllByRole('link')
+                .filter((a) => a.getAttribute('aria-current') === 'page');
+
+            expect(current.map((a) => a.getAttribute('href'))).toEqual([
+                '/campaigns/c1/help',
+            ]);
+        }
+    );
+
     it('renders only children on the battle screen', () => {
         pathname = '/campaigns/c1/battles/b1';
         render(<CampaignRailFrame rail={rail} initialExpanded={false}>content</CampaignRailFrame>);

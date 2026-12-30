@@ -18,6 +18,7 @@ import { LoadingState } from '@/components/common/states';
 import { ART_FRAME_CLASS, ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { HudPage } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
+import { useSaveStatus } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
 import { ruleSystemLabelKey } from '@/lib/i18n/scopes/system-scope';
@@ -26,7 +27,11 @@ import type { SubgroupView } from '@/lib/utils/rules/builder/group-view';
 import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
 import { LORE_KEY } from '@/lib/utils/rules/builder/lore-entry';
 
-const LorePanel = onDemand<{ campaignId: string; active: boolean }>(
+const LorePanel = onDemand<{
+    campaignId: string;
+    active: boolean;
+    statusSlot: HTMLElement | null;
+}>(
     ['ruleBook', 'richPage', 'scenario'],
     () => import('../lore/LorePanel').then((m) => m.LorePanel),
     <LoadingState variant="form" count={1} />
@@ -120,12 +125,23 @@ function RuleSystemCard() {
     );
 }
 
-function GroupHeader({ group }: { group: RulesGroup }) {
+function GroupHeader({
+    group,
+    loreShown,
+    onStatusSlot,
+}: {
+    group: RulesGroup;
+    /** The lore saves by itself: its status takes the place of the buttons */
+    loreShown: boolean;
+    onStatusSlot: (el: HTMLElement | null) => void;
+}) {
     const t = useTranslations('rulesBuilder');
 
-    const { campaignId } = useRulesBuilder();
+    const { campaignId, rules } = useRulesBuilder();
 
     const Icon = GROUP_ICONS[group];
+
+    const saveStatus = useSaveStatus();
 
     return (
         <header className="space-y-3">
@@ -161,7 +177,15 @@ function GroupHeader({ group }: { group: RulesGroup }) {
                         </p>
                     </div>
                 </div>
-                <RulesSaveActions status />
+                <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+                    {loreShown && <div ref={onStatusSlot} />}
+                    {/* unsaved rules of other sections must stay savable */}
+                    {(!loreShown ||
+                        rules.isDirty ||
+                        saveStatus.status !== 'idle') && (
+                        <RulesSaveActions status saveStatus={saveStatus} />
+                    )}
+                </div>
             </div>
         </header>
     );
@@ -188,6 +212,8 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
 
     const [loreOpened, setLoreOpened] = useState(false);
 
+    const [statusSlot, setStatusSlot] = useState<HTMLElement | null>(null);
+
     if (loreShown && !loreOpened) setLoreOpened(true);
 
     if (!view) notFound();
@@ -196,7 +222,11 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
 
     return (
         <HudPage width="wide" className={RULES_PAGE_CLASS}>
-            <GroupHeader group={group} />
+            <GroupHeader
+                group={group}
+                loreShown={loreShown}
+                onStatusSlot={setStatusSlot}
+            />
             <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_20rem]">
                 <div
                     className={cn(
@@ -238,6 +268,7 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
                             <LorePanel
                                 campaignId={campaignId}
                                 active={loreShown}
+                                statusSlot={statusSlot}
                             />
                         </div>
                     )}

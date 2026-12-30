@@ -1,5 +1,5 @@
 import { nonEmpty, plainMechanic } from './plain';
-import { isHandWritten, readyCard } from './ready-mechanics';
+import { isHandWritten, readyCard, readyChances } from './ready-mechanics';
 
 import 'server-only';
 import { formatText } from '@/lib/i18n/translate/text-ref';
@@ -31,21 +31,33 @@ export const secretCard = (t: Translator, title: string): RuleCard => ({
 export function mechanicCard(
     t: Translator,
     m: CustomMechanic,
-    rules: Ruleset
+    rules: Ruleset,
+    viewer: { dm: boolean } = { dm: false }
 ): RuleCard {
     const title = formatText(t, mechanicLabel(m));
 
     if (readsHiddenScale(m, rules)) return secretCard(t, title);
 
+    const who = t(`ruleBook.appliesTo.${m.appliesTo}`);
+
+    const formula = () => nonEmpty(describeMechanic(t, m, rules).lines);
+
+    if (!isHandWritten(m, rules))
+        return {
+            title,
+            who,
+            ...plainMechanic(t, m, rules),
+            exact: formula(),
+        };
+
     return {
         title,
-        who: t(`ruleBook.appliesTo.${m.appliesTo}`),
-        ...(isHandWritten(m, rules)
-            ? {
-                  ...readyCard(t, m.ready),
-                  ...(m.playerNote && { gist: m.playerNote }),
-              }
-            : plainMechanic(t, m, rules)),
-        exact: nonEmpty(describeMechanic(t, m, rules).lines),
+        who,
+        ...readyCard(t, m.ready),
+        ...(m.playerNote && { gist: m.playerNote }),
+        // the formula of a standard mechanic never leaves the server for a player
+        ...(viewer.dm
+            ? { exact: formula(), formula: true }
+            : { exact: readyChances(t, m.ready, rules) }),
     };
 }

@@ -7,6 +7,8 @@ export interface SplitBlock {
      */
     rows?: string;
     keepWithNext?: boolean;
+    /** Leads into the next block: its end stays with the first part of that one, when both fit a page */
+    introduces?: boolean;
     /** Height to spare on a continuation, for parts that do not add up exactly (text) */
     slack?: number;
     /** May be divided to fill the rest of a page, not only when it is higher than one */
@@ -28,6 +30,8 @@ export interface Piece {
     block: number;
     from: number;
     to: number;
+    /** Stays on the page of the piece after it */
+    keep?: true;
 }
 
 /**
@@ -78,16 +82,31 @@ const SLACK = 0.5;
 /** A part worth leaving on the page instead of moving the whole block */
 const SIZEABLE = 1 / 3;
 
+/** An introduction kept with the block after it: the height of its last piece */
+interface Intro {
+    height: number;
+    divided: boolean;
+}
+
 /** Height of the headings right before a block, which move to its page with it */
 function headingsBefore(
     blocks: readonly SplitBlock[],
     { heights, gap }: Measured,
-    index: number
+    index: number,
+    intros?: ReadonlyMap<number, Intro>
 ) {
     let height = 0;
 
-    for (let i = index - 1; i >= 0 && blocks[i].keepWithNext; i--)
-        height += heights[i] + gap;
+    for (let i = index - 1; i >= 0; i--) {
+        const intro = intros?.get(i);
+
+        if (!intro && !blocks[i].keepWithNext) break;
+
+        height += (intro?.height ?? heights[i]) + gap;
+
+        // what stands before a divided block is not on the page of its end
+        if (intro?.divided) break;
+    }
 
     return height;
 }
@@ -129,10 +148,30 @@ export function splitIntoPieces(
     /** Height taken on the page being filled */
     let used = 0;
 
-    const place = (height: number, headings: number) => {
+    const place = (height: number, headings: number, follow = 0) => {
         const next = used ? used + gap + height : height;
 
-        used = next > page + SLACK ? headings + height : next;
+        used = next + follow > page + SLACK ? headings + height : next;
+    };
+
+    const intros = new Map<number, Intro>();
+
+    /** Takes the introduction in if the first part of the next block can stand under it */
+    const leadsIn = (self: number, intro: Intro, before: number) => {
+        const next = blocks[self + 1];
+
+        if (!blocks[self].introduces || !next) return 0;
+
+        const first =
+            prefixes[self + 1]?.length === next.atoms + 1
+                ? prefixes[self + 1][1]
+                : heights[self + 1];
+
+        if (before + intro.height + gap + first > page + SLACK) return 0;
+
+        intros.set(self, intro);
+
+        return gap + first;
     };
 
     const redundant = ({ redundantUpTo: last }: SplitBlock, self: number) => {
@@ -150,7 +189,7 @@ export function splitIntoPieces(
 
         const { atoms, slack = 0, minTail, splitInPlace } = block;
 
-        const headings = headingsBefore(blocks, measured, i);
+        const headings = headingsBefore(blocks, measured, i, intros);
 
         const prefix =
             prefixes[i]?.length === atoms + 1 ? prefixes[i] : undefined;
@@ -183,8 +222,19 @@ export function splitIntoPieces(
         }
 
         if (!prefix || !ranges || ranges.length < 2) {
-            pieces.push({ block: i, from: 0, to: atoms });
-            place(heights[i], headings);
+            const follow = leadsIn(
+                i,
+                { height: heights[i], divided: false },
+                headings
+            );
+
+            pieces.push({
+                block: i,
+                from: 0,
+                to: atoms,
+                ...(follow && { keep: true }),
+            });
+            place(heights[i], headings, follow);
 
             return;
         }
@@ -193,6 +243,9 @@ export function splitIntoPieces(
 
         used = prefix[last.to] - prefix[last.from] + prefix[0];
         pieces.push(...ranges.map((range) => ({ block: i, ...range })));
+
+        if (leadsIn(i, { height: used, divided: true }, 0))
+            pieces[pieces.length - 1].keep = true;
     });
 
     return pieces;

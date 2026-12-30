@@ -1,4 +1,4 @@
-import { richAtoms, richText } from '@/lib/utils/common/book/rich-slice';
+import { richAtoms } from '@/lib/utils/common/book/rich-slice';
 import type { RichNode } from '@/types/campaign/scenario';
 import type { BookSectionView, RuleCard } from '@/types/rule-book';
 
@@ -15,7 +15,7 @@ export interface RuleEntry {
 export type RuleBlock =
     | { kind: 'ribbon'; title: string }
     | { kind: 'contents'; entries: RuleEntry[]; columns: number }
-    | { kind: 'chapter'; title: string }
+    | { kind: 'chapter'; id: string; title: string }
     | { kind: 'card'; card: RuleCard }
     | { kind: 'node'; node: RichNode }
     | { kind: 'note'; text: string };
@@ -35,7 +35,7 @@ export function cardParts(card: RuleCard): CardPart[] {
     ];
 }
 
-function partText(card: RuleCard, part: CardPart): string {
+export function partText(card: RuleCard, part: CardPart): string {
     if (part.field === 'steps') return card.steps![part.index];
 
     if (part.field === 'results') {
@@ -45,42 +45,6 @@ function partText(card: RuleCard, part: CardPart): string {
     }
 
     return card[part.field] ?? '';
-}
-
-/** The searchable text of each part of a block; its length is the number of parts */
-export function partTexts(block: RuleBlock): string[] {
-    switch (block.kind) {
-        case 'card': {
-            const { card } = block;
-
-            const [first, ...rest] = cardParts(card).map((p) =>
-                partText(card, p)
-            );
-
-            return [[card.title, card.who, first].filter(Boolean).join(' '), ...rest];
-        }
-
-        case 'node': {
-            const count = richAtoms(block.node);
-
-            const whole = richText(block.node);
-
-            return Array.from({ length: count }, (_, i) =>
-                i === 0 ? whole : ''
-            );
-        }
-
-        case 'chapter':
-        case 'ribbon':
-            return [block.title];
-        case 'note':
-            return [block.text];
-        case 'contents':
-            return Array.from(
-                { length: Math.ceil(block.entries.length / block.columns) },
-                () => ''
-            );
-    }
 }
 
 export function blockAtoms(block: RuleBlock): number {
@@ -105,8 +69,8 @@ export function sectionBlocks(
     const body: RuleBlock[] =
         section.kind === 'cards'
             ? section.cards.map((card) => ({ kind: 'card', card }))
-            : section.chapters.flatMap(({ title, doc }): RuleBlock[] => [
-                  { kind: 'chapter', title },
+            : section.chapters.flatMap(({ id, title, doc }): RuleBlock[] => [
+                  { kind: 'chapter', id, title },
                   ...doc.content.map(
                       (node): RuleBlock => ({ kind: 'node', node })
                   ),
@@ -142,3 +106,28 @@ export function sectionBlocks(
         ...notes.map((text): RuleBlock => ({ kind: 'note', text })),
     ];
 }
+
+/** The lore chapter a block belongs to */
+export function chapterAt(blocks: readonly RuleBlock[], block: number) {
+    for (let i = Math.min(block, blocks.length - 1); i >= 0; i--) {
+        const found = blocks[i];
+
+        if (found.kind === 'chapter') return found;
+    }
+
+    return undefined;
+}
+
+export const blockOfChapter = (section: BookSectionView, id: string) =>
+    Math.max(
+        0,
+        sectionBlocks(section).findIndex(
+            (block) => block.kind === 'chapter' && block.id === id
+        )
+    );
+
+/** Named beside the number of a page that does not begin with the title of its chapter */
+export const runningTitle = (blocks: readonly RuleBlock[], first: number) =>
+    blocks[first]?.kind === 'chapter'
+        ? undefined
+        : chapterAt(blocks, first)?.title;

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { DraftInput } from '@/components/ui/draft-input';
 import { LORE_TITLE_MAX } from '@/lib/constants/campaign/lore';
 import type { useRichPageImage } from '@/lib/hooks/world';
+import { cn } from '@/lib/utils';
 import type { LoreChapter } from '@/types/campaign/lore';
 import type { RichDoc } from '@/types/campaign/scenario';
 
@@ -41,7 +42,11 @@ export function LoreChapterEditor({
             <div className="flex items-center gap-1">
                 <DraftInput
                     aria-label={t('editor.title')}
-                    className="min-w-0 flex-1"
+                    // a ready title nobody renamed stays '' and is shown as text
+                    className={cn(
+                        'min-w-0 flex-1',
+                        template && 'placeholder:text-hud-ink'
+                    )}
                     maxLength={LORE_TITLE_MAX}
                     placeholder={title}
                     value={chapter.title}
@@ -86,14 +91,16 @@ export function LoreChapterEditor({
                     {t(`prompts.${template}`)}
                 </p>
             )}
-            <LazyRichPageEditor
-                campaignId={campaignId}
-                doc={chapter.doc}
-                image={image}
-                label={title}
-                flush
-                onChange={actions.write}
-            />
+            <div className="lore-editor">
+                <LazyRichPageEditor
+                    campaignId={campaignId}
+                    doc={chapter.doc}
+                    image={image}
+                    label={title}
+                    flush
+                    onChange={actions.write}
+                />
+            </div>
         </div>
     );
 }

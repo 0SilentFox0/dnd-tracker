@@ -97,7 +97,6 @@
     "components/quests/QuestDetails.tsx#QuestDetails": 177,
     "components/quiz/TileQuestion.tsx#TileQuestion": 155,
     "components/races/useRaceFormTabs.tsx#useRaceFormTabs": 130,
-    "components/rich-page/RichPageToolbar.tsx#RichPageToolbar": 141,
     "components/rules/RulesBook.tsx#RulesBook": 183,
     "components/scenario/desk/ScenarioDesk.tsx#ScenarioDesk": 124,
     "components/scenario/editor/inspector/SectionPanel.tsx#SectionPanel": 133,
