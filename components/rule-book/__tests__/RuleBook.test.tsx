@@ -9,6 +9,7 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BookBlockView } from '@/components/rule-book/BookBlockView';
+import { BookTable } from '@/components/rule-book/BookTable';
 import { RuleBook } from '@/components/rule-book/RuleBook';
 import type { RichNode } from '@/types/campaign/scenario';
 import type { BookSectionView } from '@/types/rule-book';
@@ -37,6 +38,60 @@ afterEach(() => {
 });
 
 const open = () => render(<RuleBook campaignId="c" sections={sections} />);
+
+describe('BookTable', () => {
+    const wide = (scrollLeft: number) => {
+        const { container } = render(
+            <BookTable
+                rows={
+                    <tr>
+                        <td>North</td>
+                    </tr>
+                }
+            />
+        );
+
+        const scroller = container.querySelector('.rb-table') as HTMLElement;
+
+        for (const [key, value] of Object.entries({
+            scrollWidth: 500,
+            clientWidth: 250,
+        }))
+            Object.defineProperty(scroller, key, { value });
+
+        scroller.scrollLeft = scrollLeft;
+        fireEvent.scroll(scroller);
+
+        return container.querySelector('.rb-table-frame') as HTMLElement;
+    };
+
+    it('says nothing when the whole table is seen', () => {
+        render(<BookTable rows={null} />);
+
+        expect(screen.queryAllByRole('button')).toHaveLength(0);
+    });
+
+    it('tells that there is more to the right until the end', () => {
+        const start = wide(0);
+
+        expect(start.dataset.more).toBe('');
+        expect(
+            within(start)
+                .getAllByRole<HTMLButtonElement>('button')
+                .map((b) => b.disabled)
+        ).toEqual([true, false]);
+        cleanup();
+
+        const end = wide(250);
+
+        expect(end.dataset.more).toBeUndefined();
+        expect(
+            within(end)
+                .getAllByRole<HTMLButtonElement>('button')
+                .map((b) => b.disabled)
+        ).toEqual([false, true]);
+    });
+});
 
 describe('RuleBook', () => {
     it('puts a table of the lore into a scroller of its own', () => {

@@ -20,6 +20,8 @@
     "more": "{count} more — narrow the search",
     "previous": "Previous page",
     "next": "Next page",
+    "tableBack": "Table: back to the left",
+    "tableForward": "Table: more to the right",
     "close": "Close",
     "preview": "What players will see",
     "playerView": {

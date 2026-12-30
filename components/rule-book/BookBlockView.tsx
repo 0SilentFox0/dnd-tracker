@@ -1,8 +1,9 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { BookTable } from './BookTable';
 import { RuleCardView } from './RuleCardView';
 
 import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
@@ -50,14 +51,6 @@ function Picture({ node }: { node: RichNode }) {
         </figure>
     );
 }
-
-const scrollingTable = (rows: ReactNode) => (
-    <div className="rb-table">
-        <table>
-            <tbody>{rows}</tbody>
-        </table>
-    </div>
-);
 
 export function BookBlockView({
     block,
@@ -138,7 +131,7 @@ export function BookBlockView({
                             content: [sliceRich(block.node, from, to)],
                         }}
                         campaignId={campaignId}
-                        renderTable={scrollingTable}
+                        renderTable={(rows) => <BookTable rows={rows} />}
                     />
                 </div>
             );
