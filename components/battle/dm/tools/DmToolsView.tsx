@@ -33,6 +33,11 @@ export const DM_TAB_ICONS = {
     soundboard: AudioLines,
 } satisfies Record<DmTab, LucideIcon>;
 
+/** Made once: a new element would draw every icon again on each battle delta */
+const TAB_ICONS = Object.fromEntries(
+    Object.entries(DM_TAB_ICONS).map(([id, Icon]) => [id, <Icon key={id} />])
+) as Record<DmTab, ReactNode>;
+
 const TAB_TOURS: Partial<Record<DmTab, string>> = {
     battle: 'battle.dm-actions',
     party: 'battle.dm-party',
@@ -61,25 +66,21 @@ export function DmToolsView({
         .flatMap((id) => TAB_TOURS[id] ?? []);
 
     // hidden tabs stay mounted and no body moves: a moved iframe reloads
-    const tabs = HUD_PARTS.dm.ids.map((id) => {
-        const Icon = DM_TAB_ICONS[id];
-
-        return {
-            id,
-            label: t(`blocks.${id}`),
-            icon: <Icon />,
-            hidden: !parts.shown.includes(id),
-            tour: TAB_TOURS[id],
-            content: (
-                <section data-block={id} className="min-h-0">
-                    <h3 className="hud-sc flex items-center gap-2.5 px-3.5 pt-3 pb-2 text-xl font-semibold text-hud-ink after:ml-1.5 after:h-px after:flex-1 after:bg-gradient-to-r after:from-hud-rule after:to-transparent before:size-[7px] before:rotate-45 before:bg-hud-accent-fg">
-                        {t(`heads.${id}`)}
-                    </h3>
-                    <div className="flex flex-wrap gap-1 px-1 pb-2">{body[id]}</div>
-                </section>
-            ),
-        };
-    });
+    const tabs = HUD_PARTS.dm.ids.map((id) => ({
+        id,
+        label: t(`blocks.${id}`),
+        icon: TAB_ICONS[id],
+        hidden: !parts.shown.includes(id),
+        tour: TAB_TOURS[id],
+        content: (
+            <section data-block={id} className="min-h-0">
+                <h3 className="hud-sc flex items-center gap-2.5 px-3.5 pt-3 pb-2 text-xl font-semibold text-hud-ink after:ml-1.5 after:h-px after:flex-1 after:bg-gradient-to-r after:from-hud-rule after:to-transparent before:size-[7px] before:rotate-45 before:bg-hud-accent-fg">
+                    {t(`heads.${id}`)}
+                </h3>
+                <div className="flex flex-wrap gap-1 px-1 pb-2">{body[id]}</div>
+            </section>
+        ),
+    }));
 
     return (
         <>

@@ -170,12 +170,11 @@ export function HudTabs<T extends string>({
             ) : (
                 <div
                     className={cn(
-                        line ? 'shrink-0 border-b border-hud-rule' : 'sticky z-20',
                         line
-                            ? null
+                            ? 'shrink-0 border-b border-hud-rule'
                             : sheet
-                              ? 'top-[calc(var(--shell-header-h)/var(--sheet-zoom,1)+var(--sheet-actions-h,0px))] border-b border-hud-rule bg-hud-page px-4 py-2'
-                              : 'top-[env(safe-area-inset-top,0px)] border-b border-hud-rule bg-hud-page/[.97]'
+                              ? 'sticky z-20 top-[calc(var(--shell-header-h)/var(--sheet-zoom,1)+var(--sheet-actions-h,0px))] border-b border-hud-rule bg-hud-page px-4 py-2'
+                              : 'sticky z-20 top-[env(safe-area-inset-top,0px)] border-b border-hud-rule bg-hud-page/[.97]'
                     )}
                 >
                     {header}
