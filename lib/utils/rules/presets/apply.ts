@@ -75,8 +75,7 @@ const isSameMechanic = (current: CustomMechanic, own: CustomMechanic) =>
 const isAddedMechanic = (current: CustomMechanic, other: CustomMechanic) =>
     (other.ready
         ? current.ready === other.ready
-        : !current.ready &&
-          current.id.replace(/-\d+$/, '') === other.id) &&
+        : !current.ready && current.id.replace(/-\d+$/, '') === other.id) &&
     mechanicShape(current) === mechanicShape(other);
 
 const isAddedScale = (current: Scale, other: Scale) =>
@@ -92,17 +91,19 @@ const withMarks = <S extends { seeded?: T[] }, T>(
     const added = marks.filter((m): m is T => m !== undefined);
 
     return added.length
-        ? { ...section, seeded: [...new Set([...(section.seeded ?? []), ...added])] }
+        ? {
+              ...section,
+              seeded: [...new Set([...(section.seeded ?? []), ...added])],
+          }
         : section;
 };
 
 function withEntries(
     rules: Ruleset,
     id: RulePresetId,
+    built: Partial<PresetSections>,
     t: PresetText
 ): Pick<Ruleset, 'scales' | 'customMechanics'> {
-    const built = RULE_PRESETS[id].build(rules, t);
-
     const ownList = built.customMechanics?.list ?? [];
 
     const ownScales = built.scales?.list ?? [];
@@ -197,7 +198,7 @@ export function applyPreset(
 ): ApplyPresetResult {
     const built = RULE_PRESETS[id].build(rules, t);
 
-    const { scales, customMechanics } = withEntries(rules, id, t);
+    const { scales, customMechanics } = withEntries(rules, id, built, t);
 
     if (ownMechanics(customMechanics.list).length > MAX_MECHANICS)
         return { ok: false, reason: 'tooManyMechanics' };

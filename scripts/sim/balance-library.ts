@@ -61,6 +61,7 @@ import {
     abilityTargets,
     damageSpell,
     hp,
+    isStanding as alive,
 } from '@/lib/utils/battle/simulation/tactics';
 import type { SimMove } from '@/lib/utils/battle/simulation/types';
 import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
@@ -361,9 +362,6 @@ const SPELL = {
 };
 
 let spellById = new Map<string, Spell>();
-
-const alive = (p: BattleParticipant) =>
-    p.combatStats.status === 'active' && hp(p) > 0;
 
 async function playUnitAbilities(
     actor: BattleParticipant,

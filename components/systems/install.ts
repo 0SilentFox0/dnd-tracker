@@ -156,8 +156,6 @@ const listeners = new Set<() => void>();
 export const isSystemReady = (system: SystemSelection): boolean =>
     isInstalled(system) && isUiInstalled(system);
 
-export { moduleIdsOf };
-
 export function subscribeSystems(listener: () => void): () => void {
     listeners.add(listener);
 
