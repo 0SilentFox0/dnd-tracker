@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AttackType } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import {
     answer,
     at,
@@ -53,7 +53,7 @@ const armed = (
 
 const OPEN: Over = { fog: { ...FOG, mode: 'off' } };
 
-const attack = createAttackMutation({
+const attack = serverAttackMutation({
     loadPool: async () => ({ units: [], races: [] }),
     loadSpells: async () => [],
 });

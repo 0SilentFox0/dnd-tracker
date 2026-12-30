@@ -6,7 +6,7 @@ import { ally, foeAt } from './support/unseen-world';
 import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
 import { attackBodySchema } from '@/lib/schemas/battle/attack-body';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { completeMutation } from '@/lib/server/battles/mutations/complete/complete-mutation';
 import { createMapBackgroundMutation } from '@/lib/server/battles/mutations/map-background/map-background-mutation';
 import { mapDoorToggleMutation } from '@/lib/server/battles/mutations/map-door-toggle/map-door-toggle-mutation';
@@ -29,11 +29,9 @@ import { sensorMoveMutation } from '@/lib/server/battles/mutations/sensor-move/s
 import { zoneMoveMutation } from '@/lib/server/battles/mutations/zone-move/zone-move-mutation';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { mazeOf } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import {
-    diffParticipants,
-    splitParticipant,
-} from '@/lib/utils/battle/store';
+import { diffParticipants } from '@/lib/utils/battle/store';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
+import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import type { ClientBattleDelta, MapWallsData } from '@/types/api';
 import type {
     BattleMapConfig,
@@ -257,7 +255,8 @@ const ROWS: Row[] = [
     {
         does: 'the opened door shut by a hero',
         by: 'u1',
-        mutate: (ctx) => mapDoorToggleMutation(ctx, {
+        mutate: (ctx) =>
+            mapDoorToggleMutation(ctx, {
                 edge: GATE,
                 open: false,
                 actorId: 'hero',
@@ -403,7 +402,10 @@ describe.each<FogMode>(['reveal', 'vision', 'off'])('the fog "%s"', (mode) => {
                 campaignId: 'c1',
                 cols: header.cols,
                 rows: header.rows,
-                map: { ...header, blocked: version === 2 ? ['12:3'] : header.blocked },
+                map: {
+                    ...header,
+                    blocked: version === 2 ? ['12:3'] : header.blocked,
+                },
                 ...NEXT_VERSION,
             }));
 

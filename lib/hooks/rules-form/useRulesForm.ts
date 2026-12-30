@@ -279,6 +279,9 @@ export function useRulesForm(
             if (!conversion.isSwitching) setChanges({});
         },
         dirtyKeys,
+        /** The unsaved edits as a save would send them */
+        draftPatch: async (): Promise<RulesetPatch> =>
+            data && dirtyKeys.length > 0 ? rulesPatch(data, dirtyKeys) : {},
         resetKey: (key: keyof Ruleset) => {
             if (!conversion.isSwitching)
                 setChanges((prev) => withoutKey(prev, key));

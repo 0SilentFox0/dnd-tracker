@@ -1,6 +1,6 @@
 import '@/lib/server/systems/registry';
 import { checkRollSchema } from '@/lib/schemas/battle/battles';
-import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
+import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-default';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import type { BattleParticipant } from '@/types/battle';
 

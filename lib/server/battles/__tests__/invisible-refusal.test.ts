@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AttackType } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import {
     answer,
     at,
@@ -53,7 +53,7 @@ const WALLED: Over = {
     },
 };
 
-const attack = createAttackMutation({
+const attack = serverAttackMutation({
     loadPool: async () => ({ units: [], races: [] }),
     loadSpells: async () => [],
 });
@@ -93,10 +93,14 @@ describe.each([
             return {
                 ctx,
                 run: async () =>
-                    mutation(row({ targeting: { kind: 'enemy', range: parseInt(range) } }))(
-                        ctx,
-                        request(rules, { targetIds: ['far'] })
-                    ),
+                    mutation(
+                        row({
+                            targeting: {
+                                kind: 'enemy',
+                                range: parseInt(range),
+                            },
+                        })
+                    )(ctx, request(rules, { targetIds: ['far'] })),
             };
         },
     };

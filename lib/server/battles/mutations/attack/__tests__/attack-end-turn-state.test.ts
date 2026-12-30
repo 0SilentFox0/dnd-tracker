@@ -7,7 +7,7 @@ import {
     goblin,
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 
 const written = vi.hoisted(() => ({ note: { n: 1 } }));
 

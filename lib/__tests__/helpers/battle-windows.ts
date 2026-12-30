@@ -2,7 +2,7 @@
 import { pick } from '../magic-layers-parity/world';
 
 import type { CounterWindowBody } from '@/lib/schemas/battle/battles';
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
+import { serverCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-default';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import type {
     BattleMutationContext,
@@ -31,7 +31,7 @@ export interface WindowHost {
 export async function answerWindows(host: WindowHost): Promise<void> {
     const { apply, decide } = host;
 
-    const windowMutation = createCounterWindowMutation({
+    const windowMutation = serverCounterWindowMutation({
         now: () => host.now,
     });
 
@@ -62,28 +62,30 @@ export async function answerWindows(host: WindowHost): Promise<void> {
                 ? pick(offer.options, decide)
                 : undefined;
 
-        const body = (option && roll < 0.75
-            ? {
-                  windowId: pending.shown.windowId,
-                  reactorId: offer.reactorId,
-                  action: 'reaction',
-                  optionId: option.id,
-                  ...(option.slotLevels.length && {
-                      slotLevel: pick(option.slotLevels, decide),
-                  }),
-              }
-            : {
-            windowId: pending.shown.windowId,
-            reactorId: offer.reactorId,
-            ...(roll < 0.55
+        const body = (
+            option && roll < 0.75
                 ? {
-                      action: offer.system ? 'react' : 'counter',
-                      ...(offer.slotLevels?.length && {
-                          slotLevel: pick(offer.slotLevels, decide),
+                      windowId: pending.shown.windowId,
+                      reactorId: offer.reactorId,
+                      action: 'reaction',
+                      optionId: option.id,
+                      ...(option.slotLevels.length && {
+                          slotLevel: pick(option.slotLevels, decide),
                       }),
                   }
-                : { action: roll < 0.9 ? 'pass' : 'closeAll' }),
-        }) as CounterWindowBody;
+                : {
+                      windowId: pending.shown.windowId,
+                      reactorId: offer.reactorId,
+                      ...(roll < 0.55
+                          ? {
+                                action: offer.system ? 'react' : 'counter',
+                                ...(offer.slotLevels?.length && {
+                                    slotLevel: pick(offer.slotLevels, decide),
+                                }),
+                            }
+                          : { action: roll < 0.9 ? 'pass' : 'closeAll' }),
+                  }
+        ) as CounterWindowBody;
 
         const ok = await apply(`window ${body.action}`, (c) =>
             windowMutation(c, body)

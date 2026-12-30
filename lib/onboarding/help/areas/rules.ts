@@ -11,6 +11,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
             'dm-scales',
             'dm-magic-payment',
             'dm-rules-share',
+            'dm-rules-simulator',
             'player-rule-book',
             'dm-battle-interface',
         ],
@@ -196,6 +197,33 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                     { kind: 'p' },
                 ],
             },
+        ],
+    },
+    {
+        slug: 'dm-rules-simulator', icon: 'dice',
+        area: 'rules',
+        audience: 'dm',
+        pages: ['/campaigns/[id]/dm/rules', '/campaigns/new'],
+        open: { rail: 'rules' },
+        related: ['dm-rule-systems', 'dm-magic-payment', 'dm-scales'],
+        sections: [
+            {
+                icon: 'rules', blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 3 },
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-presets' },
+                ],
+            },
+            {
+                icon: 'dice', blocks: [
+                    { kind: 'p' },
+                    { kind: 'p' },
+                    { kind: 'list', count: 3 },
+                    { kind: 'shot', id: 'rules-simulator' },
+                ],
+            },
+            { icon: 'help', blocks: [{ kind: 'p' }, { kind: 'p' }] },
         ],
     },
     {

@@ -5,7 +5,7 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import { slotLevelsFor } from '@/lib/utils/battle/counter/eligibility';
 import { defaultSource, slotOptions } from '@/lib/utils/battle/flows';
@@ -47,7 +47,11 @@ const pool = (max: number) => ({ label: '', max, rest: 'long' as const });
 
 function hero(
     layer: Partial<CastLayer>,
-    { mana, hp = 20, copies }: { mana?: number; hp?: number; copies?: number } = {}
+    {
+        mana,
+        hp = 20,
+        copies,
+    }: { mana?: number; hp?: number; copies?: number } = {}
 ): BattleParticipant {
     const base = participant('hero', { controlledBy: 'user-1' });
 
@@ -97,7 +101,7 @@ function run(
 
     ctx.scene.round = opts.round ?? 1;
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: async () => spell,
         loadPool: async () => ({ units: [], races: [] }),
     })(
@@ -144,9 +148,14 @@ describe('a cast paid by a campaign payment', () => {
     });
 
     it('takes nothing from a cancelled cast', async () => {
-        const out = await run(hero({}, { mana: 10 }), row(), {}, {
-            replay: { counteredBy: 'Mage' },
-        });
+        const out = await run(
+            hero({}, { mana: 10 }),
+            row(),
+            {},
+            {
+                replay: { counteredBy: 'Mage' },
+            }
+        );
 
         expect(spent(heroOf(out.participants))).toBe(0);
     });
@@ -163,7 +172,8 @@ describe('a cast paid by a campaign payment', () => {
 
         const cost = DEFAULT_PRICES[0] ?? 0;
 
-        const healed = heroOf(out.participants).combatStats.currentHp + cost - 20;
+        const healed =
+            heroOf(out.participants).combatStats.currentHp + cost - 20;
 
         expect(healed).toBeGreaterThan(0);
         expect(logOf(out)).toContain(`"healed":${healed}`);

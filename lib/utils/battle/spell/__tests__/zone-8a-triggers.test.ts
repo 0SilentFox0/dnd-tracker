@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { fireZoneTrigger } from '@/lib/utils/battle/spell/zones/fire';
 import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
@@ -84,6 +85,7 @@ const square = (x0: number, y0: number, n: number) =>
 
 const cast = (zone: SpellZone, centre = { x: 4, y: 4 }, n = 3) =>
     spellZoneHazard({
+        zoneKey: opaqueZoneKey,
         map: blank,
         spell: spell(zone),
         cells: square(centre.x - 1, centre.y - 1, n),

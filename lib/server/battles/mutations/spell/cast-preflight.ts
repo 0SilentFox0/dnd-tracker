@@ -9,7 +9,6 @@ import type {
     SpellMutationDeps,
     SpellSource,
 } from '@/lib/server/battles/mutations/spell/cast-types';
-import { parseSystemInput } from '@/lib/server/battles/system-input';
 import {
     replaceParticipant,
     updateParticipant,
@@ -122,7 +121,8 @@ export async function assertCasterMayCast(
     caster: BattleParticipant,
     spell: Spellcast,
     source: SpellSource,
-    serverRolls: boolean
+    serverRolls: boolean,
+    parseInput: SpellMutationDeps['parseInput']
 ) {
     const { definition } = spell;
 
@@ -148,7 +148,7 @@ export async function assertCasterMayCast(
             API_ERRORS.BATTLE_SPELL_SYSTEM_MISMATCH
         );
 
-    const system = await parseSystemInput(
+    const system = await parseInput(
         ctx.meta.rules,
         'castInput',
         data,

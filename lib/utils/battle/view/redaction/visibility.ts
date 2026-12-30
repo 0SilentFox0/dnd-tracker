@@ -1,3 +1,4 @@
+import { hiddenNamesOf, scrubLogEntry } from './hidden-names';
 import { bucketOfHp } from './hp-bucket';
 import { type BattleKnowledge, resolveObservedTraits } from './knowledge';
 import { withoutSecretNumbers } from './log-secrets';
@@ -225,6 +226,32 @@ export function sanitizeLogEntry(
 ): BattleAction {
     if (viewer.isDM) return entry;
 
+    return scrubLogEntry(
+        entryForPlayer(entry, viewer, ctx),
+        hiddenNamesOf(ctx.rules),
+        ctx.participants
+    );
+}
+
+/** Those of `ids` whose exact numbers the viewer may not see */
+const inexactIds = (
+    ids: string[],
+    viewer: Viewer,
+    participants: BattleParticipant[]
+) =>
+    new Set(
+        ids.filter((id) => {
+            const p = participants.find((x) => x.basicInfo.id === id);
+
+            return !p || !canSeeExactStats(p, viewer);
+        })
+    );
+
+function entryForPlayer(
+    entry: BattleAction,
+    viewer: Viewer,
+    ctx: RedactionCtx
+): BattleAction {
     const e = asReaderKnows(entry, viewer, ctx);
 
     const { participants } = ctx;
@@ -239,14 +266,7 @@ export function sanitizeLogEntry(
 
     const isMiscastLine = conditions?.isMiscastLine ?? (() => false);
 
-    const hiddenIds = (ids: string[]) =>
-        new Set(
-            ids.filter((id) => {
-                const p = participants.find((x) => x.basicInfo.id === id);
-
-                return !p || !canSeeExactStats(p, viewer);
-            })
-        );
+    const hiddenIds = (ids: string[]) => inexactIds(ids, viewer, participants);
 
     const concealed =
         hiddenIds((e.targets ?? []).map((t) => t.participantId)).size > 0;

@@ -4,20 +4,22 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import {
+    type NewCampaignDetails,
+    NewCampaignFields,
+} from '@/components/campaigns/NewCampaignFields';
 import { TemplatePicker } from '@/components/campaigns/templates/TemplatePicker';
 import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
+import { LazyPresetPicker } from '@/components/rules/presets/LazyPresetPicker';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { LabeledInput } from '@/components/ui/labeled-input';
-import { Textarea } from '@/components/ui/textarea';
 import {
     useCreateCampaign,
     useImportCampaign,
+    useNewCampaignRules,
     useTemplateSelection,
 } from '@/lib/hooks/campaigns';
 import { useFormGuard, useNavigateFresh, useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { moduleCatalog } from '@/lib/utils/rules/systems/catalog';
 
 /** Opens the new campaign, or says why there is none */
 function useCreationOutcome() {
@@ -48,7 +50,7 @@ export function NewCampaignForm() {
 
     const outcome = useCreationOutcome();
 
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<NewCampaignDetails>({
         name: '',
         description: '',
     });
@@ -57,12 +59,15 @@ export function NewCampaignForm() {
         selection,
         setSelection,
         name: templateName,
+        system: templateSystem,
         isLoading: templatesLoading,
     } = useTemplateSelection();
 
-    const defaultSystem = moduleCatalog().presets[0]?.key;
-
-    const needsSystem = !selection.file && !selection.templateId;
+    const campaignRules = useNewCampaignRules(
+        selection,
+        templatesLoading,
+        templateSystem
+    );
 
     const create = useCreateCampaign();
 
@@ -71,7 +76,12 @@ export function NewCampaignForm() {
     const loading = create.isPending || importCampaign.isPending;
 
     useFormGuard(
-        !!(formData.name || formData.description || selection.file),
+        !!(
+            formData.name ||
+            formData.description ||
+            selection.file ||
+            campaignRules.preset
+        ),
         create.isSuccess || importCampaign.isSuccess
     );
 
@@ -92,8 +102,7 @@ export function NewCampaignForm() {
                 ...formData,
                 templateId: selection.templateId ?? undefined,
                 contentLocale: selection.contentLocale,
-                ...(needsSystem &&
-                    defaultSystem && { system: { key: defaultSystem } }),
+                ...campaignRules.payload,
             },
             outcome
         );
@@ -126,43 +135,20 @@ export function NewCampaignForm() {
                 }
             >
                 <HudSection title={t('form.campaign')}>
-                    <div className="space-y-4">
-                        <LabeledInput
-                            id="name"
-                            label={t('form.name')}
-                            value={formData.name}
-                            onChange={(e) =>
-                                setFormData({
-                                    ...formData,
-                                    name: e.target.value,
-                                })
-                            }
-                            required
-                            maxLength={100}
-                            placeholder={
-                                templateName ?? t('form.namePlaceholder')
-                            }
-                        />
-                        <div>
-                            <Label htmlFor="description">
-                                {t('form.description')}
-                            </Label>
-                            <Textarea
-                                id="description"
-                                value={formData.description}
-                                onChange={(e) =>
-                                    setFormData({
-                                        ...formData,
-                                        description: e.target.value,
-                                    })
-                                }
-                                placeholder={t('form.descriptionPlaceholder')}
-                                rows={3}
-                            />
-                        </div>
-                    </div>
+                    <NewCampaignFields
+                        value={formData}
+                        onChange={setFormData}
+                        namePlaceholder={templateName}
+                    />
                 </HudSection>
                 <TemplatePicker value={selection} onChange={setSelection} />
+                {campaignRules.presetSystem && (
+                    <LazyPresetPicker
+                        system={campaignRules.presetSystem}
+                        value={campaignRules.preset}
+                        onChange={campaignRules.setPreset}
+                    />
+                )}
             </HudForm>
         </HudFormPage>
     );

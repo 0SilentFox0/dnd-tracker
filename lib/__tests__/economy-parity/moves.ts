@@ -7,14 +7,14 @@ import {
     attackBodySchema,
     castSpellInputSchema,
 } from '@/lib/schemas/battle/battles';
-import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
-import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
+import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-default';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
+import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-default';
+import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-default';
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { sensorMoveMutation } from '@/lib/server/battles/mutations/sensor-move/sensor-move-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { createSwapGearMutation } from '@/lib/server/battles/mutations/swap-gear/swap-gear-mutation';
 import { zoneMoveMutation } from '@/lib/server/battles/mutations/zone-move/zone-move-mutation';
 import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
@@ -42,13 +42,13 @@ export interface KnownSpell {
 
 export type Move = (play: Play, actor: BattleParticipant) => Thunk | null;
 
-const attack = createAttackMutation(undefined, { serverRolls: true });
+const attack = serverAttackMutation(undefined, { serverRolls: true });
 
-const spell = createSpellMutation(undefined, { serverRolls: true });
+const spell = serverSpellMutation(undefined, { serverRolls: true });
 
-const action = createAbilityActionMutation();
+const action = abilityActionMutation;
 
-const bonus = createBonusActionMutation();
+const bonus = bonusActionMutation;
 
 export const foesOf = ({ table }: Play, actor: BattleParticipant) =>
     table.ctx.participants.filter(

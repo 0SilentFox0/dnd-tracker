@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import { upcastTrigger } from '@/lib/utils/battle/spell/zones/upcast';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
-import type {
-    SpellZone,
-    ZoneTrigger,
-} from '@/lib/utils/spells/model/schema';
+import type { SpellZone, ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { BattleMapConfig } from '@/types/battle/grid';
 
 const trigger: ZoneTrigger = {
@@ -38,17 +36,31 @@ describe('zone trigger upcastDice', () => {
         const t: ZoneTrigger = {
             upcastDice: 1,
             effects: [
-                { kind: 'dealDamage', amount: { formula: 'floor(6d12/2)' }, damageType: 'radiant' },
+                {
+                    kind: 'dealDamage',
+                    amount: { formula: 'floor(6d12/2)' },
+                    damageType: 'radiant',
+                },
                 { kind: 'heal', amount: { formula: '4d12 + spell_mod' } },
-                { kind: 'dealDamage', amount: { formula: 'spell_mod' }, damageType: 'fire' },
+                {
+                    kind: 'dealDamage',
+                    amount: { formula: 'spell_mod' },
+                    damageType: 'fire',
+                },
             ],
         };
 
         const out = upcastTrigger(t, 2);
 
-        expect(out?.effects[0]).toMatchObject({ amount: { formula: 'floor(8d12/2)' } });
-        expect(out?.effects[1]).toMatchObject({ amount: { formula: '6d12 + spell_mod' } });
-        expect(out?.effects[2]).toMatchObject({ amount: { formula: 'spell_mod' } });
+        expect(out?.effects[0]).toMatchObject({
+            amount: { formula: 'floor(8d12/2)' },
+        });
+        expect(out?.effects[1]).toMatchObject({
+            amount: { formula: '6d12 + spell_mod' },
+        });
+        expect(out?.effects[2]).toMatchObject({
+            amount: { formula: 'spell_mod' },
+        });
     });
 
     it('leaves the trigger alone at the base level or without upcastDice', () => {
@@ -60,7 +72,12 @@ describe('zone trigger upcastDice', () => {
     });
 
     it('registerZone scales every trigger with the cast level', () => {
-        const zone: SpellZone = { rounds: 10, side: 'all', onEnter: trigger, onTurnEnd: trigger };
+        const zone: SpellZone = {
+            rounds: 10,
+            side: 'all',
+            onEnter: trigger,
+            onTurnEnd: trigger,
+        };
 
         const spell: CastableSpell = {
             id: 'cc',
@@ -87,7 +104,13 @@ describe('zone trigger upcastDice', () => {
         const caster = createMockParticipant();
 
         const map = spellZoneHazard({
-            map: { cols: 14, rows: 14, background: null, opacity: 0.3 } as BattleMapConfig,
+            zoneKey: opaqueZoneKey,
+            map: {
+                cols: 14,
+                rows: 14,
+                background: null,
+                opacity: 0.3,
+            } as BattleMapConfig,
             spell,
             cells: ['3:3', '4:3'],
             round: 1,
@@ -100,7 +123,9 @@ describe('zone trigger upcastDice', () => {
 
         const rt = Object.values(map.spellZones ?? {})[0];
 
-        expect(rt.triggers.onEnter?.effects[0]).toMatchObject({ amount: '8d12' });
+        expect(rt.triggers.onEnter?.effects[0]).toMatchObject({
+            amount: '8d12',
+        });
         expect(rt.onTurnEnd?.effects[0]).toMatchObject({ amount: '8d12' });
     });
 });

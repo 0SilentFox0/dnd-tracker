@@ -8,8 +8,8 @@ import {
     goblin,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-default';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
@@ -112,7 +112,7 @@ const baseCtx = (
 };
 
 const machine = () =>
-    createCounterWindowMutation({ spell: (o) => createSpellMutation(deps, o) });
+    serverCounterWindowMutation({ spell: (o) => serverSpellMutation(deps, o) });
 
 const dm = (ctx: BattleMutationContext): BattleMutationContext => ({
     ...ctx,
@@ -123,7 +123,7 @@ const dm = (ctx: BattleMutationContext): BattleMutationContext => ({
 async function openWindow(rng: () => number) {
     const ctx = baseCtx([hero, dispeller], rng);
 
-    const out = await createSpellMutation(deps)(ctx, REQUEST);
+    const out = await serverSpellMutation(deps)(ctx, REQUEST);
 
     const pending = counterPendingOf(out.scene?.pendingChoice);
 
@@ -158,7 +158,7 @@ describe('wfrp reactive Dispel through the cast window', () => {
     });
 
     it('no window when no enemy can dispel', async () => {
-        const out = await createSpellMutation(deps)(
+        const out = await serverSpellMutation(deps)(
             baseCtx([hero, withChars(goblin, 50, false)]),
             REQUEST
         );

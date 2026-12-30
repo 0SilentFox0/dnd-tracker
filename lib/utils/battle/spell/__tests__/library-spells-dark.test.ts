@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import hommSpells from '@/data/templates/heroes-homm/spells.json';
 import hommUnits from '@/data/templates/heroes-homm/units.json';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { courageIn, withCourage } from '@/lib/test/courage';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
@@ -463,7 +463,7 @@ describe('Темрява — бібліотечні заклинання', () =>
                 maxStacks: null,
             } as unknown as Spell;
 
-            const mutation = createSpellMutation({
+            const mutation = serverSpellMutation({
                 loadSpell: async () => row,
                 loadPool: async () => [],
             } as never);
@@ -591,7 +591,9 @@ describe('Темрява — бібліотечні заклинання', () =>
 
         expect(start.participant.basicInfo.side).toBe(ParticipantSide.ALLY);
 
-        expect(endTurnCleanup(start.participant, DEFAULT_RULES).basicInfo).toMatchObject({
+        expect(
+            endTurnCleanup(start.participant, DEFAULT_RULES).basicInfo
+        ).toMatchObject({
             side: ParticipantSide.ENEMY,
             controlledBy: 'dm',
         });
@@ -629,7 +631,9 @@ describe('Темрява — бібліотечні заклинання', () =>
             DEFAULT_RULES
         );
 
-        expect(endTurnCleanup(start.participant, DEFAULT_RULES).basicInfo).toMatchObject({
+        expect(
+            endTurnCleanup(start.participant, DEFAULT_RULES).basicInfo
+        ).toMatchObject({
             side: ParticipantSide.ENEMY,
             controlledBy: 'enemy-player',
         });

@@ -8,9 +8,9 @@ import {
     goblin,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { splitParticipant } from '@/lib/utils/battle/store';
+import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import {
     PLAYER_VIEWER,
     redactLogForPlayers,
@@ -82,7 +82,7 @@ const mage = (): BattleParticipant => {
     };
 };
 
-const cast = createSpellMutation({
+const cast = serverSpellMutation({
     loadSpell: vi.fn(async () => bolt),
     loadPool: async () => ({
         units: [],
@@ -263,9 +263,7 @@ describe('wfrp magic end to end (engine)', () => {
             PLAYER_VIEWER,
             out.participants,
             WFRP_RULES
-        ).find(
-            (p) => p.basicInfo.id === 'foe'
-        ) as BattleParticipant;
+        ).find((p) => p.basicInfo.id === 'foe') as BattleParticipant;
 
         expect(shown.battleData.activeEffects.some((e) => e.concealed)).toBe(
             false

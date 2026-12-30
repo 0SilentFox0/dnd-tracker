@@ -50,7 +50,8 @@ const namesRegex = (names: ReadonlyMap<string, string>): RegExp | null => {
     return re;
 };
 
-const maskPlain = (
+/** Whole words only; Unicode letters, `\b` knows no Cyrillic */
+export const maskPlain = (
     text: string,
     names: ReadonlyMap<string, string>
 ): string => {

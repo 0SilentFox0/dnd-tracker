@@ -20,16 +20,9 @@
     }
   },
   "form": {
-    "title": "Створити нового персонажа",
-    "aside": "Заповніть основну інформацію про персонажа",
-    "submit": "Створити персонажа",
-    "tabs": {
-      "combat": "Бій"
-    },
     "sections": {
       "abilityScores": "Характеристики",
       "combatParams": "Бойові параметри",
-      "personalAbility": "Персональне вміння",
       "fromClass": "Від класу",
       "savingThrows": "Рятівні кидки",
       "skills": "Навички"
@@ -72,7 +65,6 @@
       "subclass": "Підклас",
       "noSubclass": "Без підкласу",
       "notFound": "Клас не знайдено — оберіть інший",
-      "fromLevel": "з рівня {level}",
       "add": "Додати клас",
       "totalLevel": "Загальний рівень: {level}",
       "hitDice": "Кістки хітів: {dice}",

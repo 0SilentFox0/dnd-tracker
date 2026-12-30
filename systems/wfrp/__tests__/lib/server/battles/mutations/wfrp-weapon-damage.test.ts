@@ -4,7 +4,7 @@ import '@/lib/server/systems/registry';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
@@ -99,7 +99,7 @@ const run = async (flat: number, serverRolls = true) => {
         damageRolls: [],
     });
 
-    const out = await createAttackMutation(undefined, { serverRolls })(
+    const out = await serverAttackMutation(undefined, { serverRolls })(
         ctx,
         body
     );

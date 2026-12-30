@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import spells from '@/data/templates/grim-d100/spells.json';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { RulesetSchema } from '@/lib/utils/battle/kit';
@@ -12,7 +13,10 @@ import { fireTrigger } from '@/lib/utils/battle/spell/zones/fire';
 import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import { zoneTurnStart } from '@/lib/utils/battle/spell/zones/triggers';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
-import type { SpellDefinition, ZoneTrigger } from '@/lib/utils/spells/model/schema';
+import type {
+    SpellDefinition,
+    ZoneTrigger,
+} from '@/lib/utils/spells/model/schema';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { wfrpNauseaTurnEnd } from '@/systems/wfrp/rules/conditions/nausea';
@@ -25,7 +29,10 @@ import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
 import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
-const RULES = RulesetSchema.parse({ ...WFRP_RULES, edition: { preset: 'canon5e' } });
+const RULES = RulesetSchema.parse({
+    ...WFRP_RULES,
+    edition: { preset: 'canon5e' },
+});
 
 const map = { cols: 40, rows: 10, background: null, opacity: 0.3 };
 
@@ -88,7 +95,10 @@ const unit = (
     return at(
         {
             ...p,
-            basicInfo: { ...p.basicInfo, sourceType: ParticipantSourceType.UNIT },
+            basicInfo: {
+                ...p.basicInfo,
+                sourceType: ParticipantSourceType.UNIT,
+            },
             abilities: { ...p.abilities, race: over.race },
         } as BattleParticipant,
         x
@@ -135,9 +145,15 @@ describe('soil-vigour: anchored heal aura', () => {
 
         const ps = r.allParticipantsUpdated;
 
-        expect(get(startTurn(ps, 'near', FAIL), 'near').combatStats.currentHp).toBe(14);
-        expect(get(startTurn(ps, 'dead', FAIL), 'dead').combatStats.currentHp).toBe(10);
-        expect(get(startTurn(ps, 'far', FAIL), 'far').combatStats.currentHp).toBe(10);
+        expect(
+            get(startTurn(ps, 'near', FAIL), 'near').combatStats.currentHp
+        ).toBe(14);
+        expect(
+            get(startTurn(ps, 'dead', FAIL), 'dead').combatStats.currentHp
+        ).toBe(10);
+        expect(
+            get(startTurn(ps, 'far', FAIL), 'far').combatStats.currentHp
+        ).toBe(10);
     });
 });
 
@@ -147,22 +163,30 @@ describe('scale-mirage: engaged aura', () => {
     it('an engaged enemy that fails Endurance is blinded', () => {
         const ps = casted('scale-mirage', [foe(1)]).allParticipantsUpdated;
 
-        expect(conditionLevel(get(startTurn(ps, 'foe', FAIL), 'foe'), 'blinded')).toBe(1);
+        expect(
+            conditionLevel(get(startTurn(ps, 'foe', FAIL), 'foe'), 'blinded')
+        ).toBe(1);
     });
 
     it('a passed test or a distant enemy is untouched', () => {
         const near = casted('scale-mirage', [foe(1)]).allParticipantsUpdated;
 
-        expect(conditionLevel(get(startTurn(near, 'foe', PASS), 'foe'), 'blinded')).toBe(0);
+        expect(
+            conditionLevel(get(startTurn(near, 'foe', PASS), 'foe'), 'blinded')
+        ).toBe(0);
 
         const far = casted('scale-mirage', [foe(6)]).allParticipantsUpdated;
 
-        expect(conditionLevel(get(startTurn(far, 'foe', FAIL), 'foe'), 'blinded')).toBe(0);
+        expect(
+            conditionLevel(get(startTurn(far, 'foe', FAIL), 'foe'), 'blinded')
+        ).toBe(0);
     });
 });
 
 describe('briar-thicket: entry test and hold strength', () => {
-    const trigger = (row('briar-thicket').targeting.zone as Record<string, ZoneTrigger>).onEnter;
+    const trigger = (
+        row('briar-thicket').targeting.zone as Record<string, ZoneTrigger>
+    ).onEnter;
 
     const src = {
         casterId: 'c',
@@ -180,7 +204,9 @@ describe('briar-thicket: entry test and hold strength', () => {
             'onEnter',
             'foe',
             { round: 1, rng, rules: RULES }
-        ).participants.find((p) => p.basicInfo.id === 'foe') as BattleParticipant;
+        ).participants.find(
+            (p) => p.basicInfo.id === 'foe'
+        ) as BattleParticipant;
 
     it('a failed Athletics test bleeds and entangles with the caster WP', () => {
         const foe = fire(FAIL);
@@ -204,7 +230,14 @@ describe('plague-mist and nausea', () => {
 
     const nauseaOf = (f: BattleParticipant) =>
         conditionLevel(
-            get(startTurn(casted('plague-mist', [f]).allParticipantsUpdated, 'foe', FAIL), 'foe'),
+            get(
+                startTurn(
+                    casted('plague-mist', [f]).allParticipantsUpdated,
+                    'foe',
+                    FAIL
+                ),
+                'foe'
+            ),
             'nausea'
         );
 
@@ -229,18 +262,38 @@ describe('plague-mist and nausea', () => {
 
     const endTurn = (p: BattleParticipant, rng: () => number) =>
         get(
-            wfrpNauseaTurnEnd({ participants: [p], id: 'n', round: 2, rng, rules: RULES })
-                .participants,
+            wfrpNauseaTurnEnd({
+                participants: [p],
+                id: 'n',
+                round: 2,
+                rng,
+                rules: RULES,
+            }).participants,
             'n'
         );
 
     it('an attack then a failed test adds a Stunned', () => {
-        expect(conditionLevel(endTurn(nauseous({ lastHand: 'main' }), FAIL), 'stunned')).toBe(1);
-        expect(conditionLevel(endTurn(nauseous({ moveMode: 'run' }), FAIL), 'stunned')).toBe(1);
+        expect(
+            conditionLevel(
+                endTurn(nauseous({ lastHand: 'main' }), FAIL),
+                'stunned'
+            )
+        ).toBe(1);
+        expect(
+            conditionLevel(
+                endTurn(nauseous({ moveMode: 'run' }), FAIL),
+                'stunned'
+            )
+        ).toBe(1);
     });
 
     it('a passed test, or a quiet turn, adds nothing', () => {
-        expect(conditionLevel(endTurn(nauseous({ lastHand: 'main' }), PASS), 'stunned')).toBe(0);
+        expect(
+            conditionLevel(
+                endTurn(nauseous({ lastHand: 'main' }), PASS),
+                'stunned'
+            )
+        ).toBe(0);
         expect(conditionLevel(endTurn(nauseous({}), FAIL), 'stunned')).toBe(0);
     });
 });
@@ -302,6 +355,7 @@ describe('barrier spells and line templates', () => {
         expect(r.success).toBe(true);
 
         const m = spellZoneHazard({
+            zoneKey: opaqueZoneKey,
             map: testMap(40, 10),
             spell: castable(slug),
             cells: CELLS,
@@ -320,14 +374,23 @@ describe('barrier spells and line templates', () => {
         from: number,
         to: number
     ) =>
-        barrierBlocks(m, [at(mage(), 0), mover], mover, { x: from, y: 5 }, { x: to, y: 5 }, RULES);
+        barrierBlocks(
+            m,
+            [at(mage(), 0), mover],
+            mover,
+            { x: from, y: 5 },
+            { x: to, y: 5 },
+            RULES
+        );
 
     it('quiet-circle: zone appears on an empty field and traps only the undead', () => {
         const m = zoned('quiet-circle');
 
         expect(Object.keys(m.spellZones ?? {})).toHaveLength(1);
 
-        const dead = unit('d', ParticipantSide.ENEMY, 2, { traits: ['undead'] });
+        const dead = unit('d', ParticipantSide.ENEMY, 2, {
+            traits: ['undead'],
+        });
 
         const live = unit('l', ParticipantSide.ENEMY, 2);
 
@@ -340,7 +403,9 @@ describe('barrier spells and line templates', () => {
     it('eightfold-seal: daemonic cannot cross, others can', () => {
         const m = zoned('eightfold-seal');
 
-        const fiend = unit('f', ParticipantSide.ENEMY, 2, { traits: ['daemonic'] });
+        const fiend = unit('f', ParticipantSide.ENEMY, 2, {
+            traits: ['daemonic'],
+        });
 
         expect(cross(m, fiend, 3, 4)).toBe(true);
         expect(cross(m, unit('l', ParticipantSide.ENEMY, 2), 3, 4)).toBe(false);
@@ -350,9 +415,18 @@ describe('barrier spells and line templates', () => {
         const m = zoned('sanctum-glow');
 
         for (const t of ['daemonic', 'undead', 'mutant'])
-            expect(cross(m, unit('x', ParticipantSide.ENEMY, 2, { traits: [t] }), 3, 4)).toBe(true);
+            expect(
+                cross(
+                    m,
+                    unit('x', ParticipantSide.ENEMY, 2, { traits: [t] }),
+                    3,
+                    4
+                )
+            ).toBe(true);
 
-        const dead = unit('d', ParticipantSide.ENEMY, 2, { traits: ['undead'] });
+        const dead = unit('d', ParticipantSide.ENEMY, 2, {
+            traits: ['undead'],
+        });
 
         expect(cross(m, dead, 5, 7)).toBe(false);
         expect(cross(m, unit('a', ParticipantSide.ALLY, 2), 3, 4)).toBe(false);
@@ -367,11 +441,19 @@ describe('barrier spells and line templates', () => {
             unit('a', ParticipantSide.ALLY, 5),
         ];
 
-        const out = zoneTurnStart(m, ps, 'd', { round: 2, rng: FAIL, rules: RULES }).participants;
+        const out = zoneTurnStart(m, ps, 'd', {
+            round: 2,
+            rng: FAIL,
+            rules: RULES,
+        }).participants;
 
         expect(conditionLevel(get(out, 'd'), 'broken')).toBe(1);
 
-        const ally = zoneTurnStart(m, ps, 'a', { round: 2, rng: FAIL, rules: RULES }).participants;
+        const ally = zoneTurnStart(m, ps, 'a', {
+            round: 2,
+            rng: FAIL,
+            rules: RULES,
+        }).participants;
 
         expect(conditionLevel(get(ally, 'a'), 'broken')).toBe(0);
     });
@@ -401,17 +483,21 @@ describe('barrier spells and line templates', () => {
             spell: {
                 name: slug,
                 definition: {
-                    casting: (row(slug).casting as { magic: unknown }) as never,
+                    casting: row(slug).casting as { magic: unknown } as never,
                     effects: [{ kind: 'dealDamage', damageType: 'magic' }],
                 },
             } as never,
-            castDetails: ACTION_SLOT.write({ cast: { sl: 3, roll: 50 } as never }),
+            castDetails: ACTION_SLOT.write({
+                cast: { sl: 3, roll: 50 } as never,
+            }),
             rules: RULES,
             rng: () => 0.5,
         })?.amount;
 
     it('spirit-whirl: everyone is Broken, only the undead is hurt', () => {
-        const dead = unit('d', ParticipantSide.ENEMY, 2, { traits: ['undead'] });
+        const dead = unit('d', ParticipantSide.ENEMY, 2, {
+            traits: ['undead'],
+        });
 
         const live = unit('l', ParticipantSide.ENEMY, 2);
 
@@ -426,7 +512,9 @@ describe('barrier spells and line templates', () => {
     it('howling-skull: a line hurts and frightens the living, the undead are untouched', () => {
         expect(row('howling-skull').targeting).toMatchObject({ shape: 'line' });
 
-        const dead = unit('d', ParticipantSide.ENEMY, 2, { traits: ['undead'] });
+        const dead = unit('d', ParticipantSide.ENEMY, 2, {
+            traits: ['undead'],
+        });
 
         const live = unit('l', ParticipantSide.ENEMY, 2);
 

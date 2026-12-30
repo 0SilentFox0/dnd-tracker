@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { context, goblin, participant } from './fixtures';
 
-import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
+import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-default';
 import { courageIn, withCourage } from '@/lib/test/courage';
 import { panicked } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';

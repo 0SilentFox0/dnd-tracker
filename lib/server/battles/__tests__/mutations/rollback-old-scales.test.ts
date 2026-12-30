@@ -14,8 +14,9 @@ import {
     type PipelineDeps,
     runGuardedBattleOperationCore,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { diffParticipants, splitParticipant } from '@/lib/utils/battle/store';
+import { diffParticipants } from '@/lib/utils/battle/store';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
+import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 

@@ -4,7 +4,7 @@ import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
 import { battleChannelName, battleDmChannelName } from '@/lib/pusher/channels';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import {
     createRollbackMutation,
@@ -16,7 +16,10 @@ import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { loadRecentEvents, loadSnapshotsFrom } from '@/lib/utils/battle/store';
+import {
+    loadRecentEvents,
+    loadSnapshotsFrom,
+} from '@/lib/utils/battle/store/history';
 import type { ClientBattleDelta } from '@/types/api';
 
 const ids = {

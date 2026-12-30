@@ -7,7 +7,6 @@ import {
     executeCast,
     runsCastTest,
 } from '@/lib/server/battles/mutations/spell/cast-execute';
-import { castLoaders } from '@/lib/server/battles/mutations/spell/cast-loaders';
 import { planCast } from '@/lib/server/battles/mutations/spell/cast-plan';
 import { openCastReactionIfAny } from '@/lib/server/battles/mutations/spell/cast-reaction';
 import type {
@@ -56,7 +55,12 @@ interface CastAttempt {
 }
 
 export function createSpellMutation(
-    deps?: SpellMutationDeps,
+    deps:
+        | SpellMutationDeps
+        | ((
+              ctx: BattleMutationContext,
+              data: SpellRequestData
+          ) => SpellMutationDeps),
     options: SpellMutationOptions = {}
 ) {
     return async (
@@ -70,7 +74,7 @@ export function createSpellMutation(
             replay?.seed !== undefined ||
             replay?.counteredBy !== undefined;
 
-        const loaders = deps ?? castLoaders(ctx, data);
+        const loaders = typeof deps === 'function' ? deps(ctx, data) : deps;
 
         const cast = (request: SpellRequestData) =>
             castOnce(ctx, request, {

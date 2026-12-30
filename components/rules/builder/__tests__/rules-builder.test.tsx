@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useRulesBuilder } from '../builder-context';
 import { RuleGroupPage } from '../RuleGroupPage';
 import { RulesBuilderProvider } from '../RulesBuilder';
 import { RulesDashboard } from '../RulesDashboard';
@@ -15,6 +16,7 @@ import { RulesDashboard } from '../RulesDashboard';
 import '@/components/systems/registry';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { READY_SCALES } from '@/lib/utils/rules/scales/ready/catalog';
 import { ScaleSchema } from '@/lib/utils/rules/scales/schema';
@@ -79,6 +81,18 @@ const openDeathSaves = () =>
         screen.getByRole('button', { name: 'rulesDeathSaves.label' })
     );
 
+/** The results load on the first query */
+const resultsList = () =>
+    waitFor(() => {
+        const list = document.querySelector<HTMLElement>(
+            '[data-slot="rules-results"]'
+        );
+
+        expect(list).not.toBeNull();
+
+        return list as HTMLElement;
+    });
+
 describe('RulesDashboard', () => {
     it('lists group cards linking to their pages and hides empty groups', () => {
         renderBuilder(<RulesDashboard />);
@@ -99,18 +113,16 @@ describe('RulesDashboard', () => {
         ).toBeNull();
     });
 
-    it('search narrows to matching rules with links into their subgroup', () => {
+    it('search narrows to matching rules with links into their subgroup', async () => {
         renderBuilder(<RulesDashboard />);
 
         fireEvent.change(screen.getByRole('searchbox'), {
             target: { value: 'deathSaves' },
         });
 
-        const results = document.querySelector<HTMLElement>(
-            '[data-slot="rules-results"]'
-        );
+        const results = await resultsList();
 
-        const links = within(results as HTMLElement).getAllByRole('link');
+        const links = within(results).getAllByRole('link');
 
         expect(links.length).toBeGreaterThan(0);
         expect(links[0]?.getAttribute('href')).toContain(
@@ -184,36 +196,30 @@ describe('RulesDashboard', () => {
         expect(card.className).not.toContain('aspect-');
     });
 
-    it('finds the ready mechanic by its name', () => {
+    it('finds the ready mechanic by its name', async () => {
         renderBuilder(<RulesDashboard />);
 
         fireEvent.change(screen.getByRole('searchbox'), {
             target: { value: 'counterBlow.name' },
         });
 
-        const results = document.querySelector<HTMLElement>(
-            '[data-slot="rules-results"]'
-        );
+        const results = await resultsList();
 
         expect(
-            within(results as HTMLElement)
+            within(results)
                 .getAllByRole('link')
                 .map((link) => link.getAttribute('href'))
         ).toContain('/campaigns/c1/dm/rules/mechanics?section=customMechanics');
     });
 
-    const hrefsFor = (query: string) => {
+    const hrefsFor = async (query: string) => {
         renderBuilder(<RulesDashboard />);
 
         fireEvent.change(screen.getByRole('searchbox'), {
             target: { value: query },
         });
 
-        return within(
-            document.querySelector<HTMLElement>(
-                '[data-slot="rules-results"]'
-            ) as HTMLElement
-        )
+        return within(await resultsList())
             .getAllByRole('link')
             .map((link) => link.getAttribute('href'));
     };
@@ -221,11 +227,11 @@ describe('RulesDashboard', () => {
     const scalesTab =
         '/campaigns/c1/dm/rules/mechanics?section=customMechanics&tab=scales';
 
-    it('finds a ready scale by its translated name', () => {
-        expect(hrefsFor('readyScales.courage')).toContain(scalesTab);
+    it('finds a ready scale by its translated name', async () => {
+        expect(await hrefsFor('readyScales.courage')).toContain(scalesTab);
     });
 
-    it("finds the DM's own scale by its name", () => {
+    it("finds the DM's own scale by its name", async () => {
         const scale = ScaleSchema.parse({
             ...READY_SCALES.courage.build(3),
             id: 'thirst',
@@ -235,17 +241,52 @@ describe('RulesDashboard', () => {
 
         stored = { ...DEFAULT_RULES, scales: { list: [scale] } };
 
-        expect(hrefsFor('parching')).toEqual([scalesTab]);
+        expect(await hrefsFor('parching')).toEqual([scalesTab]);
     });
 
-    it('says so when nothing matches', () => {
+    it('says so when nothing matches', async () => {
         renderBuilder(<RulesDashboard />);
 
         fireEvent.change(screen.getByRole('searchbox'), {
             target: { value: 'zzzzqqq' },
         });
 
-        expect(screen.getByText('rulesBuilder.builder.noResults')).toBeTruthy();
+        expect(
+            await screen.findByText('rulesBuilder.builder.noResults')
+        ).toBeTruthy();
+    });
+});
+
+function EnemyProbe({ id }: { id: string }) {
+    const { value, set } = useRulesBuilder().enemyChoice;
+
+    return (
+        <button
+            key={id}
+            type="button"
+            onClick={() => set((prev) => ({ ...prev, source: 'list' }))}
+        >
+            {id}:{value.source}
+        </button>
+    );
+}
+
+describe('the simulator choice', () => {
+    it('outlives a change of the rules page', () => {
+        const page = (id: string) => (
+            <RulesBuilderProvider campaignId="c1">
+                <EnemyProbe key={id} id={id} />
+            </RulesBuilderProvider>
+        );
+
+        const { rerender } = renderWithConfirm(page('dashboard'));
+
+        fireEvent.click(screen.getByRole('button', { name: 'dashboard:auto' }));
+        rerender(<ConfirmProvider>{page('group')}</ConfirmProvider>);
+
+        expect(
+            screen.getByRole('button', { name: 'group:list' })
+        ).toBeTruthy();
     });
 });
 

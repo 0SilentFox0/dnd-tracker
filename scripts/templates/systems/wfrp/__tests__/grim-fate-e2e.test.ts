@@ -16,7 +16,7 @@ import {
 import '@/lib/server/systems/registry';
 import { CombatStatus } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { fakeModule } from '@/lib/test/fake-modules';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';

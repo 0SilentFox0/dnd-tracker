@@ -1,5 +1,8 @@
 import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
-import { counterActionType } from '@/lib/utils/battle/action-types';
+import {
+    counterActionType,
+    type ServerLabelType,
+} from '@/lib/utils/battle/action-types';
 import {
     type CritFlavor,
     critNameRef,
@@ -323,6 +326,8 @@ export interface BuildOffTurnParams {
     currentRound: number;
     critFlavor?: CritFlavor;
     title: LogLine;
+    /** Absent: the counter-strike type */
+    type?: ServerLabelType;
     rules: Ruleset;
 }
 
@@ -385,7 +390,7 @@ export function buildOffTurnAction(p: BuildOffTurnParams): BattleAction {
 
     return newBattleAction(
         retaliator,
-        counterActionType(),
+        p.type ?? counterActionType(),
         { battleId: p.battleId, round: p.currentRound, targets: [target] },
         {
             actionDetails: {

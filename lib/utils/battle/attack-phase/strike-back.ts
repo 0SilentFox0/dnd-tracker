@@ -15,6 +15,7 @@ import {
 } from '@/lib/utils/battle/checks/queue';
 import { refundStrike } from '@/lib/utils/battle/checks/strike-refund';
 import { canPay, economyOf } from '@/lib/utils/battle/economy/access';
+import { namedStrike } from '@/lib/utils/battle/log/mechanic-lines';
 import type {
     AfterAttackCtx,
     AfterAttackResult,
@@ -165,7 +166,19 @@ function tryAnswer(
         sceneState,
     });
 
-    return answer && { ...answer, queued: [] };
+    return (
+        answer && {
+            ...answer,
+            actions: answer.actions.map((action) =>
+                namedStrike(action, 'struckBy', {
+                    rules: input.rules,
+                    owner,
+                    ability: request.ability,
+                })
+            ),
+            queued: [],
+        }
+    );
 }
 
 /** One strike gets one answer: the first request that can be met; the others cost nothing */

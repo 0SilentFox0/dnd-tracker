@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import { moveZone } from '@/lib/utils/battle/spell/zones/move';
@@ -84,6 +85,7 @@ const zone: SpellZone = {
 };
 
 const map = spellZoneHazard({
+    zoneKey: opaqueZoneKey,
     map: blank,
     spell: spell(zone),
     cells: cells(3, 3),
@@ -273,9 +275,7 @@ describe('moveZone free', () => {
         ...map,
         spellZones: {
             [zoneId]: {
-                ...(map.spellZones as Record<string, SpellZoneRuntime>)[
-                    zoneId
-                ],
+                ...(map.spellZones as Record<string, SpellZoneRuntime>)[zoneId],
                 move: { feet: 30, by: 'free' as const },
             },
         },

@@ -5,13 +5,12 @@ import { useQuery } from '@tanstack/react-query';
 import { getMagicFacts } from '@/lib/api/rules';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import type { RulesFormState } from '@/lib/hooks/rules-form';
-import { topSlotLevel } from '@/lib/utils/battle/spell/pay/add-slots';
+import { magicConflictFacts } from '@/lib/utils/rules/magic-layers/conflict-facts';
 import {
     type LayerConflict,
     magicLayerConflicts,
 } from '@/lib/utils/rules/magic-layers/conflicts';
 import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
-import { rollBonusOf } from '@/lib/utils/rules/magic-layers/roll';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { isInstalled } from '@/lib/utils/rules/systems/lookup';
@@ -35,18 +34,10 @@ export function useMagicLayers(form: RulesFormState) {
 
     const hasTable = !magic || !!magic.resource;
 
-    const rollBonus = hero ? rollBonusOf(data, hero) : undefined;
+    const conflictFacts = facts && magicConflictFacts(data, facts);
 
-    const conflicts: LayerConflict[] = facts && magic
-        ? magicLayerConflicts(data, {
-              abilities: facts.abilities,
-              lowestMaxHp: facts.lowestMaxHp,
-              hasTable,
-              rollBonus,
-              ...(hero && {
-                  top: topSlotLevel(hero.spellcasting.spellSlots),
-              }),
-          })
+    const conflicts: LayerConflict[] = conflictFacts
+        ? magicLayerConflicts(data, conflictFacts)
         : [];
 
     return {

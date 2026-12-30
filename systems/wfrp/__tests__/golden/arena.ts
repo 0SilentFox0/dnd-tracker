@@ -9,10 +9,10 @@ import type {
     castSpellInputSchema,
 } from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
+import { serverCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-default';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { lineText } from '@/lib/utils/battle/log/lines';
@@ -123,7 +123,7 @@ export class Arena {
 
         if (typeof windowId === 'string')
             await this.step(`${label}: the window is closed`, () =>
-                createCounterWindowMutation()(this.ctx, {
+                serverCounterWindowMutation()(this.ctx, {
                     action: 'closeAll',
                     windowId,
                 })
@@ -143,7 +143,7 @@ export class Arena {
 
     attack(attackerId: string, body: Attack) {
         return this.step(`attack ${attackerId} ${JSON.stringify(body)}`, () =>
-            createAttackMutation()(this.ctx, {
+            serverAttackMutation()(this.ctx, {
                 attackerId,
                 damageRolls: [],
                 endTurn: false,
@@ -154,7 +154,7 @@ export class Arena {
 
     cast(casterId: string, body: Cast) {
         return this.step(`cast ${casterId} ${JSON.stringify(body)}`, () =>
-            createSpellMutation()(this.ctx, {
+            serverSpellMutation()(this.ctx, {
                 casterId,
                 targetIds: [],
                 diceRolls: [],

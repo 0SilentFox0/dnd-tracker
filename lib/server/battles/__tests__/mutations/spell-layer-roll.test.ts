@@ -5,7 +5,7 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { DEFAULT_PRICES } from '@/lib/utils/rules/magic-layers/defaults';
@@ -111,7 +111,7 @@ function run(
         magicLayers: { ...DEFAULT_RULES.magicLayers, roll: rule },
     };
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: async () => spell,
         loadPool: async () => ({ units: [], races: [] }),
     })(
@@ -227,9 +227,7 @@ describe('the campaign roll for a spell', () => {
                             phase: 'after',
                             role: 'caster',
                         },
-                        effects: [
-                            { kind: 'tempHp', amount: 5 },
-                        ],
+                        effects: [{ kind: 'tempHp', amount: 5 }],
                         source: { type: 'skill', id: 'k', name: 'Echo' },
                     } as never,
                 ],
@@ -271,16 +269,20 @@ describe('the campaign roll for a spell', () => {
     });
 
     it('leaves a creature alone', async () => {
-        const out = await run(roll(), {}, {
-            caster: {
-                ...hero(),
-                basicInfo: { ...hero().basicInfo, sourceType: 'unit' },
-                spellcasting: {
-                    spellSlots: { universal: { max: 3, current: 3 } },
-                    knownSpells: ['s1'],
+        const out = await run(
+            roll(),
+            {},
+            {
+                caster: {
+                    ...hero(),
+                    basicInfo: { ...hero().basicInfo, sourceType: 'unit' },
+                    spellcasting: {
+                        spellSlots: { universal: { max: 3, current: 3 } },
+                        knownSpells: ['s1'],
+                    },
                 },
-            },
-        });
+            }
+        );
 
         expect(gobHp(out.participants)).toBeLessThan(before);
     });

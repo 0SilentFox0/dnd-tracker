@@ -6,6 +6,7 @@ import {
     request,
 } from '@/lib/api/client';
 import type { CampaignRoleValue } from '@/lib/constants/campaign/campaigns';
+import type { RulePresetId } from '@/lib/utils/rules/presets/ids';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
 import type {
     ActiveSessions,
@@ -46,6 +47,7 @@ export async function createCampaign(data: {
     contentLocale?: TemplateContentLocale;
     critChoiceByDm?: boolean;
     system?: { key: string; modules?: string[] };
+    rulesPreset?: RulePresetId;
 }): Promise<CampaignWithWarnings> {
     return request<CampaignWithWarnings>('/api/campaigns', {
         method: 'POST',

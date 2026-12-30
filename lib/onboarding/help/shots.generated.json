@@ -659,6 +659,16 @@
             "h": 60.52
         }
     },
+    "rules-presets": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 30,
+            "y": 11.08,
+            "w": 40,
+            "h": 77.83
+        }
+    },
     "rules-scale-editor": {
         "width": 1440,
         "height": 900,
@@ -672,6 +682,16 @@
             "y": 18.83,
             "w": 91.38,
             "h": 62.35
+        }
+    },
+    "rules-simulator": {
+        "width": 960,
+        "height": 738,
+        "box": {
+            "x": 15,
+            "y": 6.5,
+            "w": 70,
+            "h": 86.99
         }
     },
     "rules-system": {

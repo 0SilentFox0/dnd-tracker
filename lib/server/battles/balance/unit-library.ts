@@ -133,10 +133,8 @@ async function loadSummonSources(campaignId: string): Promise<unknown[]> {
     return spells.map((s) => s.spellEffects);
 }
 
-export async function loadUnitLibraryStats(
-    campaignId: string,
-    rules: Ruleset
-): Promise<UnitStats[]> {
+/** Everything the library stats read, so that two sets of rules can share one read */
+export async function loadUnitLibraryRows(campaignId: string, rules: Ruleset) {
     const system = ruleSystemOf(rules);
 
     const [stored, races, summonSources] = await Promise.all([
@@ -151,14 +149,27 @@ export async function loadUnitLibraryStats(
         loadSummonSources(campaignId),
     ]);
 
-    const rows = stored.map((row) => withColumnView(row, system));
+    const units = stored.map((row) => withColumnView(row, system));
+
+    return {
+        units,
+        races,
+        summonSources,
+        spellsById: await loadSpellsForUnits(campaignId, units),
+    };
+}
+
+export type UnitLibraryRows = Awaited<ReturnType<typeof loadUnitLibraryRows>>;
+
+export async function unitLibraryStats(
+    { units: rows, races, summonSources, spellsById }: UnitLibraryRows,
+    rules: Ruleset
+): Promise<UnitStats[]> {
+    const system = ruleSystemOf(rules);
 
     const { balance } = systemServerOf(rules);
 
-    const [spellsById, builtById] = await Promise.all([
-        loadSpellsForUnits(campaignId, rows),
-        builtUnitsById(rows, races, rules),
-    ]);
+    const builtById = await builtUnitsById(rows, races, rules);
 
     const summoned = summonedUnitIds([
         ...summonSources,
@@ -181,4 +192,14 @@ export async function loadUnitLibraryStats(
 
         return summoned.has(u.id) ? { ...stats, summon: true } : stats;
     });
+}
+
+export async function loadUnitLibraryStats(
+    campaignId: string,
+    rules: Ruleset
+): Promise<UnitStats[]> {
+    return unitLibraryStats(
+        await loadUnitLibraryRows(campaignId, rules),
+        rules
+    );
 }

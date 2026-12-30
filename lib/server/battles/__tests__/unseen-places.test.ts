@@ -22,7 +22,7 @@ import { memoryPipeline } from '@/lib/__tests__/helpers/pipeline-memory';
 import { AttackType, CombatStatus } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { readBattleScene } from '@/lib/server/battles/read/battle';
@@ -31,7 +31,6 @@ import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import {
     diffParticipants,
-    splitParticipant,
     type StoredBattleEvent,
 } from '@/lib/utils/battle/store';
 import {
@@ -39,6 +38,7 @@ import {
     eventToBattleAction,
 } from '@/lib/utils/battle/store/event-mapping';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
+import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle/grid';

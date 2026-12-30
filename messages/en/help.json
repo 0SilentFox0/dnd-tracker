@@ -1099,6 +1099,40 @@
       }
     }
   },
+  "dm-rules-simulator": {
+    "title": "Presets and the simulator",
+    "summary": "Ready sets of rules and a two-hundred-battle check of your draft.",
+    "keywords": "пресети, симулятор, баланс, presets, simulator, balance, three actions, mana, dark road, fighting spirit",
+    "sections": {
+      "s0": {
+        "heading": "Presets",
+        "b0": "The “Presets” button is at the top of the rules screen. When you create a campaign, pick a set in the “Rules” block.",
+        "b1": {
+          "i0": "A set replaces actions per turn and spell payment and switches on its own scales and mechanics. Other sections and your own entries stay.",
+          "i1": "A set takes away what the earlier set added. Entries you changed or switched off stay. You see what goes before you agree.",
+          "i2": "“Standard” brings back the rules of the template. Your mechanics and scales are switched off, not deleted."
+        },
+        "b2": "On the rules screen a set goes into the draft. It works after you press “Save”.",
+        "b3": "Before a set is applied you see what changes and what is removed."
+      },
+      "s1": {
+        "heading": "The simulator",
+        "b0": "The “Simulator” button is next to “History”. It plays 200 battles with the saved rules and 200 with your draft. Active heroes fight (up to 8), with full health and reserves.",
+        "b1": "Enemies are picked for you. Press “Change” to take the roster of a prepared battle or to choose creatures (up to 20).",
+        "b2": {
+          "i0": "Look at the win rate, the rounds and the heroes standing. Each hero is listed below.",
+          "i1": "The line under the table is about wins, and if they are alike, about rounds. “No visible difference” means the gap may be chance.",
+          "i2": "“Stop” shows what was played. A run takes a minute at most."
+        },
+        "b3": "The simulator compares the saved rules with the draft."
+      },
+      "s2": {
+        "heading": "What it does not count",
+        "b0": "Movement, the map, cover, healing, summoning, enemy reserves, reactions, counterspells and players’ choices. So it compares rules and does not predict one particular battle.",
+        "b1": "It changes and saves nothing in the campaign."
+      }
+    }
+  },
   "player-rule-book": {
     "title": "Campaign book",
     "summary": "A book of what your campaign plays by.",

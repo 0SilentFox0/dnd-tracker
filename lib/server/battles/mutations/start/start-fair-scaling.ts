@@ -1,5 +1,9 @@
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
-import { loadUnitLibraryStats } from '@/lib/server/battles/balance/unit-library';
+import {
+    loadUnitLibraryStats,
+    type UnitLibraryRows,
+    unitLibraryStats,
+} from '@/lib/server/battles/balance/unit-library';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import {
@@ -31,6 +35,9 @@ export type StartSlot =
           side: ParticipantSide;
       };
 
+const isEnemyUnit = (s: StartSlot) =>
+    s.type === ParticipantSourceType.UNIT && s.side === ParticipantSide.ENEMY;
+
 /** The heroes as the difficulty counts them: without campaign mechanics and scales, which stay on those who fight */
 async function heroesForPower(
     slots: StartSlot[],
@@ -56,18 +63,48 @@ async function heroesForPower(
     );
 }
 
+function withUnitScales(
+    slots: StartSlot[],
+    built: BattleParticipant[],
+    scales: ReturnType<typeof computeFairScaling>['units']
+): BattleParticipant[] {
+    return built.map((p, i) => {
+        const slot = slots[i];
+
+        const scale =
+            isEnemyUnit(slot) && slot.type === ParticipantSourceType.UNIT
+                ? scales[slot.unit.id]
+                : undefined;
+
+        if (!scale) return p;
+
+        const maxHp = Math.max(
+            1,
+            Math.round(p.combatStats.maxHp * scale.hpMult)
+        );
+
+        return {
+            ...p,
+            combatStats: { ...p.combatStats, maxHp, currentHp: maxHp },
+            battleData: {
+                ...p.battleData,
+                hpMultiplier: scale.hpMult,
+                damageMultiplier: scale.dmgMult,
+            },
+        };
+    });
+}
+
 /** Enemy units get HP and damage multipliers from the final roster; heroes and later summons stay as built. */
 export async function scaleEnemiesForFairBattle(
     campaignId: string,
     slots: StartSlot[],
     built: BattleParticipant[],
     campaignContext: CampaignSpellContext | undefined,
-    rules: Ruleset
+    rules: Ruleset,
+    /** Rows the caller has read already */
+    libraryRows?: UnitLibraryRows
 ): Promise<BattleParticipant[]> {
-    const isEnemyUnit = (s: StartSlot) =>
-        s.type === ParticipantSourceType.UNIT &&
-        s.side === ParticipantSide.ENEMY;
-
     const { balance } = systemServerOf(rules);
 
     // a base without a balance formula fields its enemies as built
@@ -75,7 +112,9 @@ export async function scaleEnemiesForFairBattle(
 
     const model = hitModelOf(rules);
 
-    const library = await loadUnitLibraryStats(campaignId, rules);
+    const library = libraryRows
+        ? await unitLibraryStats(libraryRows, rules)
+        : await loadUnitLibraryStats(campaignId, rules);
 
     const byId = new Map(library.map((u) => [u.unitId, u]));
 
@@ -149,29 +188,5 @@ export async function scaleEnemiesForFairBattle(
 
     if (scaling.verdict === 'empty') return built;
 
-    return built.map((p, i) => {
-        const slot = slots[i];
-
-        const scale =
-            isEnemyUnit(slot) && slot.type === ParticipantSourceType.UNIT
-                ? scaling.units[slot.unit.id]
-                : undefined;
-
-        if (!scale) return p;
-
-        const maxHp = Math.max(
-            1,
-            Math.round(p.combatStats.maxHp * scale.hpMult)
-        );
-
-        return {
-            ...p,
-            combatStats: { ...p.combatStats, maxHp, currentHp: maxHp },
-            battleData: {
-                ...p.battleData,
-                hpMultiplier: scale.hpMult,
-                damageMultiplier: scale.dmgMult,
-            },
-        };
-    });
+    return withUnitScales(slots, built, scaling.units);
 }

@@ -40,6 +40,7 @@
     "needs": "“{rule}” needs this turned on:",
     "subtitle": "Configure the core mechanics of your campaign.",
     "discard": "Discard",
+    "simulator": "Simulator",
     "presets": "Presets",
     "ruleSystem": "Rule system",
     "change": "Change",
@@ -52,6 +53,9 @@
       "world": "World map",
       "worldHint": "Panels of the world map"
     }
+  },
+  "conflicts": {
+    "summary": "Needs attention: {count}"
   },
   "history": {
     "button": "History",

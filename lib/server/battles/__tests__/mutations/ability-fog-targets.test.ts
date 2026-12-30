@@ -4,8 +4,8 @@ import { context, participant } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
-import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
+import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-default';
+import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-default';
 import {
     VEIL,
     withEffect,
@@ -39,7 +39,10 @@ const at = (p: BattleParticipant, x: number): BattleParticipant => ({
 
 const base = participant('hero', { controlledBy: 'user-1' });
 
-const abilities = { action: curse('action'), bonusAction: curse('bonusAction') };
+const abilities = {
+    action: curse('action'),
+    bonusAction: curse('bonusAction'),
+};
 
 const hero = at(
     {

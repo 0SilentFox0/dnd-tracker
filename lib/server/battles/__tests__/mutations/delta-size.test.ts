@@ -4,7 +4,7 @@ import { context, goblin, hero } from './fixtures';
 
 import { AttackType } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { prepareSave } from '@/lib/server/battles/store/prepare-save';

@@ -18,17 +18,15 @@ import {
 } from './scene-state-world';
 
 import { createAddParticipantMutation } from '@/lib/server/battles/mutations/add-participant/add-participant-mutation';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
+import { serverCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-default';
 import {
     reassignControllerMutation,
     reassignControllerSchema,
 } from '@/lib/server/battles/mutations/reassign-controller/reassign-controller-mutation';
 import { createRefreshSourcesMutation } from '@/lib/server/battles/mutations/refresh-sources/refresh-sources-mutation';
-import {
-    createSpellMutation,
-    type SpellMutationDeps,
-} from '@/lib/server/battles/mutations/spell/spell-mutation';
+import type { SpellLoaders } from '@/lib/server/battles/mutations/spell/cast-types';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { createSwapGearMutation } from '@/lib/server/battles/mutations/swap-gear/swap-gear-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
@@ -95,13 +93,13 @@ export const BOLT = {
     raceModifiers: [],
 } as unknown as Spell;
 
-const spell = createSpellMutation({
+const spell = serverSpellMutation({
     loadSpell: async () => BOLT,
     loadPool: async () => ({ units: [], races: [] }),
     loadInterruptSpells: async () => [],
 });
 
-const hit = createAttackMutation({
+const hit = serverAttackMutation({
     loadSpells: async () => [],
     loadPool: async () => ({ units: [], races: [] }),
 });
@@ -149,7 +147,7 @@ const mage = {
     },
 };
 
-const watched: SpellMutationDeps = {
+const watched: SpellLoaders = {
     loadSpell: async () => BOLT,
     loadPool: async () => ({ units: [], races: [] }),
     loadInterruptSpells: async () => [
@@ -157,13 +155,13 @@ const watched: SpellMutationDeps = {
     ],
 };
 
-const counterWindow = createCounterWindowMutation({
-    spell: (options) => createSpellMutation(watched, options),
+const counterWindow = serverCounterWindowMutation({
+    spell: (options) => serverSpellMutation(watched, options),
 });
 
 const castAtMage: Request = {
     operation: 'spell',
-    mutate: createSpellMutation(watched),
+    mutate: serverSpellMutation(watched),
     ps: [hero, mage, mate],
     body: cast,
 };

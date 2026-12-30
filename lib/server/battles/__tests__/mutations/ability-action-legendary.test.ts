@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { context, goblin, participant } from './fixtures';
 
-import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
+import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-default';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 

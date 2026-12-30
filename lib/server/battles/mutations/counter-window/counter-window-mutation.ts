@@ -10,14 +10,11 @@ import {
     type CounterWindowDeps,
     forbidden,
     type ResolvedDeps,
-    type SpellOptions,
     stale,
 } from './deps';
 
 import type { CounterWindowBody } from '@/lib/schemas/battle/battles';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { reactionWindow } from '@/lib/server/battles/mutations/counter-window/reaction-window';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import type {
     BattleMutationContext,
@@ -27,15 +24,10 @@ import { reactionPendingOf } from '@/lib/utils/battle/reaction/pending';
 
 export type { CounterWindowDeps } from './deps';
 
-export function createCounterWindowMutation(deps: CounterWindowDeps = {}) {
+export function createCounterWindowMutation(deps: CounterWindowDeps) {
     const resolved: ResolvedDeps = {
-        spellRunner:
-            deps.spell ??
-            ((options: SpellOptions) =>
-                createSpellMutation(undefined, options)),
-        attackRunner:
-            deps.attack ??
-            ((c, b, r, replay) => createAttackMutation(undefined, replay)(c, b, r)),
+        spellRunner: deps.spell,
+        attackRunner: deps.attack,
         now: deps.now ?? Date.now,
     };
 

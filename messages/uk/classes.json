@@ -124,9 +124,6 @@
     "choiceIdRepeated": "Id вибору «{id}» повторюється"
   },
   "reference": {
-    "levelShort": "рів. {level}",
-    "featuresByLevel": "Вміння за рівнями",
-    "subclass": "Підклас: {name}",
     "summary": {
       "hitDie": "Кістка здоров'я: к{die}",
       "savingThrows": "Рятівні кидки: {list}",

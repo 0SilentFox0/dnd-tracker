@@ -25,6 +25,16 @@ exports[`resolveRetaliation якір (байт-у-байт) > rng 0.05 1`] = `
     "isCancelled": false,
     "log": [
       {
+        "message": "abilityText.log.struckBy",
+        "params": {
+          "ability": {
+            "message": "rules.readyMechanics.counterBlow.name",
+          },
+          "name": "d",
+          "veil": "all",
+        },
+      },
+      {
         "message": "battleLog.offTurn.miss",
         "params": {
           "attacker": "d",
@@ -153,6 +163,16 @@ exports[`resolveRetaliation якір (байт-у-байт) > rng 0.85 1`] = `
     "id": "~",
     "isCancelled": false,
     "log": [
+      {
+        "message": "abilityText.log.struckBy",
+        "params": {
+          "ability": {
+            "message": "rules.readyMechanics.counterBlow.name",
+          },
+          "name": "d",
+          "veil": "all",
+        },
+      },
       {
         "message": "battleLog.offTurn.hit",
         "params": {
@@ -289,6 +309,16 @@ exports[`resolveRetaliation якір (байт-у-байт) > rng 0.99 1`] = `
     "id": "~",
     "isCancelled": false,
     "log": [
+      {
+        "message": "abilityText.log.struckBy",
+        "params": {
+          "ability": {
+            "message": "rules.readyMechanics.counterBlow.name",
+          },
+          "name": "d",
+          "veil": "all",
+        },
+      },
       {
         "message": "battleLog.offTurn.hit",
         "params": {

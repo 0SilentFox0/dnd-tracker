@@ -1,24 +1,32 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronDown } from 'lucide-react';
 
 import { RulesTocFilter } from '../RulesTocFilter';
 import { useRulesBuilder } from './builder-context';
 import { RULES_PAGE_CLASS } from './frame';
 import { GroupCard } from './GroupCard';
 import { InterfaceTile } from './InterfaceTile';
+import { LazyConflictSummary } from './LazyConflictSummary';
 import { RulesUnsavedStrip } from './RulesSaveBar';
-import { RulesSearchResults } from './RulesSearchResults';
+import { SimulatorButton } from './SimulatorButton';
 
+import { SlotLoading } from '@/components/common/states/SlotLoading';
 import { ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { HudPage } from '@/components/hud/page';
 import { RulesHistoryDialog } from '@/components/rules/history/RulesHistoryDialog';
+import { LazyPresetMenu } from '@/components/rules/presets/LazyPresetMenu';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
+
+const RulesSearchResults = dynamic(
+    () => import('./RulesSearchResults').then((m) => m.RulesSearchResults),
+    { loading: SlotLoading }
+);
 
 /** Groups drawn as a slim card without art */
 const isWide = (group: RulesGroup) =>
@@ -52,18 +60,17 @@ export function RulesDashboard() {
                         labelOf={labelOf}
                         onRestored={rules.reset}
                     />
+                    <SimulatorButton />
                     <Button asChild variant="outline">
                         <Link href={`/campaigns/${campaignId}/rules?view=player`}>
                             {tRules('ruleBook.playerView')}
                         </Link>
                     </Button>
-                    <Button type="button" variant="outline" disabled>
-                        {t('builder.presets')}
-                        <ChevronDown aria-hidden />
-                    </Button>
+                    <LazyPresetMenu />
                 </div>
             </header>
             <RulesUnsavedStrip />
+            <LazyConflictSummary />
             {query.trim() ? (
                 <RulesSearchResults query={query} />
             ) : (

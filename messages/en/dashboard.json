@@ -136,9 +136,7 @@
   "page": {
     "templateNotice": "This is a template: changes go into new campaigns created from it; existing campaigns are not affected.",
     "compendium": {
-      "link": "JSON compendium import and saved reports",
-      "action": "Import compendium",
-      "text": "Fill the campaign from a single JSON: libraries, GM materials and next steps."
+      "action": "Import compendium"
     },
     "worldMap": {
       "empty": "This campaign does not have a world map yet.",
@@ -197,12 +195,6 @@
     "toBattle": "To battle",
     "armorClass": "AC {value}",
     "speed": "Speed {value}"
-  },
-  "info": {
-    "title": "Information — Reference",
-    "subtitleClasses": "Campaign classes, spells and artifacts: how they work, appearance, who holds the artifacts.",
-    "subtitleSkills": "Campaign skills, spells and artifacts: how they work, appearance, who holds the artifacts.",
-    "back": "Back to campaign"
   },
   "prep": {
     "title": "Preparation",

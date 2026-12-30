@@ -34,9 +34,11 @@ import type {
 import {
     buildSnapshotState,
     eventToBattleAction,
+} from '@/lib/utils/battle/store';
+import {
     joinParticipant,
     splitParticipant,
-} from '@/lib/utils/battle/store';
+} from '@/lib/utils/battle/store/split-participant';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleMutationResponse, BattleScene } from '@/types/api';

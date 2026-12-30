@@ -31,10 +31,10 @@ import {
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
@@ -49,7 +49,7 @@ import {
 } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { reachable } from '@/lib/utils/battle/grid/movement/path';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { loadRecentEvents } from '@/lib/utils/battle/store';
+import { loadRecentEvents } from '@/lib/utils/battle/store/history';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import {
     categoryInventory,
@@ -409,7 +409,7 @@ describe.skipIf(!FILE)('real file import', () => {
             requireStatus: 'active',
             blockedByMode: true,
             schema: attackBodySchema,
-            mutate: createAttackMutation({
+            mutate: serverAttackMutation({
                 ...summonDeps,
                 loadSpells: loadSpellsFromDb,
             }),
@@ -519,7 +519,8 @@ describe.skipIf(!FILE)('real file import', () => {
 
                     const rolls = openCheckRolls(P());
 
-                    if (rolls) await call('check-roll', checkRollAction(), rolls);
+                    if (rolls)
+                        await call('check-roll', checkRollAction(), rolls);
 
                     state = await read();
 
@@ -806,7 +807,7 @@ describe.skipIf(!FILE)('real file import', () => {
             requireStatus: 'active',
             blockedByMode: true,
             schema: castSpellSchema,
-            mutate: createSpellMutation(
+            mutate: serverSpellMutation(
                 {
                     ...summonDeps,
                     loadSpell: (id) =>

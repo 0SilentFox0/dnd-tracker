@@ -5,8 +5,9 @@ import { context, participant } from './fixtures';
 import { initiativeRollMutation } from '@/lib/server/battles/mutations/initiative/initiative-roll-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
-import { diffParticipants, splitParticipant } from '@/lib/utils/battle/store';
+import { diffParticipants } from '@/lib/utils/battle/store';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
+import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 
 const ids = (ps: { basicInfo: { id: string } }[]) =>
     ps.map((p) => p.basicInfo.id);

@@ -125,16 +125,18 @@ const knownIdsOf = ({ spellcasting }: BattleParticipant): string[] => {
 const lacksCopies = (reserve: Reserve): boolean =>
     reserve.kind === 'copies' && reserve.units.every((u) => u.key === null);
 
-/** Nobody prepared a copy yet: the game does it, and the new reserve is counted from those copies */
-async function prepareCopies(
+/** Nobody prepared a copy yet: the game does it for every hero whose reserve would be empty */
+export async function autoCopiesFor(
     campaignId: string,
-    rows: HeroRow[],
-    heroes: PreparedHero[],
-    built: Map<string, BattleParticipant>,
+    built: ReadonlyMap<string, BattleParticipant>,
     rules: Ruleset,
     prices: readonly number[]
-): Promise<void> {
-    const ids = [...new Set([...built.values()].flatMap(knownIdsOf))];
+) {
+    const lacking = [...built].filter(([, p]) =>
+        lacksCopies(reserveOf(p, rules, prices))
+    );
+
+    const ids = [...new Set(lacking.flatMap(([, p]) => knownIdsOf(p)))];
 
     const spells = new Map(
         (
@@ -145,21 +147,39 @@ async function prepareCopies(
         ).map((s) => [s.id, s])
     );
 
-    for (const hero of heroes) {
-        const p = built.get(hero.id);
+    return new Map(
+        lacking.map(([heroId, p]) => {
+            const known = knownIdsOf(p).flatMap((id) => spells.get(id) ?? []);
 
-        if (!p || !lacksCopies(hero.to)) continue;
+            const copies = autoCopies(
+                p.spellcasting.layer?.places ?? {},
+                known,
+                !!p.spellcasting.layer?.raise
+            );
 
-        hero.known = knownIdsOf(p).flatMap((id) => spells.get(id) ?? []);
+            return [
+                heroId,
+                {
+                    known,
+                    ...(Object.keys(copies).length > 0 && { copies }),
+                },
+            ] as const;
+        })
+    );
+}
 
-        const copies = autoCopies(
-            p.spellcasting.layer?.places ?? {},
-            hero.known,
-            !!p.spellcasting.layer?.raise
-        );
+/** The new reserve is counted from the prepared copies */
+async function prepareCopies(
+    campaignId: string,
+    rows: HeroRow[],
+    heroes: PreparedHero[],
+    built: Map<string, BattleParticipant>,
+    rules: Ruleset,
+    prices: readonly number[]
+): Promise<void> {
+    const auto = await autoCopiesFor(campaignId, built, rules, prices);
 
-        if (Object.keys(copies).length > 0) hero.copies = copies;
-    }
+    for (const hero of heroes) Object.assign(hero, auto.get(hero.id));
 
     const prepared = heroes.filter((h) => h.copies);
 

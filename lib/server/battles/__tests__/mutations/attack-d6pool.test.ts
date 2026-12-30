@@ -5,7 +5,7 @@ import { D6POOL_SERVER } from '@/lib/__tests__/fixtures/d6pool/server';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import type { BattleAttack } from '@/types/battle';
 
-let attackMutation: typeof import('@/lib/server/battles/mutations/attack/attack-mutation').attackMutation;
+let attackMutation: typeof import('@/lib/server/battles/mutations/attack/attack-default').attackMutation;
 
 let attackBodySchema: typeof import('@/lib/schemas/battle/battles').attackBodySchema;
 
@@ -18,13 +18,11 @@ beforeAll(async () => {
     vi.resetModules();
 
     ({ attackMutation } = await import(
-        '@/lib/server/battles/mutations/attack/attack-mutation'
+        '@/lib/server/battles/mutations/attack/attack-default'
     ));
     ({ attackBodySchema } = await import('@/lib/schemas/battle/battles'));
     ({ context } = await import('./fixtures'));
-    ({ placed } = await import(
-        '@/lib/utils/battle/__tests__/fixtures/placed'
-    ));
+    ({ placed } = await import('@/lib/utils/battle/__tests__/fixtures/placed'));
 });
 
 vi.mock('@/lib/utils/rules/systems/lookup', async (importOriginal) => ({

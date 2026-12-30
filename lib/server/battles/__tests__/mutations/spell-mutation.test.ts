@@ -14,11 +14,9 @@ import {
     attackBodySchema,
     castSpellSchema,
 } from '@/lib/schemas/battle/battles';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import {
-    createSpellMutation,
-    type SpellMutationDeps,
-} from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
+import type { SpellLoaders } from '@/lib/server/battles/mutations/spell/cast-types';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { panicked } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { diffTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
@@ -93,9 +91,9 @@ const unit = (id: string) =>
 
 function mutation(
     row: Spell | null = spellRow,
-    deps: Partial<SpellMutationDeps> = {}
+    deps: Partial<SpellLoaders> = {}
 ) {
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: vi.fn(async () => row),
         loadPool: async () => ({
             units: [unit('u-wolf')],
@@ -554,7 +552,7 @@ describe('spell mutation', () => {
             combatStats: { ...goblin.combatStats, maxHp: 500, currentHp: 500 },
         };
 
-        const strikeMutation = createAttackMutation({
+        const strikeMutation = serverAttackMutation({
             loadPool: async () => ({ units: [], races: [] }),
             loadSpells: async () => [],
         });

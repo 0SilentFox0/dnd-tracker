@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { AttackType, CombatStatus, ParticipantSide } from '@/lib/constants/battle';
+import {
+    AttackType,
+    CombatStatus,
+    ParticipantSide,
+} from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -168,10 +172,11 @@ describe('d20 last hero at 0 HP', () => {
     });
 
     it('the third failed death save ends the battle in defeat', async () => {
-        const dying = withDeathSaves(
-            startDying(hero({ currentHp: 0 }), D20),
-            { successes: 0, failures: 2, stable: false }
-        );
+        const dying = withDeathSaves(startDying(hero({ currentHp: 0 }), D20), {
+            successes: 0,
+            failures: 2,
+            stable: false,
+        });
 
         const result = await run(
             loaded([dying, goblin], 1),
