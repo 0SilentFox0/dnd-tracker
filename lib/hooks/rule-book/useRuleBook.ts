@@ -2,13 +2,12 @@
 
 import {
     useCallback,
-    useEffect,
     useLayoutEffect,
     useRef,
     useState,
-    useSyncExternalStore,
 } from 'react';
 
+import { useBookAddress, useOpeningHash } from './useBookAddress';
 import {
     type BookLayout,
     type Position,
@@ -18,7 +17,7 @@ import {
 import { useBookKeys } from '@/lib/hooks/common/input/useBookKeys';
 import { usePageTurn } from '@/lib/hooks/common/usePageTurn';
 import { finishTurn } from '@/lib/utils/common/browser/page-turn';
-import { addressOf, placeOfAddress } from '@/lib/utils/rule-book/address';
+import { placeOfAddress } from '@/lib/utils/rule-book/address';
 import { chapterAt } from '@/lib/utils/rule-book/blocks';
 import type { BookSectionId, BookSectionView } from '@/types/rule-book';
 
@@ -34,19 +33,13 @@ const endOf = (section: BookSectionId): Position => ({
     atom: 0,
 });
 
-const noChanges = () => () => {};
-
 export function useRuleBook(
     sections: BookSectionView[],
     layout: BookLayout
 ) {
     const { step, pageHeight, pageWidth } = layout;
 
-    const hash = useSyncExternalStore(
-        noChanges,
-        () => window.location.hash,
-        () => ''
-    );
+    const hash = useOpeningHash();
 
     const [chosen, setPosition] = useState<Position | null>(null);
 
@@ -70,16 +63,6 @@ export function useRuleBook(
     };
 
     const chapter = chapterAt(book.blocks, position.block)?.id;
-
-    // a reload returns to the same chapter; no new history entries
-    useEffect(() => {
-        if (chosen)
-            window.history.replaceState(
-                null,
-                '',
-                addressOf(section.id, chapter)
-            );
-    }, [chosen, section.id, chapter]);
 
     const nextSection = sections[sectionIndex + 1];
 
@@ -129,17 +112,11 @@ export function useRuleBook(
         if (bookRef.current) finishTurn(bookRef.current);
     }, [bookRef, pageWidth, pageHeight]);
 
-    useEffect(() => {
-        const onHash = () => {
-            const place = placeOfAddress(sections, window.location.hash);
-
-            if (place) latest.current.open(place.section, place.block);
-        };
-
-        window.addEventListener('hashchange', onHash);
-
-        return () => window.removeEventListener('hashchange', onHash);
-    }, [sections]);
+    useBookAddress(
+        sections,
+        { section: section.id, chapter, moved: chosen !== null },
+        open
+    );
 
     const openBlock = useCallback(
         (block: number) => latest.current.open(section.id, block),

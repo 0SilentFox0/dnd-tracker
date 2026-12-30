@@ -1,3 +1,4 @@
+import { matchesOf } from '@/lib/utils/common/book/find-ranges';
 import { richAtoms, richText, sliceRich } from '@/lib/utils/common/book/rich-slice';
 import type { RuleBlock } from '@/lib/utils/rule-book/blocks';
 import { cardParts, partText, sectionBlocks } from '@/lib/utils/rule-book/blocks';
@@ -79,11 +80,11 @@ export function searchBook(
     sections: readonly BookSectionView[],
     query: string
 ): BookHit[] {
-    const needle = flat(query).toLocaleLowerCase();
+    const needle = flat(query);
 
     if (needle.length < MIN_QUERY) return [];
 
-    const has = (text: string) => text.toLocaleLowerCase().includes(needle);
+    const has = (text: string) => matchesOf(text, needle).length > 0;
 
     const titled: BookHit[] = [];
 
@@ -112,16 +113,16 @@ export function searchBook(
             passagesOf(block).forEach((passage, i) => {
                 const text = flat(passage);
 
-                const lower = text.toLocaleLowerCase();
+                const matches = matchesOf(text, needle);
 
-                const at = lower.indexOf(needle);
+                if (!matches.length) return;
 
-                if (at < 0) return;
+                const [from, to] = matches[0];
 
                 const row = found(index, atomOf(block, i, has));
 
-                row.count += lower.split(needle).length - 1;
-                row.snippet ??= snippetOf(text, at, needle.length);
+                row.count += matches.length;
+                row.snippet ??= snippetOf(text, from, to - from);
             });
         }
     }

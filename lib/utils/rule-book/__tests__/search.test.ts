@@ -125,3 +125,21 @@ describe('searchBook', () => {
         expect(searchBook(sections, 'd')).toEqual([]);
     });
 });
+
+describe('searchBook and text that changes length in lower case', () => {
+    it('cuts the snippet at the right letters', () => {
+        const [hit] = searchBook(
+            [
+                {
+                    id: 'system',
+                    title: 'System',
+                    kind: 'cards',
+                    cards: [{ title: 'City', gist: 'İİ in the harbour' }],
+                },
+            ],
+            'HARBOUR'
+        );
+
+        expect(hit.snippet?.match).toBe('harbour');
+    });
+});

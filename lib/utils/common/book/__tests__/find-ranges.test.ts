@@ -17,3 +17,14 @@ describe('findRanges', () => {
         expect(findRanges(root, '')).toEqual([]);
     });
 });
+
+describe('findRanges and text that changes length in lower case', () => {
+    it('keeps the offsets of the original text', () => {
+        const root = document.createElement('div');
+
+        root.innerHTML = '<p>İstanbul (bul)</p>';
+
+        expect(findRanges(root, 'bul').map(String)).toEqual(['bul', 'bul']);
+        expect(findRanges(root, '(BUL').map(String)).toEqual(['(bul']);
+    });
+});

@@ -18,6 +18,7 @@ import { LoadingState } from '@/components/common/states';
 import { ART_FRAME_CLASS, ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { HudPage } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
+import { useSaveStatus } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
 import { ruleSystemLabelKey } from '@/lib/i18n/scopes/system-scope';
@@ -140,6 +141,8 @@ function GroupHeader({
 
     const Icon = GROUP_ICONS[group];
 
+    const saveStatus = useSaveStatus();
+
     return (
         <header className="space-y-3">
             <nav
@@ -177,7 +180,11 @@ function GroupHeader({
                 <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
                     {loreShown && <div ref={onStatusSlot} />}
                     {/* unsaved rules of other sections must stay savable */}
-                    {(!loreShown || rules.isDirty) && <RulesSaveActions status />}
+                    {(!loreShown ||
+                        rules.isDirty ||
+                        saveStatus.status !== 'idle') && (
+                        <RulesSaveActions status saveStatus={saveStatus} />
+                    )}
                 </div>
             </div>
         </header>

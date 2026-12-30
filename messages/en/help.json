@@ -1106,7 +1106,7 @@
     "sections": {
       "s0": {
         "heading": "Where it is",
-        "b0": "The “Campaign book” item in the campaign menu. The DM sees exactly the same page.",
+        "b0": "The “Campaign book” item in the campaign menu. The DM sees the same book, plus the “Exact formula” on standard mechanics and the morale scale. The “What players see” button in “Rules” shows the players’ book.",
         "b1": "\"Campaign book\" in the campaign menu."
       },
       "s1": {
@@ -1142,7 +1142,7 @@
           "i3": "Result: what happens after a roll or a choice.",
           "i4": "Example: how it looks in play."
         },
-        "b2": "The \"Details\" button shows the exact wording of the rule with all the numbers."
+        "b2": "The \"Details\" button shows the exact wording of a rule with its numbers; for courage and panic a player gets the rolls needed. The DM sees \"Exact formula\" there. Not every rule has such a button."
       },
       "s4": {
         "heading": "What it leaves out",

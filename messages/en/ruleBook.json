@@ -25,7 +25,7 @@
     "playerView": {
       "text": "This is what players see. Secrets and empty chapters are hidden.",
       "short": "What players see. Secrets are hidden.",
-      "empty": "Players see no lore yet: every chapter is empty.",
+      "empty": "Players see no lore yet: chapters are empty or hold only secrets.",
       "back": "Back to editing"
     }
   },
@@ -186,7 +186,7 @@
       "gist": "High morale may give you a second turn this round.",
       "when": "At the start of your turn, if morale is 1 or higher.",
       "steps": {
-        "0": "Roll a ten-sided die (d10) and add your morale.",
+        "0": "Roll a d10, a ten-sided die, and add your morale.",
         "1": "Some abilities and items add a further bonus to the roll."
       },
       "results": {
@@ -220,7 +220,7 @@
         },
         "fail": {
           "label": "0 or less",
-          "text": "you miss your turn and have no reaction (an action taken on someone else's turn)."
+          "text": "you miss your turn and have no reaction, that is, no action on someone else's turn."
         }
       },
       "chance": {
