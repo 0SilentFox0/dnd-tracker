@@ -75,6 +75,23 @@ describe('prepareTourStep with a missing anchor', () => {
     });
 });
 
+describe('prepareTourStep with a part the layout hides', () => {
+    it.each([
+        ['target', step({}), 'x.missing'],
+        ['click source', step({ clickFromTarget: 'x.button' }), 'x.button'],
+    ])('gives up on a hidden %s at once', async (_, item, anchor) => {
+        document.body.innerHTML = `<span hidden data-tour-hidden="a.b ${anchor}"></span>`;
+
+        const done = vi.fn();
+
+        void prepareTourStep(item, env()).then(done);
+
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(done).toHaveBeenCalled();
+    });
+});
+
 describe('endsOnMissingLastTarget', () => {
     it('ends the tour when the last step anchor is missing', () => {
         expect(

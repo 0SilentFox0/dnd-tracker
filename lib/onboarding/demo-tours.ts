@@ -182,7 +182,7 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('battle', 'hero', { placement: 'right' }),
         step('battle', 'map-tools', { placement: 'right', optional: true }),
         step('battle', 'map', { placement: 'left' }),
-        step('battle', 'log', { placement: 'left' }),
+        step('battle', 'log', { placement: 'left', optional: true }),
         step('battle', 'next-turn'),
         step('battle', 'turn-controls', {
             clickFromTarget: 'battle.next-turn',
