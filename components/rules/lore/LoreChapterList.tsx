@@ -61,7 +61,7 @@ export function LoreChapterList({
                                     }
                                     onClick={() => onSelect(chapter.id)}
                                     className={cn(
-                                        'h-auto min-h-10 w-full justify-start border border-transparent py-1.5 text-left text-base text-hud-muted',
+                                        'h-auto min-h-10 w-full justify-start border border-transparent py-1.5 has-[>svg]:px-4 text-left text-base text-hud-muted',
                                         chapter.id === selectedId &&
                                             'border-hud-accent/45 bg-hud-accent/10 text-hud-ink'
                                     )}

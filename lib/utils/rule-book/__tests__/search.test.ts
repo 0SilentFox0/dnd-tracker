@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { searchBook } from '@/lib/utils/rule-book/search';
+import type { RichNode } from '@/types/campaign/scenario';
 import type { BookSectionView } from '@/types/rule-book';
 
 const sections: BookSectionView[] = [
@@ -77,7 +78,7 @@ describe('searchBook', () => {
     });
 
     it('gives one row per chapter with the number of matches', () => {
-        const paragraph = (text: string) => ({
+        const paragraph = (text: string): RichNode => ({
             type: 'paragraph',
             content: [{ type: 'text', text }],
         });

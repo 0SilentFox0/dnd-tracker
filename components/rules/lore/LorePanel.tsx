@@ -135,7 +135,9 @@ function LoreDesk({
         if (ok) await actions.reload();
     };
 
-    const stuck = status.state === 'conflict' || status.state === 'error';
+    const { state } = status;
+
+    const stuck = state === 'conflict' || state === 'error';
 
     return (
         <div className="space-y-4">
@@ -191,7 +193,7 @@ function LoreDesk({
                 !stuck &&
                 createPortal(
                     <p role="status" className="text-sm text-hud-muted">
-                        {t('editor.autosave', { state: tDraft(status.state) })}
+                        {t('editor.autosave', { state: tDraft(state) })}
                     </p>,
                     statusSlot
                 )}
