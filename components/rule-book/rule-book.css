@@ -71,6 +71,18 @@ body:has(.rb-screen) [data-toasts] { top: 56px; bottom: auto; }
 .rb-rich td, .rb-rich th { padding: 3px 8px; vertical-align: top; text-align: left; }
 .rb-rich th { border-bottom: 2px solid var(--book-gold); color: var(--book-accent-ink); }
 .rb-rich tr:nth-child(even) td { background: color-mix(in srgb, var(--book-ink) 7%, transparent); }
+/* the book turns by a swipe, a wide table scrolls under the finger instead */
+.rb-table { overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+@media (max-width: 640px) {
+  .rb-table table { width: max-content; min-width: 100%; }
+  .rb-table :is(td, th) { min-width: 7.5rem; max-width: 14rem; }
+}
+/* the edge fades while there is more to the right; no overflow, no timeline, no fade */
+@property --rb-fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes rb-fade { from { --rb-fade: 28px; } to { --rb-fade: 0px; } }
+@supports (animation-timeline: scroll()) {
+  .rb-table { mask-image: linear-gradient(to right, #000 calc(100% - var(--rb-fade)), transparent); animation: rb-fade linear both; animation-timeline: scroll(self x); }
+}
 .rb-figure { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .rb-image { width: 100%; height: auto; max-height: calc(var(--rb-page-h) * .8); border-radius: 6px; object-fit: contain; }
 .rb-figure figcaption { color: var(--book-muted); font-size: 16px; font-style: italic; }

@@ -26,7 +26,7 @@ const MIN_LIST_TAIL = 3;
 
 const LIST_ROWS = '.rb-rich > :is(ul, ol) > li';
 
-const TABLE_ROWS = '.rb-rich > table tr';
+const TABLE_ROWS = '.rb-table tr';
 
 /** Where the reader is: a part of a block, so that a re-layout keeps the place */
 export interface Position {

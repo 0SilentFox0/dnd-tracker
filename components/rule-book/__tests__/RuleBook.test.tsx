@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BookBlockView } from '@/components/rule-book/BookBlockView';
 import { RuleBook } from '@/components/rule-book/RuleBook';
+import type { RichNode } from '@/types/campaign/scenario';
 import type { BookSectionView } from '@/types/rule-book';
 
 const sections: BookSectionView[] = [
@@ -38,6 +39,50 @@ afterEach(() => {
 const open = () => render(<RuleBook campaignId="c" sections={sections} />);
 
 describe('RuleBook', () => {
+    it('puts a table of the lore into a scroller of its own', () => {
+        const cell = (text: string): RichNode => ({
+            type: 'tableCell',
+            content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+        });
+
+        render(
+            <RuleBook
+                campaignId="c"
+                sections={[
+                    {
+                        id: 'lore',
+                        title: 'Lore',
+                        kind: 'lore',
+                        chapters: [
+                            {
+                                id: 'a',
+                                title: 'Lands',
+                                doc: {
+                                    type: 'doc',
+                                    content: [
+                                        {
+                                            type: 'table',
+                                            content: [
+                                                {
+                                                    type: 'tableRow',
+                                                    content: [cell('North')],
+                                                },
+                                            ],
+                                        },
+                                    ],
+                                },
+                            },
+                        ],
+                    },
+                ]}
+            />
+        );
+
+        expect(
+            document.querySelector('.rb-table tr')?.textContent
+        ).toBe('North');
+    });
+
     it('shows one h1, the fields that are filled and no empty labels', () => {
         open();
 
