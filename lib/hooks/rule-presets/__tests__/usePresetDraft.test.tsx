@@ -3,6 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/components/systems/registry';
+import '@/lib/test/install-systems';
 import { usePresetDraft } from '@/lib/hooks/rule-presets';
 import type { RulesFormState } from '@/lib/hooks/rules-form';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
@@ -15,7 +16,10 @@ enableRealIntl();
 
 const notify = vi.fn();
 
-vi.mock('@/lib/hooks/common', () => ({ useNotify: () => notify }));
+vi.mock(import('@/lib/hooks/common'), async (importOriginal) => ({
+    ...(await importOriginal()),
+    useNotify: () => notify,
+}));
 
 const stored = parseRules(initialRules({ key: 'dnd5e' }));
 

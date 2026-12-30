@@ -23,9 +23,6 @@
         "abilityText.log.changeScaleBy": [
             "scale"
         ],
-        "abilityText.log.changeScaleByHidden": [
-            "scale"
-        ],
         "battleLog.damage.rows.levelDiceNotation": [
             "dice"
         ],

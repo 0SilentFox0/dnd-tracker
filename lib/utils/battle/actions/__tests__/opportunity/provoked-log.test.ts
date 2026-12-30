@@ -150,7 +150,7 @@ describe('a mechanic on a provoking critical', () => {
 
         const keys = keysOf(logOf(event).map(line));
 
-        expect(keys).toContain('abilityText.log.changeScaleSecret');
+        expect(keys).toContain('abilityText.log.stateChanged');
         expect(keys).not.toContain('abilityText.log.changeScale');
         expect(keys).not.toContain('abilityText.log.changeScaleBy');
     });

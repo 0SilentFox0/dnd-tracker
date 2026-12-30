@@ -1,4 +1,5 @@
 import { RULE_PRESET_IDS, type RulePresetId } from './ids';
+import { PRESET_OFFERED } from './offered';
 
 import type { AppMessageKey } from '@/lib/i18n/translate/text-ref';
 import { ACTION_BUDGET_PRESETS } from '@/lib/utils/rules/action-budgets/presets';
@@ -15,7 +16,6 @@ import { type Scale, ScaleSchema } from '@/lib/utils/rules/scales/schema';
 import { buildStarter } from '@/lib/utils/rules/scales/starters';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { metaOf } from '@/lib/utils/rules/systems/meta';
 
 export type PresetSections = Pick<
     Ruleset,
@@ -33,11 +33,6 @@ export interface RulePreset {
     /** Sections it leaves out take their defaults; scales and mechanics hold only its own entries */
     build(rules: Ruleset, t: PresetText): Partial<PresetSections>;
 }
-
-const ownsTurn = (rules: Ruleset) => !!ruleSystemOf(rules).combat.actionUses;
-
-const spendsResource = (rules: Ruleset) =>
-    !!ruleSystemOf(rules).magic.resource;
 
 const budgets = (id: (typeof ACTION_BUDGET_PRESETS)[number]['id']) =>
     ACTION_BUDGET_PRESETS.find((p) => p.id === id)?.rules;
@@ -81,12 +76,12 @@ const scaleMechanic = (
 export const RULE_PRESETS: Record<RulePresetId, RulePreset> = {
     threeActions: {
         id: 'threeActions',
-        offered: ownsTurn,
+        offered: PRESET_OFFERED.threeActions,
         build: () => ({ actionBudgets: budgets('threeActions') }),
     },
     manaThreeActions: {
         id: 'manaThreeActions',
-        offered: (rules) => ownsTurn(rules) && spendsResource(rules),
+        offered: PRESET_OFFERED.manaThreeActions,
         build: () => ({
             actionBudgets: budgets('threeActionsBonusMagic'),
             magicLayers: layers({
@@ -97,7 +92,7 @@ export const RULE_PRESETS: Record<RulePresetId, RulePreset> = {
     },
     darkRoad: {
         id: 'darkRoad',
-        offered: (rules) => ownsTurn(rules) && spendsResource(rules),
+        offered: PRESET_OFFERED.darkRoad,
         build: (_, t) => ({
             magicLayers: layers(
                 switchPayment(MAGIC_LAYERS_DEFAULTS, 'health', {})
@@ -125,9 +120,7 @@ export const RULE_PRESETS: Record<RulePresetId, RulePreset> = {
     },
     fightingSpirit: {
         id: 'fightingSpirit',
-        offered: (rules) =>
-            ownsTurn(rules) &&
-            !metaOf(rules.system.key)?.preset?.mechanics?.includes('courage'),
+        offered: PRESET_OFFERED.fightingSpirit,
         build: (rules) => {
             const scales = {
                 list: [buildReadyScale('courage', DEFAULT_SCALE_BOUND, [])],
@@ -145,7 +138,7 @@ export const RULE_PRESETS: Record<RulePresetId, RulePreset> = {
     },
     windsMana: {
         id: 'windsMana',
-        offered: (rules) => !!ruleSystemOf(rules).magic.spellWeight,
+        offered: PRESET_OFFERED.windsMana,
         build: (rules) => ({
             magicLayers: layers({
                 ...switchPayment(MAGIC_LAYERS_DEFAULTS, 'mana', {

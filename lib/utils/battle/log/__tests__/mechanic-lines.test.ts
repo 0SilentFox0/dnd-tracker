@@ -112,7 +112,7 @@ describe('what a player reads of a hidden scale', () => {
         });
 
         expect(line).toEqual({
-            message: 'abilityText.log.changeScaleSecret',
+            message: 'abilityText.log.stateChanged',
             params: { target: 'Maya' },
         });
     });
@@ -129,8 +129,20 @@ describe('what a player reads of a hidden scale', () => {
         expect(line.params).not.toHaveProperty('ability');
     });
 
+    it('says of a threshold only that the state changed', () => {
+        const line = read('abilityText.log.thresholdOn', {
+            target: 'Maya',
+            threshold: 'Tired',
+            veil: 'dm',
+        });
+
+        expect(line).toEqual({
+            message: 'abilityText.log.stateChanged',
+            params: { target: 'Maya', veil: 'dm' },
+        });
+    });
+
     it.each([
-        ['thresholdOn', { target: 'Maya', threshold: 'Tired' }],
         ['struckBy', { name: 'Maya', ability: 'Road' }],
         ['freeStruckBy', { name: 'Maya', ability: 'Road' }],
     ])('%s hides its name', (key, params) => {

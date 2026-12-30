@@ -10,47 +10,49 @@ import { useRulesBuilder } from './builder-context';
 import { Disclosure } from '@/components/ui/disclosure';
 import { useRuleConflicts } from '@/lib/hooks/mechanics';
 import { useText } from '@/lib/i18n/react/use-text';
+import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
 import { sectionLocation } from '@/lib/utils/rules/builder/group-view';
 import type { RuleConflict } from '@/lib/utils/rules/conflicts/all';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
+
+/** The budget texts are outside the page's scope, as in the section itself */
+const BudgetConflictText = onDemand('actionBudgets', () =>
+    import('./BudgetConflictText').then((m) => m.BudgetConflictText)
+);
 
 /** Scales are a tab of the mechanics section */
 const sectionKeyOf = ({ section }: RuleConflict) =>
     section === 'scales' ? 'customMechanics' : section;
 
-function useRuleConflictText(): (item: RuleConflict) => string {
+function ConflictText({ item }: { item: RuleConflict }) {
     const mechanicText = useConflictText();
 
     const ts = useTranslations('rulesBuilder.scales.conflicts');
 
     const tm = useTranslations('rulesBuilder.magic.conflicts');
 
-    const tb = useTranslations('actionBudgets.conflicts');
-
     const text = useText();
 
-    return (item) => {
-        switch (item.section) {
-            case 'customMechanics':
-                return mechanicText(item.conflict);
-            case 'scales': {
-                const { code, scale, threshold } = item.conflict;
+    switch (item.section) {
+        case 'customMechanics':
+            return mechanicText(item.conflict);
+        case 'scales': {
+            const { code, scale, threshold } = item.conflict;
 
-                return code === 'unknownScale'
-                    ? ts(code)
-                    : ts(code, {
-                          name: scale ? text(scaleLabel(scale)) : '',
-                          threshold: threshold ?? '',
-                      });
-            }
-            case 'magicLayers':
-                return tm(item.conflict.code, {
-                    names: item.conflict.names?.map(text).join(', ') ?? '',
-                });
-            case 'actionBudgets':
-                return tb(item.conflict.code);
+            return code === 'unknownScale'
+                ? ts(code)
+                : ts(code, {
+                      name: scale ? text(scaleLabel(scale)) : '',
+                      threshold: threshold ?? '',
+                  });
         }
-    };
+        case 'magicLayers':
+            return tm(item.conflict.code, {
+                names: item.conflict.names?.map(text).join(', ') ?? '',
+            });
+        case 'actionBudgets':
+            return <BudgetConflictText code={item.conflict.code} />;
+    }
 }
 
 /** Every warning of the draft in one place; saving is never blocked */
@@ -58,8 +60,6 @@ export function ConflictSummary() {
     const t = useTranslations('rulesBuilder.conflicts');
 
     const { form, active, hrefOf } = useRulesBuilder();
-
-    const textOf = useRuleConflictText();
 
     // a section outside the composition has nowhere to lead
     const conflicts = useRuleConflicts(form).filter(
@@ -101,7 +101,7 @@ export function ConflictSummary() {
                                 href={linkOf(item)}
                                 className="underline underline-offset-2"
                             >
-                                {textOf(item)}
+                                <ConflictText item={item} />
                             </Link>
                         </li>
                     ))}

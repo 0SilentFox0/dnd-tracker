@@ -46,7 +46,7 @@ const CORE_SECRETS: readonly LogSecret[] = [
             'from',
             'to'
         ),
-        as: 'abilityText.log.changeScaleByHidden',
+        as: 'abilityText.log.changeScaleHidden',
     },
     ...(['struckBy', 'freeStruckBy'] as const).map((key) => ({
         ...own(`abilityText.log.${key}`, 'name', 'ability'),
@@ -54,7 +54,7 @@ const CORE_SECRETS: readonly LogSecret[] = [
     })),
     ...(['thresholdOn', 'thresholdOff'] as const).map((key) => ({
         ...own(`abilityText.log.${key}`, 'target', 'threshold'),
-        as: `abilityText.log.${key}Hidden`,
+        as: 'abilityText.log.stateChanged',
     })),
     own('battleLog.magic.paidMana', 'name', 'cost', 'current', 'max'),
     own('battleLog.magic.paidCopy', 'name', 'left'),
@@ -251,7 +251,7 @@ function settled(line: TextRef, reader: Reader): TextRef {
     const { byVeil, ability: _ability, ...plain } = given;
 
     if (given.veil === 'dm')
-        return textRef('abilityText.log.changeScaleSecret', {
+        return textRef('abilityText.log.stateChanged', {
             target: given.target!,
         });
 
