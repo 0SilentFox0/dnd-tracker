@@ -246,3 +246,17 @@ describe('a strike back in the preview', () => {
         expect(previewOdds(counter, DEFAULT_RULES, 20).strikesBack).toBe(1);
     });
 });
+
+describe('the odds of the check of a base without degrees', () => {
+    it('splits between success and failure', () => {
+        const odds = previewOdds(
+            mechanic({ effects: [check({ kind: 'extraTurn' })] }),
+            DEFAULT_RULES,
+            100
+        ).check!;
+
+        expect(odds.success + odds.failure).toBeCloseTo(1);
+        expect(odds.criticalSuccess).toBe(0);
+        expect(odds.criticalFailure).toBe(0);
+    });
+});

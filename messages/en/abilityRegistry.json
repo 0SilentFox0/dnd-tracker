@@ -247,7 +247,9 @@
         "atLeast": "At least",
         "success": "Success",
         "failure": "Failure",
-        "scale": "Check of a scale"
+        "scale": "Check of a scale",
+        "criticalSuccess": "Critical success",
+        "criticalFailure": "Critical failure"
       }
     },
     "extraTurn": {
@@ -1073,7 +1075,9 @@
       "freeStrike": "free strike{usesReaction, select, yes { (reaction)} other {}}",
       "changeScale": "scale {scale}: {op, select, add {+} subtract {−} other {=}}{amount}",
       "spendReaction": "takes the reaction",
-      "changeMana": "mana: {op, select, add {+} other {−}}{amount}"
+      "changeMana": "mana: {op, select, add {+} other {−}}{amount}",
+      "checkCriticalSuccess": "critical success: {effects}",
+      "checkCriticalFailure": "critical failure: {effects}"
     },
     "flags": {
       "sense": "{sense} {range} ft",

@@ -267,6 +267,18 @@ const BASE_EFFECT_REGISTRY: {
             { name: 'atLeast', input: 'flat' },
             { name: 'success', input: 'effects' },
             { name: 'failure', input: 'effects', optional: true },
+            {
+                name: 'criticalSuccess',
+                input: 'effects',
+                optional: true,
+                needsDegrees: true,
+            },
+            {
+                name: 'criticalFailure',
+                input: 'effects',
+                optional: true,
+                needsDegrees: true,
+            },
             { name: 'scale', input: 'scale', optional: true },
             TARGET_FIELD,
         ],

@@ -6,6 +6,7 @@ import {
     isEffectInComposition,
 } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
+import { hasCriticalBranch } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     conditionKeysOf,
@@ -167,6 +168,12 @@ export function compositionProblems(
             code: 'conditionOutside',
             names: [...new Set(unread)],
         });
+
+    if (
+        hasCriticalBranch(m.ability.effects) &&
+        !ruleSystemOf(rules).combat.degree
+    )
+        warnings.push({ code: 'critBranches' });
 
     return { problems, warnings };
 }

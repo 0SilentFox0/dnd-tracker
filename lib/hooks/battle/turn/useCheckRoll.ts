@@ -10,12 +10,15 @@ import {
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { CheckRollInput } from '@/lib/schemas/battle/battles';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
+import { checkDegree } from '@/lib/utils/battle/checks/degree';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import {
     type StrikeDice,
     strikeDiceOf,
 } from '@/lib/utils/battle/checks/strike-dice';
+import { isPass } from '@/lib/utils/battle/common/degree';
 import { isRecord } from '@/lib/utils/common/records/is-record';
+import { hasDegrees } from '@/lib/utils/rules/saves';
 import {
     type FormulaPart,
     formulaParts,
@@ -35,6 +38,8 @@ export interface RollableCheck {
     strike?: { target: string; dice: StrikeDice | null };
     /** false: the DM may roll it for a player, but it does not pop up by itself */
     own: boolean;
+    /** Whether a face of the single die passes; only where the base judges by degrees */
+    passes?: (face: number) => boolean;
 }
 
 type SceneBattle = ReturnType<typeof useBattleSceneData>['battle'];
@@ -92,6 +97,23 @@ const strikeOf = (
             round: battle.currentRound,
             map: battle.map,
         }),
+    };
+};
+
+const passesOf = (
+    battle: SceneBattle,
+    check: PendingEntry
+): RollableCheck['passes'] => {
+    const rules = battle.rules;
+
+    if (check.kind === 'strike' || !rules?.system) return undefined;
+
+    if (!hasDegrees(rules)) return undefined;
+
+    return (face) => {
+        const degree = checkDegree(rules, check, [face]);
+
+        return degree !== undefined && isPass(degree);
     };
 };
 
@@ -170,6 +192,7 @@ export function useCheckRoll(): {
                   own: isOwn(roller),
                   strike: strikeOf(battle, rollers, check),
                   scale: scaleOf(battle, roller, check),
+                  passes: passesOf(battle, check),
               }))
               .sort((a, b) => Number(b.own) - Number(a.own));
 

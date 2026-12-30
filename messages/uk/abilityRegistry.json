@@ -247,7 +247,9 @@
         "atLeast": "Потрібно не менше",
         "success": "Успіх",
         "failure": "Провал",
-        "scale": "Перевірка шкали"
+        "scale": "Перевірка шкали",
+        "criticalSuccess": "Критичний успіх",
+        "criticalFailure": "Критичний провал"
       }
     },
     "extraTurn": {
@@ -1073,7 +1075,9 @@
       "freeStrike": "вільний удар{usesReaction, select, yes { (реакція)} other {}}",
       "changeScale": "шкала {scale}: {op, select, add {+} subtract {−} other {=}}{amount}",
       "spendReaction": "забирає реакцію",
-      "changeMana": "мана: {op, select, add {+} other {−}}{amount}"
+      "changeMana": "мана: {op, select, add {+} other {−}}{amount}",
+      "checkCriticalSuccess": "крит. успіх: {effects}",
+      "checkCriticalFailure": "крит. провал: {effects}"
     },
     "flags": {
       "sense": "{sense} {range} фт",

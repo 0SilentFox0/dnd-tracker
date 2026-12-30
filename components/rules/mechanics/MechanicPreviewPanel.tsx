@@ -10,6 +10,7 @@ import {
     useMechanicPreview,
 } from '@/lib/hooks/mechanics';
 import { useText } from '@/lib/i18n/react/use-text';
+import { checkOddsOf } from '@/lib/utils/rules/mechanics/check-odds';
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
@@ -75,6 +76,11 @@ export function MechanicPreviewPanel({
                                         </p>
                                     )
                             )}
+                            {checkOddsOf(result.odds).map(({ key, share }) => (
+                                <p key={key}>
+                                    {t(key, { percent: percent(share) })}
+                                </p>
+                            ))}
                             <p className="text-xs">
                                 {t('runs', { runs: PREVIEW_RUNS })}
                             </p>

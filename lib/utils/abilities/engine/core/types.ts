@@ -1,4 +1,5 @@
 import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { ResolvedScaling } from '@/lib/utils/battle/summon/scaling';
 import type { Rng } from '@/lib/utils/common/rng';
@@ -29,6 +30,8 @@ export interface AbilityRunContext {
     rollCheck?: (check: PendingCheck) => readonly number[];
     /** Set on the follow-ups of a check branch, so a check cannot ask in a circle */
     inCheckBranch?: true;
+    /** Odds only: every rolled check reports how it came out */
+    onCheck?(degree: Degree): void;
     /** Only an attack that can be answered passes it: without it an ability that strikes back stays silent */
     onStrikeBack?: (request: StrikeBackRequest) => void;
     /** Only the sites that raise `opportunity` pass it: the free strike is theirs to make */

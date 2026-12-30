@@ -64,7 +64,8 @@
     "unknownVariables": "Variables missing here: {names}",
     "conditionOutside": "These rules have no such condition, that part will not work: {names}",
     "iconDropped": "The icon was removed",
-    "renamed": "Renamed to tell it from the existing one"
+    "renamed": "Renamed to tell it from the existing one",
+    "critBranches": "These rules have no degrees of success, the critical branches of a check will not run"
   },
   "errors": {
     "tooBig": "The file is larger than {max} KB",

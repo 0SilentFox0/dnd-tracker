@@ -103,7 +103,7 @@ function RollWindow({
 }) {
     const t = useTranslations('battle.checkRoll');
 
-    const { check, roller, abilityName, strike, scale } = entry;
+    const { check, roller, abilityName, strike, scale, passes } = entry;
 
     const text = useText();
 
@@ -154,6 +154,7 @@ function RollWindow({
                 ) : (
                     <CheckDice
                         check={check}
+                        passes={passes}
                         formula={scale?.formula
                             ?.map((part) =>
                                 typeof part === 'string'
@@ -188,11 +189,13 @@ const faceWins = (check: PendingCheck, face: number) =>
 
 function CheckDice({
     check,
+    passes,
     formula,
     disabled,
     onRoll,
 }: {
     check: PendingCheck;
+    passes?: (face: number) => boolean;
     formula?: string;
     disabled: boolean;
     onRoll: (dice: number[]) => void;
@@ -210,7 +213,7 @@ function CheckDice({
     const winning = check.veiled
         ? []
         : Array.from({ length: slots[0] ?? 0 }, (_, i) => i + 1).filter((n) =>
-              faceWins(check, n)
+              passes ? passes(n) : faceWins(check, n)
           );
 
     return (

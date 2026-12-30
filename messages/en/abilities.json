@@ -75,7 +75,12 @@
     "branchSuccess": "Success",
     "branchFailure": "Failure",
     "addSuccess": "+ success effect",
-    "addFailure": "+ failure effect"
+    "addFailure": "+ failure effect",
+    "branchCriticalSuccess": "Critical success",
+    "branchCriticalFailure": "Critical failure",
+    "addCriticalSuccess": "+ critical success effect",
+    "addCriticalFailure": "+ critical failure effect",
+    "critIdle": "This system has no degrees of success: the critical branches will not run."
   },
   "effects": {
     "title": "What it does",

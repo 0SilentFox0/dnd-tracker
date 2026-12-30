@@ -406,3 +406,34 @@ describe('the lore of the book', () => {
         expect(section(out, 'lore')).toBeUndefined();
     });
 });
+
+describe('a critical branch of a check in a base without degrees', () => {
+    it('is told with a note that it will not run', async () => {
+        const out = await book({
+            customMechanics: {
+                list: [
+                    mechanic('c', 'Nerve', {
+                        ability: {
+                            id: 'c',
+                            name: 'Nerve',
+                            trigger: { event: 'turnStart' },
+                            effects: [
+                                {
+                                    kind: 'check',
+                                    dice: '1d20',
+                                    atLeast: 10,
+                                    success: [],
+                                    criticalFailure: [{ kind: 'extraTurn' }],
+                                },
+                            ],
+                        },
+                    }),
+                ],
+            },
+        });
+
+        expect(JSON.stringify(cards(out, 'mechanics'))).toContain(
+            'критичні гілки не спрацюють'
+        );
+    });
+});

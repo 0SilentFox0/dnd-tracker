@@ -214,6 +214,23 @@ describe('compositionProblems', () => {
         ],
     };
 
+    it('warns about critical branches where there are no degrees', () => {
+        const checked = problemsOf('d20', {
+            effects: [
+                {
+                    kind: 'check',
+                    dice: '1d20',
+                    atLeast: 10,
+                    success: [],
+                    criticalFailure: [{ kind: 'extraTurn' }],
+                },
+            ],
+        });
+
+        expect(checked.problems).toEqual([]);
+        expect(checked.warnings).toEqual([{ code: 'critBranches' }]);
+    });
+
     it('warns about a variable only another system has', () => {
         expect(problemsOf('d20', bonus).warnings).toEqual([]);
         expect(problemsOf('wfrp', bonus).warnings).toEqual([
