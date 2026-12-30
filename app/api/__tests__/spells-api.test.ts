@@ -233,12 +233,23 @@ describe('spells API', () => {
     });
 
     it('POST: нове заклинання лише 0–9 рівня', async () => {
-        for (const level of [-1, 10])
+        for (const level of [-1, 11])
             expect(
                 (await list.POST(req('POST', { ...spellBody, level }), ctx))
                     .status
             ).toBe(400);
 
+        expect(db.spell.create).not.toHaveBeenCalled();
+    });
+
+    it('POST: ранг 10 поза межами системи кампанії → 422', async () => {
+        const res = await list.POST(
+            req('POST', { ...spellBody, level: 10 }),
+            ctx
+        );
+
+        expect(res.status).toBe(422);
+        expect((await res.json()).errorKey).toBe('errors.limitExceeded');
         expect(db.spell.create).not.toHaveBeenCalled();
     });
 
