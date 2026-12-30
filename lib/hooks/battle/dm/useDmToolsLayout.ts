@@ -11,7 +11,7 @@ export type DmTab =
     | 'music'
     | 'soundboard';
 
-export const DM_TABS: readonly DmTab[] = HUD_PARTS.dm.ids;
+const DM_TABS: readonly DmTab[] = HUD_PARTS.dm.ids;
 
 // `sound` was split into music + soundboard; the log tab moved to the top-right log button
 const migrate = (value: unknown) =>

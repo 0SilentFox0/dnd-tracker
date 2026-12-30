@@ -45,7 +45,6 @@ export {
     useDmParticipantActions,
 } from './dm/useDmParticipantActions';
 export {
-    DM_TABS,
     type DmLayoutBlockId,
     type DmTab,
     type DmToolsLayout,

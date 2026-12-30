@@ -32,21 +32,8 @@ export function arrangeParts<P extends string>(
     return { all, shown: all.filter((id) => !hidden.has(id)) };
 }
 
-/** `id` takes the place of `over`, as a drag between two rows does */
-export function movePart<P extends string>(
-    all: readonly P[],
-    id: P,
-    over: P
-): P[] {
-    const next = all.filter((other) => other !== id);
-
-    next.splice(all.indexOf(over), 0, id);
-
-    return next;
-}
-
 /** Unknown, fixed and repeated ids dropped, all hidden repaired; undefined = the default */
-export function cleanPartList(
+function cleanPartList(
     spec: HudPartsSpec,
     raw: unknown
 ): HudPartList | undefined {

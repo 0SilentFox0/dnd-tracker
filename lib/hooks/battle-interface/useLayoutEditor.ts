@@ -124,7 +124,6 @@ export function useLayoutEditor<Id extends string>(
 
     const { toggle, duplicate, see, copyBlocked } = presenceEdits(context);
 
-
     return {
         def,
         draft: {

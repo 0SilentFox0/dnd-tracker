@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { LOOK_NAME_KEYS, STATE_EDGE_IDS } from '../palette-tools';
 import { buildPaletteGroups, shownGroups } from './palette-groups';
+import { usePaletteLabels } from './usePaletteLabels';
 
 import { modeUiOf } from '@/components/battle/modes';
 import type { BattleMapScene } from '@/lib/hooks/battle';
@@ -26,7 +27,7 @@ export function usePaletteGroups(
         phone,
     }: { mode: DmToolsMode; inUse: ReadonlySet<DmToolId>; phone: boolean }
 ) {
-    const tDm = useTranslations('battleDm');
+    const labels = usePaletteLabels();
 
     const tSetup = useTranslations('battleSetup.map');
 
@@ -52,15 +53,7 @@ export function usePaletteGroups(
         phone,
         touch,
         ui: modeUiOf(scene.map),
-        labels: {
-            place: tDm('tools.place.name'),
-            draw: tSetup('groups.draw'),
-            edges: tSetup('panels.edges'),
-            environment: tSetup('groups.environment'),
-            look: tSetup('panels.look'),
-            map: tSetup('groups.map'),
-            mode: tSetup('panels.mode'),
-        },
+        labels,
         hints: {
             edge: edgeHint,
             upToDate: tUpdate('upToDate'),

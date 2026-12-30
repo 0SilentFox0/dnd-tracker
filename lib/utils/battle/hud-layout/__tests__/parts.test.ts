@@ -4,7 +4,7 @@ import { readUiLayout } from '../read';
 
 import { HUD_PARTS } from '@/lib/constants/battle/hud';
 import { uiLayoutBodySchema } from '@/lib/schemas/battle/interface';
-import { arrangeParts, movePart } from '@/lib/utils/common/hud-layout/parts';
+import { arrangeParts } from '@/lib/utils/common/hud-layout/parts';
 
 const read = (parts: unknown) =>
     readUiLayout({ v: 1, battle: { parts } })?.battle?.parts;
@@ -28,11 +28,6 @@ describe('block parts registry', () => {
             shown: ['music', 'party', 'atmosphere', 'soundboard'],
         });
     });
-
-    it('moves a part to the place of another', () => {
-        expect(movePart(['a', 'b', 'c'], 'a', 'c')).toEqual(['b', 'c', 'a']);
-        expect(movePart(['a', 'b', 'c'], 'c', 'a')).toEqual(['c', 'a', 'b']);
-    });
 });
 
 describe('reading stored parts', () => {
@@ -44,13 +39,7 @@ describe('reading stored parts', () => {
             })
         ).toEqual({
             dm: {
-                order: [
-                    'music',
-                    'battle',
-                    'party',
-                    'atmosphere',
-                    'soundboard',
-                ],
+                order: ['music', 'battle', 'party', 'atmosphere', 'soundboard'],
                 hidden: ['party'],
             },
         });
@@ -74,7 +63,9 @@ describe('reading stored parts', () => {
 
 describe('saving parts', () => {
     it('takes known parts', () => {
-        expect(save({ dm: { order: ['music'], hidden: ['party'] } })).toBe(true);
+        expect(save({ dm: { order: ['music'], hidden: ['party'] } })).toBe(
+            true
+        );
     });
 
     it.each([

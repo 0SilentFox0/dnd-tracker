@@ -54,44 +54,44 @@ export function InterfaceEditor({
     return (
         <BattleSceneProvider value={scene}>
             <HudPartsContext value={editor.draft.parts}>
-            <HudSlotTargetsContext value={targets}>
-                <LayoutEditorPage
-                    campaignId={campaignId}
-                    editor={editor}
-                    text={{
-                        title: t('title'),
-                        warnOff: te('editor.warnOff'),
-                        nameOf: (id) => t(`blocks.${id}`),
-                        describe: (id) => te(`about.${id}`),
-                    }}
-                    preview={(id, zone, size, look) => (
-                        <BlockPreview
-                            id={id}
-                            zone={zone}
-                            size={size}
-                            look={look}
-                            standard={editor.draft.standard}
-                            panels={panels}
-                        />
-                    )}
-                    extras={{
-                        notice: (
-                            <OnboardingHint
-                                id="dm.battle-interface"
+                <HudSlotTargetsContext value={targets}>
+                    <LayoutEditorPage
+                        campaignId={campaignId}
+                        editor={editor}
+                        text={{
+                            title: t('title'),
+                            warnOff: te('editor.warnOff'),
+                            nameOf: (id) => t(`blocks.${id}`),
+                            describe: (id) => te(`about.${id}`),
+                        }}
+                        preview={(id, zone, size, look) => (
+                            <BlockPreview
+                                id={id}
+                                zone={zone}
+                                size={size}
+                                look={look}
+                                standard={editor.draft.standard}
+                                panels={panels}
                             />
-                        ),
-                        blocks: {
-                            dock: actionOrder,
-                            dm: <BlockContent editor={editor} block="dm" />,
-                            menu: <BlockContent editor={editor} block="menu" />,
-                            palette: (
-                                <BlockContent editor={editor} block="palette" />
+                        )}
+                        extras={{
+                            notice: (
+                                <OnboardingHint
+                                    id="dm.battle-interface"
+                                />
                             ),
-                        },
-                        compact: actionOrder,
-                    }}
-                />
-            </HudSlotTargetsContext>
+                            blocks: {
+                                dock: actionOrder,
+                                dm: <BlockContent editor={editor} block="dm" />,
+                                menu: <BlockContent editor={editor} block="menu" />,
+                                palette: (
+                                    <BlockContent editor={editor} block="palette" />
+                                ),
+                            },
+                            compact: actionOrder,
+                        }}
+                    />
+                </HudSlotTargetsContext>
             </HudPartsContext>
         </BattleSceneProvider>
     );

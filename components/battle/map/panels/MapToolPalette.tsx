@@ -98,7 +98,6 @@ export function MapToolPalette({
 
     const row = slot?.flow === 'row';
 
-
     const bindCallSlot = useBindCallToolbarSlot();
 
     const root = useRef<HTMLDivElement>(null);

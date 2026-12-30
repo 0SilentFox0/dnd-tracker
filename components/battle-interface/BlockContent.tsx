@@ -7,6 +7,7 @@ import { type Part, PartList } from './PartList';
 
 import { DM_TAB_ICONS } from '@/components/battle/dm/tools/DmToolsView';
 import { GROUP_ICONS } from '@/components/battle/map/panels/palette/palette-groups';
+import { usePaletteLabels } from '@/components/battle/map/panels/palette/usePaletteLabels';
 import { actionIcon } from '@/components/hud/icons/battle';
 import type { PaletteIcon } from '@/components/hud/icons/battle/palette';
 import {
@@ -33,15 +34,15 @@ function useNamedParts(): { [B in HudPartsBlock]: Named<B> } {
 
     const search = useTranslations('common.helpSearch');
 
-    const map = useTranslations('battleSetup.map');
+    const groups = usePaletteLabels();
 
     const tab = (id: HudPartId<'dm'>) => ({
         name: dm(`blocks.${id}`),
         icon: DM_TAB_ICONS[id],
     });
 
-    const group = (id: HudPartId<'palette'>, name: string) => ({
-        name,
+    const group = (id: HudPartId<'palette'>) => ({
+        name: groups[id],
         icon: GROUP_ICONS[id],
     });
 
@@ -60,13 +61,13 @@ function useNamedParts(): { [B in HudPartsBlock]: Named<B> } {
             log: { name: drawers('log'), icon: actionIcon.railLog },
         },
         palette: {
-            place: group('place', dm('tools.place.name')),
-            draw: group('draw', map('groups.draw')),
-            edges: group('edges', map('panels.edges')),
-            environment: group('environment', map('groups.environment')),
-            look: group('look', map('panels.look')),
-            map: group('map', map('groups.map')),
-            mode: group('mode', map('panels.mode')),
+            place: group('place'),
+            draw: group('draw'),
+            edges: group('edges'),
+            environment: group('environment'),
+            look: group('look'),
+            map: group('map'),
+            mode: group('mode'),
         },
     };
 }

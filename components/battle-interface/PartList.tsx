@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { closestCenter, DndContext } from '@dnd-kit/core';
 import {
+    arrayMove,
     SortableContext,
     useSortable,
     verticalListSortingStrategy,
@@ -16,7 +17,6 @@ import { EyeToggle } from '@/components/interface-editor/shell/EyeToggle';
 import { Button } from '@/components/ui/button';
 import { useSectionSort } from '@/lib/hooks/scenario';
 import { cn } from '@/lib/utils';
-import { movePart } from '@/lib/utils/common/hud-layout/parts';
 
 export interface Part {
     id: string;
@@ -114,7 +114,7 @@ export function PartList({
 
     const sort = useSectionSort(
         ids,
-        (id, index) => onOrder(movePart(ids, id, ids[index])),
+        (id, index) => onOrder(arrayMove(ids, ids.indexOf(id), index)),
         sortTexts
     );
 

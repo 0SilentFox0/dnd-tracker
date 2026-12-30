@@ -5,11 +5,11 @@ import { ChevronUp } from 'lucide-react';
 
 import {
     GROUP_ICONS,
-    type PaletteGroupId,
     shownGroups,
 } from '@/components/battle/map/panels/palette/palette-groups';
 import { PaletteGroupButton } from '@/components/battle/map/panels/palette/PaletteGroupButton';
 import { PaletteItemButton } from '@/components/battle/map/panels/palette/PaletteItemButton';
+import { usePaletteLabels } from '@/components/battle/map/panels/palette/usePaletteLabels';
 import { useHudSlot } from '@/components/common/hud-grid/hud-slot-context';
 import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
 import { HUD_PARTS } from '@/lib/constants/battle/hud';
@@ -22,21 +22,11 @@ const noop = () => {};
 export function PalettePreview() {
     const t = useTranslations('battleDm');
 
-    const tSetup = useTranslations('battleSetup.map');
-
     const row = useHudSlot()?.flow === 'row';
 
     const parts = useHudParts('palette');
 
-    const labels: Record<PaletteGroupId, string> = {
-        place: t('tools.place.name'),
-        draw: tSetup('groups.draw'),
-        edges: tSetup('panels.edges'),
-        environment: tSetup('groups.environment'),
-        look: tSetup('panels.look'),
-        map: tSetup('groups.map'),
-        mode: tSetup('panels.mode'),
-    };
+    const labels = usePaletteLabels();
 
     const groups = HUD_PARTS.palette.ids.map((id) => ({
         id,

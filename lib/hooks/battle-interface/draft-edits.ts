@@ -1,10 +1,7 @@
 import type { useLayoutDraft } from './useLayoutDraft';
 import type { LayoutScreen } from './useLayoutEditor';
 
-import {
-    baseOf,
-    type HudKey,
-} from '@/lib/utils/common/hud-layout';
+import { baseOf, type HudKey } from '@/lib/utils/common/hud-layout';
 import {
     type HudPartList,
     withPartList,
