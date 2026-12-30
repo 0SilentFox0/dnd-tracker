@@ -1,46 +1,25 @@
-import { budgetEconomyOf } from '@/lib/utils/battle/economy/budget';
-import { coreEconomy } from '@/lib/utils/battle/economy/core';
-import { turnUntouched as flagsUntouched } from '@/lib/utils/battle/economy/flags';
 import {
-    type ActionRules,
-    actionRulesOf,
-} from '@/lib/utils/battle/economy/rules';
+    economyOf,
+    type EconomyRules,
+    turnUntouched,
+} from '@/lib/utils/battle/economy/of';
+import { priceOf } from '@/lib/utils/battle/economy/price';
+import { actionRulesOf } from '@/lib/utils/battle/economy/rules';
 import type {
     ActionCost,
     BudgetLeft,
     EconomyBlock,
-    RuleSystemEconomy,
 } from '@/lib/utils/battle/economy/types';
+import {
+    baseMovement,
+    remainingMovement,
+} from '@/lib/utils/battle/grid/movement/movement-budget';
 import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
-/** An old battle may lack sections */
-type EconomyRules = Pick<Ruleset, 'system'> &
-    Partial<Pick<Ruleset, 'actionBudgets'>>;
-
-const bySection = new WeakMap<ActionRules, RuleSystemEconomy>();
-
-export function economyOf(rules: EconomyRules): RuleSystemEconomy {
-    const section = actionRulesOf(rules);
-
-    if (!section) return coreEconomy;
-
-    let economy = bySection.get(section);
-
-    if (!economy) {
-        economy = budgetEconomyOf(section);
-        bySection.set(section, economy);
-    }
-
-    return economy;
-}
-
-/** Without rules only the flags can be asked */
-export const turnUntouched = (
-    p: BattleParticipant,
-    rules: EconomyRules | undefined
-): boolean => (rules ? economyOf(rules).untouched(p) : flagsUntouched(p));
+export { economyOf, turnUntouched };
 
 export const budgetsLeft = (
     p: BattleParticipant,
@@ -59,10 +38,46 @@ export const canPay = (
     rules: Ruleset
 ): boolean => blockOf(p, cost, rules) === null;
 
+/** Under the base's `moveRest: 'lose'` a paid act closes the bought cells not walked yet */
+function closeMoves(
+    p: BattleParticipant,
+    cost: ActionCost,
+    rules: Ruleset
+): BattleParticipant {
+    if (cost.kind === 'reaction' || cost.use === 'move') return p;
+
+    const section = actionRulesOf(rules);
+
+    if (section?.moveRest !== 'lose' || priceOf(cost, section).amount <= 0)
+        return p;
+
+    const bought =
+        baseMovement(p, rules) * (p.battleData.actionBudget?.uses?.move ?? 0);
+
+    const lost = clamp(
+        bought - (p.battleData.movementUsed ?? 0),
+        0,
+        remainingMovement(p, rules)
+    );
+
+    // granted movement stays, so `movementUsed` keeps telling the cells walked
+    return lost > 0
+        ? {
+              ...p,
+              battleData: {
+                  ...p.battleData,
+                  extraMovement: (p.battleData.extraMovement ?? 0) - lost,
+              },
+          }
+        : p;
+}
+
 export function spendOwnAction(
     p: BattleParticipant,
     cost: ActionCost,
     rules: Ruleset
 ): BattleParticipant {
-    return endOwnActionStates(economyOf(rules).spend(p, cost, rules));
+    const spent = economyOf(rules).spend(p, cost, rules);
+
+    return endOwnActionStates(closeMoves(spent, cost, rules));
 }

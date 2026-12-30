@@ -17,7 +17,7 @@ import {
 } from '@/lib/utils/abilities/engine/effects/marks';
 import type { Condition, ConditionSubject } from '@/lib/utils/abilities/schema';
 import { armorWornMatches } from '@/lib/utils/artifacts/worn-armor';
-import { turnUntouched } from '@/lib/utils/battle/economy/access';
+import { turnUntouched } from '@/lib/utils/battle/economy/of';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';

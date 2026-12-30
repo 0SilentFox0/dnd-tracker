@@ -8,6 +8,7 @@ import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import type { Ruleset } from '@/lib/utils/rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -70,6 +71,10 @@ export function resetTurnFlags(
             extra: isActive(flagged)
                 ? actionsPerTurnPool(flagged, allParticipants)
                 : 0,
+            take: ruleSystemOf(rules).combat.turn?.actionsLost?.(
+                cleared,
+                rules
+            ),
         }),
         skippedBy,
     };

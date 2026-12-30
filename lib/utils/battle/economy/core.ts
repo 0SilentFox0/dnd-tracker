@@ -137,7 +137,7 @@ export const coreEconomy = {
 
     reset(
         p: BattleParticipant,
-        { lost, extra, writePool: always }: EconomyReset
+        { lost, extra, writePool: always, take = 0 }: EconomyReset
     ): BattleParticipant {
         const flagged = {
             ...p,
@@ -149,9 +149,20 @@ export const coreEconomy = {
             },
         };
 
-        return always
+        let next = always
             ? writePool(flagged, extra)
             : withActionPool(flagged, extra);
+
+        for (let n = Math.min(take, mainLeft(next)); n > 0; n--) {
+            const spent = spendMain(next);
+
+            // an extra action taken from the pool does not give back a lost one
+            next = next.actionFlags.hasUsedAction
+                ? withFlags(spent, ['main'], true)
+                : spent;
+        }
+
+        return next;
     },
 
     left(p: BattleParticipant): ActionsLeft[] {

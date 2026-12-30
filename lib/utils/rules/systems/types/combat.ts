@@ -223,7 +223,10 @@ export interface RuleSystemCombat {
     /** Ranks participants with equal initiative: higher wins */
     tieBreak(p: BattleParticipant): number;
     /** A turn of several actions that is the base's own, without the campaign's section */
-    actionRules?: Pick<ActionBudgetsRules, 'budgets' | 'costs' | 'limits'>;
+    actionRules?: Pick<ActionBudgetsRules, 'budgets' | 'costs' | 'limits'> & {
+        /** 'lose': another paid act closes the cells bought and not walked; absent means 'keep' */
+        moveRest?: 'keep' | 'lose';
+    };
     /** What the campaign may put a price on; absent: the base's turn cannot be changed */
     actionUses?: readonly {
         use: ActionUse;

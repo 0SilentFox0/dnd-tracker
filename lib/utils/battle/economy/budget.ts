@@ -201,16 +201,22 @@ function lose(
 
 function reset(
     p: BattleParticipant,
-    { lost, extra }: EconomyReset,
+    { lost, extra, take = 0 }: EconomyReset,
     rules: ActionRules
 ): BattleParticipant {
     const granted = extra > 0 ? { extra: { [MAIN_BUDGET]: extra } } : {};
 
-    const state = emptied(
+    let state = emptied(
         granted,
         lost.filter((k) => k !== 'reaction').map(idOfKind),
         rules
     );
+
+    if (take > 0) {
+        const taken = Math.min(take, leftOf(state, MAIN_BUDGET, rules));
+
+        state = { ...state, spent: bump(state.spent, MAIN_BUDGET, taken) };
+    }
 
     return withReaction(
         withBudget(p, state, rules),

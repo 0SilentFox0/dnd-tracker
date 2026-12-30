@@ -19,6 +19,7 @@ import {
     type Ruleset,
     RulesetSchema,
 } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 // the last part of a key: whole keys do not fit a stored name
 const t: PresetText = (key) => key.slice(key.lastIndexOf('.') + 1);
@@ -79,6 +80,26 @@ describe('offered presets', () => {
         expect(offeredPresets(rulesOf('dnd5e')).map((p) => p.id)).toContain(
             'fightingSpirit'
         );
+    });
+});
+
+describe('presets over a base with actions of its own', () => {
+    it('are not offered when they would replace them', () => {
+        const rules = rulesOf('homm');
+
+        const { combat } = ruleSystemOf(rules);
+
+        const before = combat.actionRules;
+
+        combat.actionRules = { budgets: [], costs: {}, limits: [] };
+
+        try {
+            expect(offeredPresets(rules).map((p) => p.id)).toEqual([
+                'darkRoad',
+            ]);
+        } finally {
+            combat.actionRules = before;
+        }
     });
 });
 

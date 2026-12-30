@@ -90,22 +90,24 @@ function OwnRules({ state }: { state: ActionBudgetsState }) {
 
     return (
         <>
-            <div className="space-y-1">
-                <p className="text-sm text-hud-muted">{t('presets')}</p>
-                <div className="flex flex-wrap gap-2">
-                    {ACTION_BUDGET_PRESETS.map((preset) => (
-                        <Button
-                            key={preset.id}
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => state.set(preset.rules)}
-                        >
-                            {tx(preset.label)}
-                        </Button>
-                    ))}
+            {!state.ownsActions && (
+                <div className="space-y-1">
+                    <p className="text-sm text-hud-muted">{t('presets')}</p>
+                    <div className="flex flex-wrap gap-2">
+                        {ACTION_BUDGET_PRESETS.map((preset) => (
+                            <Button
+                                key={preset.id}
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => state.set(preset.rules)}
+                            >
+                                {tx(preset.label)}
+                            </Button>
+                        ))}
+                    </div>
                 </div>
-            </div>
+            )}
             <BudgetList state={state} />
             <CostTable state={state} />
             <LimitList state={state} />
@@ -118,9 +120,10 @@ function OwnRules({ state }: { state: ActionBudgetsState }) {
                 {pace.attacks === 0
                     ? t('pace.none')
                     : t('pace.heroes', { count: pace.attacks })}
-                {pace.attacks > 1 &&
+                {pace.attacks > 0 &&
+                    pace.multiplier !== 1 &&
                     pace.scalesEnemies &&
-                    ` ${t('pace.enemies', { count: pace.attacks })}`}
+                    ` ${t('pace.enemies', { count: pace.multiplier })}`}
             </p>
         </>
     );
@@ -133,7 +136,7 @@ export function ActionBudgetsSection({ form }: { form: RulesFormState }) {
 
     const state = useActionBudgets(form);
 
-    const { section, readOnly, set } = state;
+    const { section, readOnly, setMode } = state;
 
     return (
         <RulesSection mechanic="actionBudgets">
@@ -151,7 +154,7 @@ export function ActionBudgetsSection({ form }: { form: RulesFormState }) {
                                 label: t(`mode.${value}.label`),
                                 hint: t(`mode.${value}.hint`),
                             }))}
-                            onChange={(mode) => set({ mode })}
+                            onChange={setMode}
                         />
                         {section.mode === 'own' && (
                             <>

@@ -5,7 +5,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 export type ActionRules = Pick<
     ActionBudgetsRules,
     'budgets' | 'costs' | 'limits' | 'recorded' | 'extraAttacks'
->;
+> & { moveRest?: 'keep' | 'lose' };
 
 const ofBase = new WeakMap<object, ActionRules>();
 

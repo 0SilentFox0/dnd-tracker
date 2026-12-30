@@ -11,3 +11,9 @@ export function attacksOf(actions: ActionRules): number {
 
     return Math.min(limit ?? Infinity, Math.floor(perTurn / price.amount));
 }
+
+/** Attacks of a turn against one of the base's own turn; a base without actions of its own counts as 1 */
+export const attacksAgainst = (
+    own: ActionRules,
+    base: ActionRules | null
+): number => attacksOf(own) / Math.max(1, base ? attacksOf(base) : 1);
