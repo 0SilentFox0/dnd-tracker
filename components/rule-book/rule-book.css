@@ -4,7 +4,8 @@ body:has([data-shell-fit]) { min-height: 100dvh; }
 [data-shell-fit] { display: flex; flex-direction: column; height: calc(100dvh - var(--rail-bottom-active, 0px)); overflow: clip; }
 [data-shell-fit] > .game-shell-header { flex: none; }
 
-.rb-screen { position: relative; display: flex; flex: 1; min-height: 0; padding: 0 16px 10px; overflow: clip; }
+.rb-screen { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0 16px 10px; overflow: clip; }
+.rb-strip { flex: none; margin-top: 8px; }
 .rb-main { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .rb-stage { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 0; }
 .rb-book { flex: 1; }

@@ -15,7 +15,7 @@ export interface RuleEntry {
 export type RuleBlock =
     | { kind: 'ribbon'; title: string }
     | { kind: 'contents'; entries: RuleEntry[]; columns: number }
-    | { kind: 'chapter'; title: string }
+    | { kind: 'chapter'; id: string; title: string }
     | { kind: 'card'; card: RuleCard }
     | { kind: 'node'; node: RichNode }
     | { kind: 'note'; text: string };
@@ -69,8 +69,8 @@ export function sectionBlocks(
     const body: RuleBlock[] =
         section.kind === 'cards'
             ? section.cards.map((card) => ({ kind: 'card', card }))
-            : section.chapters.flatMap(({ title, doc }): RuleBlock[] => [
-                  { kind: 'chapter', title },
+            : section.chapters.flatMap(({ id, title, doc }): RuleBlock[] => [
+                  { kind: 'chapter', id, title },
                   ...doc.content.map(
                       (node): RuleBlock => ({ kind: 'node', node })
                   ),
@@ -106,3 +106,22 @@ export function sectionBlocks(
         ...notes.map((text): RuleBlock => ({ kind: 'note', text })),
     ];
 }
+
+/** The lore chapter a block belongs to */
+export function chapterAt(blocks: readonly RuleBlock[], block: number) {
+    for (let i = Math.min(block, blocks.length - 1); i >= 0; i--) {
+        const found = blocks[i];
+
+        if (found.kind === 'chapter') return found;
+    }
+
+    return undefined;
+}
+
+export const blockOfChapter = (section: BookSectionView, id: string) =>
+    Math.max(
+        0,
+        sectionBlocks(section).findIndex(
+            (block) => block.kind === 'chapter' && block.id === id
+        )
+    );

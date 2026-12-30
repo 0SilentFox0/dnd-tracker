@@ -10,8 +10,10 @@ import { logger } from '@/lib/utils/common/logger';
 
 export default async function RuleBookPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ id: string }>;
+    searchParams: Promise<{ view?: string }>;
 }) {
     const { id } = await params;
 
@@ -19,18 +21,23 @@ export default async function RuleBookPage({
 
     const locale = await getRequestLocale();
 
-    const [sections, t] = await Promise.all([
-        readCampaignLore(id)
-            .catch((error: unknown) => {
-                logger.error('rule book: lore not read', { campaignId: id }, error);
+    const [lore, t, { view }] = await Promise.all([
+        readCampaignLore(id).catch((error: unknown) => {
+            logger.error('rule book: lore not read', { campaignId: id }, error);
 
-                return undefined;
-            })
-            .then((lore) =>
-                buildRuleBook(access.campaign.rules, locale, lore)
-            ),
+            return undefined;
+        }),
         getTranslator(locale, 'ruleBook'),
+        searchParams,
     ]);
+
+    const sections = await buildRuleBook(access.campaign.rules, locale, lore);
+
+    // unread lore is not the same as none written
+    const preview =
+        access.isDM && view === 'player'
+            ? { noLore: !!lore && !sections.some((s) => s.id === 'lore') }
+            : undefined;
 
     return (
         <CampaignGameShell
@@ -39,7 +46,11 @@ export default async function RuleBookPage({
             active="rule-book"
             title={t('title')}
         >
-            <RuleBook campaignId={id} sections={sections} />
+            <RuleBook
+                campaignId={id}
+                sections={sections}
+                preview={preview}
+            />
         </CampaignGameShell>
     );
 }

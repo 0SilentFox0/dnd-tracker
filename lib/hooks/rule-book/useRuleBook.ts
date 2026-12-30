@@ -18,9 +18,9 @@ import {
 import { useBookKeys } from '@/lib/hooks/common/input/useBookKeys';
 import { usePageTurn } from '@/lib/hooks/common/usePageTurn';
 import { finishTurn } from '@/lib/utils/common/browser/page-turn';
+import { addressOf, placeOfAddress } from '@/lib/utils/rule-book/address';
+import { chapterAt } from '@/lib/utils/rule-book/blocks';
 import type { BookSectionId, BookSectionView } from '@/types/rule-book';
-
-const HASH = '#book-';
 
 const startOf = (section: BookSectionId): Position => ({
     section,
@@ -35,11 +35,6 @@ const endOf = (section: BookSectionId): Position => ({
 });
 
 const noChanges = () => () => {};
-
-const sectionOfHash = (sections: BookSectionView[], hash: string) =>
-    hash.startsWith(HASH)
-        ? sections.find((s) => s.id === hash.slice(HASH.length))?.id
-        : undefined;
 
 export function useRuleBook(
     sections: BookSectionView[],
@@ -57,7 +52,7 @@ export function useRuleBook(
 
     // until the reader moves, the address decides where the book is open
     const position =
-        chosen ?? startOf(sectionOfHash(sections, hash) ?? sections[0].id);
+        chosen ?? placeOfAddress(sections, hash) ?? startOf(sections[0].id);
 
     const headingRef = useRef<HTMLHeadingElement | null>(null);
 
@@ -71,12 +66,20 @@ export function useRuleBook(
 
     const move = (direction: 'forward' | 'back', next: Position) => {
         turn(direction, () => setPosition(next));
-
-        if (next.section !== section.id)
-            window.history.replaceState(null, '', HASH + next.section);
-
         headingRef.current?.focus({ preventScroll: true });
     };
+
+    const chapter = chapterAt(book.blocks, position.block)?.id;
+
+    // a reload returns to the same chapter; no new history entries
+    useEffect(() => {
+        if (chosen)
+            window.history.replaceState(
+                null,
+                '',
+                addressOf(section.id, chapter)
+            );
+    }, [chosen, section.id, chapter]);
 
     const nextSection = sections[sectionIndex + 1];
 
@@ -128,9 +131,9 @@ export function useRuleBook(
 
     useEffect(() => {
         const onHash = () => {
-            const id = sectionOfHash(sections, window.location.hash);
+            const place = placeOfAddress(sections, window.location.hash);
 
-            if (id) latest.current.open(id);
+            if (place) latest.current.open(place.section, place.block);
         };
 
         window.addEventListener('hashchange', onHash);
@@ -146,6 +149,7 @@ export function useRuleBook(
     return {
         section,
         sectionIndex,
+        chapter,
         blocks: book.blocks,
         atomsOf: book.atomsOf,
         pieces: book.pieces,

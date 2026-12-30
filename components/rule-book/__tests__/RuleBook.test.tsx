@@ -71,6 +71,37 @@ describe('RuleBook', () => {
         expect(shown()).toBe('System');
     });
 
+    it('keeps the chapter in the address and offers the way back to it', () => {
+        window.location.hash = '#book-lore/history';
+        render(
+            <RuleBook
+                campaignId="c"
+                preview={{ noLore: false }}
+                sections={[
+                    {
+                        id: 'lore',
+                        title: 'Lore',
+                        kind: 'lore',
+                        chapters: ['world', 'history'].map((id) => ({
+                            id,
+                            title: id,
+                            doc: { type: 'doc', content: [] },
+                        })),
+                    },
+                    ...sections,
+                ]}
+            />
+        );
+
+        expect(shown()).toBe('Lore');
+        expect(screen.getByRole('link').getAttribute('href')).toBe(
+            '/campaigns/c/dm/rules/world?section=lore&chapter=history'
+        );
+
+        fireEvent.keyDown(window, { key: 'ArrowRight' });
+        expect(window.location.hash).toBe('#book-system');
+    });
+
     it('keeps the arrows quiet in the search and finds a card', () => {
         open();
 

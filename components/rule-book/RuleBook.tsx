@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 import { BookBar } from './BookBar';
 import { BookMeasure } from './BookMeasure';
 import { BookSheets } from './BookSheets';
+import { PlayerViewStrip } from './PlayerViewStrip';
 import { useBookCopies } from './useBookCopies';
 
 import './rule-book.css';
@@ -24,9 +25,12 @@ const RESERVE = 2;
 export function RuleBook({
     campaignId,
     sections,
+    preview,
 }: {
     campaignId: string;
     sections: BookSectionView[];
+    /** The DM looks at the book as the players do */
+    preview?: { noLore: boolean };
 }) {
     const single = useMediaQuery(ONE_PAGE);
 
@@ -43,6 +47,7 @@ export function RuleBook({
     const {
         section,
         sectionIndex,
+        chapter,
         blocks,
         atomsOf,
         pieces,
@@ -88,6 +93,13 @@ export function RuleBook({
             <h1 ref={headingRef} tabIndex={-1} className="sr-only">
                 {section.title}
             </h1>
+            {preview && (
+                <PlayerViewStrip
+                    campaignId={campaignId}
+                    chapter={chapter}
+                    noLore={preview.noLore}
+                />
+            )}
             <div ref={areaRef} className="rb-main">
                 <div className="rb-stage" style={{ paddingTop: room }}>
                     <BookBar
