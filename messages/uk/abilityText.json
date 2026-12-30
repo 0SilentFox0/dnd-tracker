@@ -11,6 +11,7 @@
     "dot": "🔥 {ability}: {type} {amount}/раунд → {target} ({rounds})",
     "hot": "💚 {ability}: +{amount} HP/раунд → {target} ({rounds})",
     "tempHp": "🛡 {ability}: {target} отримує {amount} тимчасових HP",
+    "hiddenAbility": "Прихована здібність",
     "immune": "⛔ {ability}: {target} — імунітет",
     "notOnHeroes": "⛔ {ability}: {target} — не діє на героїв",
     "berserk": "🤬 {ability}: {target} у люті ({rounds})",

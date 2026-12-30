@@ -11,6 +11,7 @@
     "dot": "🔥 {ability}: {type} {amount}/round → {target} ({rounds})",
     "hot": "💚 {ability}: +{amount} HP/round → {target} ({rounds})",
     "tempHp": "🛡 {ability}: {target} gains {amount} temporary HP",
+    "hiddenAbility": "Hidden ability",
     "immune": "⛔ {ability}: {target} — immune",
     "notOnHeroes": "⛔ {ability}: {target} — does not affect heroes",
     "berserk": "🤬 {ability}: {target} is enraged ({rounds})",

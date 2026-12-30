@@ -22,6 +22,10 @@ import type { BattleSceneState, LoadedBattle } from '@/lib/utils/battle/store';
 import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 import { projectFields } from '@/lib/utils/battle/view/redaction/field-rules';
 import {
+    hiddenNamesOf,
+    scrubHiddenNames,
+} from '@/lib/utils/battle/view/redaction/hidden-names';
+import {
     DELTA_FIELDS,
     DELTA_SCENE_FIELDS,
     MAP_STATE_DELTA_FIELDS,
@@ -131,6 +135,9 @@ export function toBattleResponse(
         : full;
 }
 
+const shownPending = (shown: unknown, rules: Ruleset) =>
+    scrubHiddenNames(redactPendingForPlayers(shown), hiddenNamesOf(rules));
+
 function sceneForPlayer(
     scene: BattleScene,
     meta: LoadedBattle['meta'],
@@ -154,7 +161,7 @@ function sceneForPlayer(
                 redactPendingForViewer(viewer, pendingSummons, meta.rules),
                 dmUserIds
             ),
-            pendingChoice: redactPendingForPlayers(scene.pendingChoice),
+            pendingChoice: shownPending(scene.pendingChoice, meta.rules),
             map:
                 shown &&
                 playerMap(shown, {
@@ -253,7 +260,7 @@ export function redactDeltaForPlayers(
         scene:
             scene &&
             projectFields(scene, DELTA_SCENE_FIELDS, {
-                pendingChoice: redactPendingForPlayers(scene.pendingChoice),
+                pendingChoice: shownPending(scene.pendingChoice, rules),
                 // without the maps before and after the change nobody can tell what is a secret here
                 ...(fog && pickKeys(scene, MAP_CHANGE_KEYS)),
                 mapState:

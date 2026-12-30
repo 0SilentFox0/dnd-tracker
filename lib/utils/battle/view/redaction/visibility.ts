@@ -1,3 +1,4 @@
+import { hiddenNamesOf, scrubHiddenNames } from './hidden-names';
 import { bucketOfHp } from './hp-bucket';
 import { type BattleKnowledge, resolveObservedTraits } from './knowledge';
 import { withoutSecretNumbers } from './log-secrets';
@@ -225,6 +226,17 @@ export function sanitizeLogEntry(
 ): BattleAction {
     if (viewer.isDM) return entry;
 
+    return scrubHiddenNames(
+        entryForPlayer(entry, viewer, ctx),
+        hiddenNamesOf(ctx.rules)
+    );
+}
+
+function entryForPlayer(
+    entry: BattleAction,
+    viewer: Viewer,
+    ctx: RedactionCtx
+): BattleAction {
     const e = asReaderKnows(entry, viewer, ctx);
 
     const { participants } = ctx;
