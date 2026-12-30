@@ -1,4 +1,5 @@
 // in the browser graph of the battle pages: no schema, no ability registry
+import { HIDDEN_TEXT } from './hidden-text';
 import type { BattleKnowledge } from './knowledge';
 
 import { lineKey, textRef } from '@/lib/i18n/translate/text-ref';
@@ -67,8 +68,6 @@ const ABILITY_KEYS: ReadonlySet<string> = new Set([
 /** Ability keys that say for sure whose ability it is */
 const KNOWN_SOURCE =
     /^(skill|race|artifact|unit|character|class|feat|spell|sheet|mechanic|scale):[^:#@]+/;
-
-const HIDDEN_TEXT = '?';
 
 const hiddenRef = () => textRef('abilityText.log.hiddenAbility');
 

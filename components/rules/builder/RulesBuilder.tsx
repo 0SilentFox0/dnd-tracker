@@ -35,8 +35,10 @@ import {
     moduleToggles,
 } from '@/lib/utils/rules/systems/catalog';
 
-const ConversionDialog = dynamic(() =>
-    import('../magic/ConversionDialog').then((m) => m.ConversionDialog)
+// `loading` gives it a Suspense boundary of its own, else the whole page hides
+const ConversionDialog = dynamic(
+    () => import('../magic/ConversionDialog').then((m) => m.ConversionDialog),
+    { loading: () => null }
 );
 
 /** One draft for the dashboard and every group page: it lives in the layout, so navigating keeps unsaved changes */

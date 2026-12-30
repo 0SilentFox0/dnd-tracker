@@ -14,6 +14,7 @@ import { LazyConflictSummary } from './LazyConflictSummary';
 import { RulesUnsavedStrip } from './RulesSaveBar';
 import { SimulatorButton } from './SimulatorButton';
 
+import { SlotLoading } from '@/components/common/states/SlotLoading';
 import { ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { HudPage } from '@/components/hud/page';
 import { RulesHistoryDialog } from '@/components/rules/history/RulesHistoryDialog';
@@ -22,8 +23,9 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
 
-const RulesSearchResults = dynamic(() =>
-    import('./RulesSearchResults').then((m) => m.RulesSearchResults)
+const RulesSearchResults = dynamic(
+    () => import('./RulesSearchResults').then((m) => m.RulesSearchResults),
+    { loading: SlotLoading }
 );
 
 /** Groups drawn as a slim card without art */

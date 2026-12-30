@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import '@/lib/test/install-systems';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { joinLines, lineKey, textRef } from '@/lib/i18n/translate/text-ref';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { everyParticipant } from '@/lib/utils/battle/__tests__/fixtures/every-field';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -10,6 +11,10 @@ import { redactDeltaForPlayers } from '@/lib/utils/battle/pipeline/battle-respon
 import { buildScenePreview } from '@/lib/utils/battle/pipeline/run-battle-mutation/preview';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { PLAYER_VIEWER, sanitizeLogEntry } from '@/lib/utils/battle/view';
+import {
+    effectSourceText,
+    effectSummary,
+} from '@/lib/utils/battle/view/effect-summary';
 import { summarizeKnowledge } from '@/lib/utils/battle/view/redaction/knowledge';
 import {
     redactParticipantsForViewer,
@@ -445,6 +450,18 @@ describe('names that only look like a hidden one', () => {
             label: { message: 'abilityText.log.hiddenAbility' },
             source: { name: 'Страх', abilityName: '?' },
         });
+        expect(data.battleData.activeEffects.map(effectSourceText)).toEqual([
+            'Страх (Страх)',
+            null,
+        ]);
+        expect(
+            JSON.stringify(
+                effectSummary(
+                    data.battleData.activeEffects[1]!,
+                    ((key: string) => key) as Translator
+                )
+            )
+        ).not.toContain('battle.view.effects.from');
     });
 
     it('matches whole words and leaves participants and own spells in the log', () => {
