@@ -67,17 +67,21 @@ function panel(
 
     const onBusyChange = vi.fn();
 
-    const view = render(
+    const tree = (parts?: HudParts) => (
         <Wrapper>
             <TooltipProvider>
-                <HudPartsContext value={opts.parts}>
+                <HudPartsContext value={parts}>
                     <BattleMapPanel onBusyChange={onBusyChange} />
                 </HudPartsContext>
             </TooltipProvider>
         </Wrapper>
     );
 
-    return { ...view, onBusyChange };
+    const view = render(tree(opts.parts));
+
+    const setParts = (parts: HudParts) => view.rerender(tree(parts));
+
+    return { ...view, onBusyChange, setParts };
 }
 
 const tile = (view: ReturnType<typeof panel>, name: string) =>
@@ -455,15 +459,38 @@ describe('BattleMapPanel palette content set by the layout', () => {
         expect(buttons.slice(0, 2)).toEqual(['Середовище', 'Поставити']);
     });
 
-    it('shows a hidden group while its tool is in hand', () => {
-        const view = panel(true, {
-            parts: { palette: { hidden: ['place'] } },
-        });
-
-        expect(view.queryByRole('button', { name: 'Поставити' })).toBeNull();
+    it('shows a hidden group only while its tool is in hand', () => {
+        const view = panel(true);
 
         openGroup(view, 'Малювання');
         fireEvent.click(tile(view, 'Стерти'));
-        expect(hud(view)?.textContent).toContain('Стерти');
+        view.setParts({ palette: { hidden: ['draw'] } });
+
+        expect(tile(view, 'Малювання')).toBeTruthy();
+
+        openGroup(view, 'Малювання');
+        fireEvent.click(tile(view, 'Стерти'));
+
+        expect(view.queryByRole('button', { name: 'Малювання' })).toBeNull();
+    });
+
+    it('draws the available groups when this map has none of the visible ones', () => {
+        const view = panel(true, {
+            parts: {
+                palette: {
+                    hidden: [
+                        'place',
+                        'draw',
+                        'environment',
+                        'look',
+                        'map',
+                        'mode',
+                    ],
+                },
+            },
+        });
+
+        expect(tile(view, 'Поставити')).toBeTruthy();
+        expect(tile(view, 'Малювання')).toBeTruthy();
     });
 });

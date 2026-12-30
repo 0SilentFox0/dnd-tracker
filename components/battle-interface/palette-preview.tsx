@@ -12,12 +12,13 @@ import { PaletteGroupButton } from '@/components/battle/map/panels/palette/Palet
 import { PaletteItemButton } from '@/components/battle/map/panels/palette/PaletteItemButton';
 import { useHudSlot } from '@/components/common/hud-grid/hud-slot-context';
 import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
+import { HUD_PARTS } from '@/lib/constants/battle/hud';
 import { useHudParts } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
 
 const noop = () => {};
 
-/** The strip of map tools as a battle on a plain map opens it */
+/** The strip of map tools with every group the content list has */
 export function PalettePreview() {
     const t = useTranslations('battleDm');
 
@@ -27,45 +28,46 @@ export function PalettePreview() {
 
     const parts = useHudParts('palette');
 
-    const group = (id: PaletteGroupId, label: string) => ({
-        id,
-        node: (
-            <PaletteGroupButton
-                key={id}
-                group={{
-                    id,
-                    label,
-                    icon: GROUP_ICONS[id],
-                    active: false,
-                    items: [],
-                }}
-                expanded={false}
-                phone={false}
-                onClick={noop}
-            />
-        ),
-    });
+    const labels: Record<PaletteGroupId, string> = {
+        place: t('tools.place.name'),
+        draw: tSetup('groups.draw'),
+        edges: tSetup('panels.edges'),
+        environment: tSetup('groups.environment'),
+        look: tSetup('panels.look'),
+        map: tSetup('groups.map'),
+        mode: tSetup('panels.mode'),
+    };
 
-    const groups = [
-        {
-            id: 'place' as const,
-            node: (
+    const groups = HUD_PARTS.palette.ids.map((id) => ({
+        id,
+        node:
+            id === 'place' ? (
                 <PaletteItemButton
-                    key="place"
+                    key={id}
                     item={{
-                        id: 'place',
-                        icon: GROUP_ICONS.place,
-                        label: t('tools.place.name'),
+                        id,
+                        icon: GROUP_ICONS[id],
+                        label: labels[id],
                         active: false,
                         onSelect: noop,
                     }}
                 />
+            ) : (
+                <PaletteGroupButton
+                    key={id}
+                    group={{
+                        id,
+                        label: labels[id],
+                        icon: GROUP_ICONS[id],
+                        active: false,
+                        items: [],
+                    }}
+                    expanded={false}
+                    phone={false}
+                    onClick={noop}
+                />
             ),
-        },
-        group('draw', tSetup('groups.draw')),
-        group('environment', tSetup('groups.environment')),
-        group('map', tSetup('groups.map')),
-    ];
+    }));
 
     return (
         <div

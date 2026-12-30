@@ -25,7 +25,11 @@ import { InterfaceEditor } from '../InterfaceEditor';
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { HUD_BLOCKS } from '@/lib/constants/battle/hud';
+import {
+    HUD_BLOCKS,
+    HUD_DEFAULT_BLOCKS,
+    HUD_PARTS,
+} from '@/lib/constants/battle/hud';
 import {
     resetHudVisibility,
     toggleHudBlock,
@@ -34,13 +38,14 @@ import { uiLayoutKeys } from '@/lib/hooks/battle-interface';
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import en from '@/messages/en/battleInterface.json';
+import type { UiLayout } from '@/types/battle/interface';
 
 const fetched = vi.fn();
 
-function renderEditor() {
+function renderEditor(layout: UiLayout | null = null) {
     const client = new QueryClient();
 
-    client.setQueryData(uiLayoutKeys.view('c1'), { version: 0, layout: null });
+    client.setQueryData(uiLayoutKeys.view('c1'), { version: 0, layout });
     client.setQueryData(battleMapKeys.list('c1'), []);
 
     return render(
@@ -284,6 +289,16 @@ describe('InterfaceEditor', () => {
         fireEvent.keyDown(field('width'), { key: 'Enter' });
 
         expect(dock().hasAttribute('data-tight')).toBe(true);
+    });
+
+    it('previews every map tool group the content list has', () => {
+        renderEditor();
+
+        expect(
+            screen
+                .getByTestId('stage-palette')
+                .querySelectorAll('.hud-tool-col > :not(.hud-tool-handle)')
+        ).toHaveLength(HUD_PARTS.palette.ids.length);
     });
 
     it('previews the menu as the tiles of the battle', () => {
@@ -992,5 +1007,50 @@ describe('InterfaceEditor size controls', () => {
             /editor\.scaleWhole,[^,]*editor\.avatarOnly$/
         );
         expect(styleOf('dock')).toMatch(/^[^,]*editor\.scale$/);
+    });
+
+    it('drops an old whole-block size with the portrait, in one undo step', () => {
+        renderEditor({
+            v: 1,
+            battle: {
+                blocks: {
+                    ...HUD_DEFAULT_BLOCKS,
+                    initiative: {
+                        ...HUD_DEFAULT_BLOCKS.initiative!,
+                        s: { scale: 130 },
+                    },
+                },
+            },
+        });
+        pick('initiative');
+        openTab('style');
+
+        const reset = () =>
+            screen.getByRole('button', { name: /editor\.resetStyle/ });
+
+        const portrait = (name: string) =>
+            fireEvent.click(
+                within(
+                    screen.getByRole('radiogroup', { name: /editor\.avatar$/ })
+                ).getByRole('radio', { name })
+            );
+
+        const undo = () =>
+            fireEvent.keyDown(document.body, {
+                key: 'z',
+                code: 'KeyZ',
+                ctrlKey: true,
+            });
+
+        portrait('125%');
+        // back to 100% leaves no style at all only when the old size is gone
+        portrait('100%');
+
+        expect(reset()).toBeDisabled();
+
+        undo();
+        undo();
+
+        expect(reset()).toBeEnabled();
     });
 });

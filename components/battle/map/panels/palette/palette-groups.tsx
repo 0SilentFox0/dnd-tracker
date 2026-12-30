@@ -36,16 +36,19 @@ import type { DmToolId } from '@/lib/utils/battle/dm-tools';
 
 export type PaletteGroupId = HudPartId<'palette'>;
 
-/** The groups in the stored order; a hidden one shows while its tool is in hand */
+/** The groups in the stored order; a hidden one shows while its tool is in hand,
+ *  and all of them when this map has none of the visible ones */
 export function shownGroups<T extends { id: PaletteGroupId; active?: boolean }>(
     groups: readonly T[],
     parts: { all: PaletteGroupId[]; shown: PaletteGroupId[] }
 ): T[] {
-    return parts.all.flatMap((id) =>
-        groups.filter(
-            (g) => g.id === id && (parts.shown.includes(id) || g.active)
-        )
+    const ordered = parts.all.flatMap((id) =>
+        groups.filter((g) => g.id === id)
     );
+
+    if (!ordered.some((g) => parts.shown.includes(g.id))) return ordered;
+
+    return ordered.filter((g) => parts.shown.includes(g.id) || g.active);
 }
 
 export interface PaletteItem {
