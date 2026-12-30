@@ -15,8 +15,10 @@ import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import { SPELL_NAME_MAX } from '@/lib/constants/spells/spells';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
-import type { SystemLimits } from '@/lib/utils/rules/systems/limits';
-import { DEFAULT_LIMITS } from '@/lib/utils/rules/systems/limits';
+import {
+    DEFAULT_LIMITS,
+    type SystemLimits,
+} from '@/lib/utils/rules/systems/limits';
 import type { SpellReactionOn } from '@/lib/utils/spells/model/schema';
 import type { IdName } from '@/types/common';
 import type { SpellCost } from '@/types/content/spells';

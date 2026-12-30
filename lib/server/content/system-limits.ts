@@ -1,5 +1,5 @@
 import 'server-only';
-import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
+import { ITEM_DC_RANGE } from '@/lib/constants/content/artifacts';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import { assertWithinSystemLimits } from '@/lib/utils/rules/systems/assert-limits';
@@ -20,8 +20,6 @@ export { changedLimitValues, type LimitValue, nestedLimitValues };
 const SPELLCASTING_DC: Range = { min: 5, max: 30 };
 
 const ZONE_DC: Range = { min: 1, max: 40 };
-
-const ITEM_DC: Range = { min: ITEM_LIMITS.dc[0], max: ITEM_LIMITS.dc[1] };
 
 export function spellLimitValues(spell: object): LimitValue[] {
     const { level, casting, targeting, resolution, spellEffects } =
@@ -61,7 +59,7 @@ export function itemLimitValues(item: unknown): LimitValue[] {
             'upcast.maxLevel',
             isRecord(spell.upcast) ? spell.upcast.maxLevel : undefined
         ),
-        ...limitValueOf('dc', 'item.dc', spell.dc, ITEM_DC),
+        ...limitValueOf('dc', 'item.dc', spell.dc, ITEM_DC_RANGE),
     ]);
 }
 

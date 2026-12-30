@@ -68,7 +68,7 @@ export function useUnitFormFields(
             limits: {
                 unitLevel: limitOf(rules, 'unitLevel'),
                 spellRank: limitOf(rules, 'spellRank'),
-                dc: limitOf(rules, 'dc', { min: 5, max: 30 }),
+                dc: limitOf(rules, 'dc'),
             },
         },
         abilities,

@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
+    type Actor,
     assertCampaignLimits,
     ContentError,
     defineResource,
@@ -68,6 +69,19 @@ async function assertName(campaignId: string, name: string, exceptId?: string) {
         );
 }
 
+const checkLimits = (
+    actor: Actor,
+    value: z.infer<
+        typeof createBackgroundSchema | typeof updateBackgroundSchema
+    >,
+    stored: Background | null
+) =>
+    assertCampaignLimits(
+        actor,
+        nestedLimitValues(value.choices),
+        nestedLimitValues(stored?.choices)
+    );
+
 export const backgroundsResource = defineResource<
     Background,
     z.infer<typeof createBackgroundSchema>,
@@ -92,14 +106,9 @@ export const backgroundsResource = defineResource<
         prisma.background.findFirst({
             where: { id, campaignId: actor.campaignId },
         }),
-    checkLimits: (actor, value, stored) =>
-        assertCampaignLimits(
-            actor,
-            nestedLimitValues(value.choices),
-            nestedLimitValues(stored?.choices)
-        ),
+    checkLimits,
     async create(actor, data) {
-        await assertCampaignLimits(actor, nestedLimitValues(data.choices));
+        await checkLimits(actor, data, null);
         await assertName(actor.campaignId, data.name);
         await validateRefs(actor.campaignId, data.originFeatId, data.choices);
 
@@ -117,11 +126,7 @@ export const backgroundsResource = defineResource<
         if (data.name !== undefined)
             await assertName(actor.campaignId, data.name, existing.id);
 
-        await assertCampaignLimits(
-            actor,
-            nestedLimitValues(data.choices),
-            nestedLimitValues(existing.choices)
-        );
+        await checkLimits(actor, data, existing);
         await validateRefs(actor.campaignId, data.originFeatId, data.choices);
 
         if (

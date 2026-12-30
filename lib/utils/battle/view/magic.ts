@@ -6,10 +6,9 @@ import {
     type PricedSpell,
 } from '@/lib/utils/battle/spell/pay/choice';
 import { copyKey, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
-import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import { isFree } from '@/lib/utils/battle/spell/pay/price';
 import { priceTagOf } from '@/lib/utils/battle/spell/pay/price-tag';
-import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
+import { layerFor } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { testFailPrice } from '@/lib/utils/battle/spell/pay/share';
 import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
@@ -26,9 +25,9 @@ function spellCount(
     caster: BattleParticipant,
     spell: PricedSpell
 ): { left: number; uses?: number } | null {
-    const layer = layerOf(caster);
+    const layer = layerFor(rules, caster, spell);
 
-    if (!layer || spell.level <= 0 || ownPayOf(rules, spell)) return null;
+    if (!layer || spell.level <= 0) return null;
 
     if (layer.pay === 'copies') {
         const top = Math.max(layer.top, spell.level);
@@ -74,7 +73,7 @@ export function spellPriceTag(
     caster: BattleParticipant,
     spell: PricedSpell
 ): LogLine | undefined {
-    const layer = ownPayOf(rules, spell) ? undefined : layerOf(caster);
+    const layer = layerFor(rules, caster, spell);
 
     const tag = layer && priceTagOf(rules, layer, castChoice(rules, spell));
 
@@ -103,7 +102,7 @@ export function testFailLine(
     spell: PricedSpell,
     slotKey: string | undefined
 ): LogLine | undefined {
-    const layer = ownPayOf(rules, spell) ? undefined : layerOf(caster);
+    const layer = layerFor(rules, caster, spell);
 
     const price = layer && testFailPrice(layer, castChoice(rules, spell));
 
@@ -131,7 +130,7 @@ export function payBlockReason(
     caster: BattleParticipant,
     spell: PricedSpell
 ): LogLine | undefined {
-    const layer = ownPayOf(rules, spell) ? undefined : layerOf(caster);
+    const layer = layerFor(rules, caster, spell);
 
     if (!layer) return undefined;
 

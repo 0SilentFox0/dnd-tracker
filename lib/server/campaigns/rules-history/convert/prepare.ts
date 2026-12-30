@@ -9,6 +9,7 @@ import { BattleStatus } from '@/lib/constants/battle';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
+import { isOwnPaidRow } from '@/lib/server/campaigns/own-paid-row';
 import { mergedRules } from '@/lib/server/campaigns/rules/merged-rules';
 import { REST_LOG_KIND } from '@/lib/server/characters/core/rest-handler';
 import { buildRestingParty } from '@/lib/server/characters/core/rest-party';
@@ -16,7 +17,6 @@ import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { NEED } from '@/lib/utils/api/access/need';
-import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { autoCopies } from '@/lib/utils/rules/magic-layers/convert/copies';
@@ -36,7 +36,6 @@ import {
 import type { Ruleset, RulesetPatch } from '@/lib/utils/rules/schema';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { SpellCastingTimeSchema } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { MagicConversion } from '@/types/magic-conversion';
 
@@ -153,15 +152,7 @@ export async function autoCopiesFor(
                 },
             })
         )
-            .filter(
-                (s) =>
-                    !ownPayOf(rules, {
-                        id: s.id,
-                        level: s.level,
-                        casting: SpellCastingTimeSchema.safeParse(s.casting)
-                            .data,
-                    })
-            )
+            .filter((s) => !isOwnPaidRow(rules, s))
             .map((s) => [s.id, s])
     );
 

@@ -9,6 +9,7 @@ import { assembleParticipant } from './stats';
 
 import { type ParticipantSide } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
+import { isOwnPaidRow } from '@/lib/server/campaigns/own-paid-row';
 import { bakePassives } from '@/lib/utils/abilities/build/bake';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
 import { withScales } from '@/lib/utils/abilities/build/scales';
@@ -21,7 +22,6 @@ import {
     weighingOf,
     withMagicLayer,
 } from '@/lib/utils/battle/spell/pay/build';
-import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,
@@ -117,15 +117,7 @@ function factsOf(
         ...(ruleSystemOf(rules).magic.ownPay && {
             own: new Set(
                 rows
-                    .filter((row) =>
-                        ownPayOf(rules, {
-                            id: row.id,
-                            level: row.level,
-                            casting: SpellCastingTimeSchema.safeParse(
-                                row.casting
-                            ).data,
-                        })
-                    )
+                    .filter((row) => isOwnPaidRow(rules, row))
                     .map((row) => row.id)
             ),
         }),

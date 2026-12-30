@@ -4,6 +4,10 @@ import { savesOf } from '@/lib/utils/battle/saves/access';
 
 const PASSED_FACTOR = { none: 0, half: 0.5, full: 1 } as const;
 
+/** A margin whose sign agrees with the verdict, which a degree may turn against the total */
+export const signedMargin = (success: boolean, margin: number): number =>
+    success ? Math.max(0, margin) : Math.min(-1, margin);
+
 /** The system's own judgement, else pass and fail by the table; `evadedFactor` replaces the table for an evasive target */
 export function saveVerdict(
     input: SaveVerdictInput,

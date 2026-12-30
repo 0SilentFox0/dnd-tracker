@@ -20,7 +20,7 @@ import { saveResolvedEvent } from '@/lib/utils/battle/common/emit-events';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { absentSaveLine } from '@/lib/utils/battle/saves/none';
-import { saveVerdict } from '@/lib/utils/battle/saves/verdict';
+import { saveVerdict, signedMargin } from '@/lib/utils/battle/saves/verdict';
 import { castCover } from '@/lib/utils/battle/spell/cast/outcome/cover';
 import { SKIPPED } from '@/lib/utils/battle/spell/cast/outcome/shared';
 import type {
@@ -209,7 +209,7 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
 
     const saveInfo = {
         success,
-        margin: success ? Math.max(0, margin) : Math.min(-1, margin),
+        margin: signedMargin(success, margin),
         ...(degree !== undefined && { degree }),
     };
 

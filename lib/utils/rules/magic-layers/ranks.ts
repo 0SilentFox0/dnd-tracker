@@ -29,10 +29,11 @@ export function byRank(
 
     const { prices, healthPrices, charges } = layers;
 
-    if ([prices, healthPrices, charges.uses].every((t) => t.length >= top))
+    if (
+        top <= NINTH + 1 ||
+        [prices, healthPrices, charges.uses].every((t) => t.length >= top)
+    )
         return layers;
-
-    if (top <= NINTH + 1) return layers;
 
     return {
         ...layers,

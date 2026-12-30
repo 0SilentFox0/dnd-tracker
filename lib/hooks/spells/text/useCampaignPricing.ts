@@ -22,8 +22,8 @@ export function useCampaignPricing(campaignId: string, spell?: PricedSpell) {
             return tag && text(tag);
         },
         byLevel: !!rules && paysWithoutSlots(rules, spell),
-        priceRow: (levels: readonly number[], priced = spell) => {
-            const row = rules && levelPriceRow(rules, levels, priced);
+        priceRow: (levels: readonly number[]) => {
+            const row = rules && levelPriceRow(rules, levels, spell);
 
             return row && { label: text(row.label), costs: row.costs };
         },

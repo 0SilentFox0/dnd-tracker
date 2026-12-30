@@ -21,6 +21,14 @@ export const layerOf = (caster: BattleParticipant): CastLayer | undefined =>
         ? undefined
         : caster.spellcasting?.layer;
 
+/** The campaign payment of this spell; none for one the base pays for itself */
+export const layerFor = (
+    rules: PayRules,
+    caster: BattleParticipant,
+    spell: PricedSpell
+): CastLayer | undefined =>
+    ownPayOf(rules, spell) ? undefined : layerOf(caster);
+
 /** Health offered beside the main payment: the player picks it, nothing picks it for them */
 export const isFallbackHealth = (
     caster: BattleParticipant,
@@ -47,7 +55,7 @@ export function canAfford(
 
     if (!resource) return true;
 
-    const layer = ownPayOf(rules, spell) ? undefined : layerOf(caster);
+    const layer = layerFor(rules, caster, spell);
 
     const choice = castChoice(rules, spell);
 

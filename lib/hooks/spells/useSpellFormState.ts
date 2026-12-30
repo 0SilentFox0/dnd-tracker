@@ -4,10 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { rebaseForm } from '@/lib/utils/content/rebase-form';
-import {
-    defaultSpellForm,
-    spellToForm,
-} from '@/lib/utils/spells/model/form';
+import { defaultSpellForm, spellToForm } from '@/lib/utils/spells/model/form';
 import type { Spell, SpellFormData } from '@/types/content/spells';
 
 /** Form of a new spell, or of a stored one: it follows the server until the first edit */

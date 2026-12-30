@@ -34,6 +34,7 @@ import {
     storedEffectOwners,
 } from '@/lib/server/content/traits-guard';
 import { abilitiesJson, withAbilityIssues } from '@/lib/utils/abilities/read';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     type ArmorStats,
     armorStatsColumns,
@@ -116,6 +117,19 @@ async function systemStatsColumn(
 const withEmbeds = async <T extends ArtifactRow>(row: T) =>
     (await embedRows('artifacts', row.campaignId, [row]))[0];
 
+const checkLimits = (
+    actor: Actor,
+    value: z.infer<
+        typeof createArtifactSchema | typeof patchArtifactSchema
+    >,
+    stored: ArtifactRow | null
+) =>
+    assertCampaignLimits(
+        actor,
+        itemLimitValues(value.item),
+        stored ? itemLimitValues(itemStatsFromRow(stored)) : []
+    );
+
 export const artifactsResource = defineResource<
     ArtifactRow,
     z.infer<typeof createArtifactSchema>,
@@ -175,15 +189,10 @@ export const artifactsResource = defineResource<
                   ),
               };
     },
-    checkLimits: (actor, value, stored) =>
-        assertCampaignLimits(
-            actor,
-            itemLimitValues(value.item),
-            stored ? itemLimitValues(itemStatsFromRow(stored)) : []
-        ),
+    checkLimits,
     async create(actor, data) {
         await assertCampaignEffects(actor, data.abilities);
-        await assertCampaignLimits(actor, itemLimitValues(data.item));
+        await checkLimits(actor, data, null);
         await assertCampaignRefs(actor.campaignId, {
             artifactSet: data.setId,
             spell: data.item?.spells?.map(({ spellId }) => spellId),
@@ -236,11 +245,7 @@ export const artifactsResource = defineResource<
             data.abilities,
             storedEffectOwners(existing.abilities)
         );
-        await assertCampaignLimits(
-            actor,
-            itemLimitValues(data.item),
-            itemLimitValues(itemStatsFromRow(existing))
-        );
+        await checkLimits(actor, data, existing);
         await assertCampaignRefs(actor.campaignId, {
             artifactSet: data.setId,
             spell: data.item?.spells?.map(({ spellId }) => spellId),

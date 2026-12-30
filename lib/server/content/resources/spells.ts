@@ -27,6 +27,7 @@ import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 import { resolveIngredientsUpdate } from '@/lib/server/spells/ingredients-update';
 import { readSpellRows } from '@/lib/server/spells/read-spells';
 import { saveKeysOf } from '@/lib/utils/abilities/saves-in-system';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { assertManualActivation } from '@/lib/utils/spells/model/execution';
 import {
     UTILITY_ONLY_ISSUE,
@@ -46,6 +47,17 @@ const effectOwners = ({ spellEffects, resolution, targeting }: SpellMechanics) =
     spellEffects?.length || saveKeysOf([resolution, targeting]).length
         ? [{ effects: spellEffects ?? [], resolution, targeting }]
         : undefined;
+
+const checkLimits = (
+    actor: Actor,
+    value: CreateSpellInput | UpdateSpellInput,
+    stored: SpellRow | null
+) =>
+    assertCampaignLimits(
+        actor,
+        spellLimitValues(value),
+        stored ? spellLimitValues(stored) : []
+    );
 
 export const spellsResource = defineResource<
     SpellRow,
@@ -86,15 +98,10 @@ export const spellsResource = defineResource<
             ...(purpose === 'read' && { include: withGroup }),
         }),
     effectOwnersOf: (value) => effectOwners(value as SpellMechanics),
-    checkLimits: (actor, value, stored) =>
-        assertCampaignLimits(
-            actor,
-            spellLimitValues(value),
-            stored ? spellLimitValues(stored) : []
-        ),
+    checkLimits,
     create: async (actor, data) => {
         await assertCampaignEffects(actor, effectOwners(data));
-        await assertCampaignLimits(actor, spellLimitValues(data));
+        await checkLimits(actor, data, null);
         await assertCampaignRefs(actor.campaignId, {
             spellGroup: data.groupId,
         });
@@ -176,11 +183,7 @@ export const spellsResource = defineResource<
                 },
             ])
         );
-        await assertCampaignLimits(
-            actor,
-            spellLimitValues(data),
-            spellLimitValues(existing)
-        );
+        await checkLimits(actor, data, existing);
         await assertCampaignRefs(actor.campaignId, {
             spellGroup: data.groupId,
         });

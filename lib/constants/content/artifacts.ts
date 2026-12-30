@@ -120,6 +120,11 @@ export const ITEM_LIMITS = {
     keyPattern: /^[a-z][a-z0-9_-]{0,39}$/,
 } as const;
 
+export const ITEM_DC_RANGE = {
+    min: ITEM_LIMITS.dc[0],
+    max: ITEM_LIMITS.dc[1],
+};
+
 export const ITEM_KINDS = ['weapon', 'armor', 'shield'] as const;
 
 export const ITEM_REST_VALUES = ['long', 'short', 'none'] as const;

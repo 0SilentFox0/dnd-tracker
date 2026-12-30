@@ -14,7 +14,7 @@ import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { effectCover } from '@/lib/utils/battle/saves/cover';
 import { absentSaveLine } from '@/lib/utils/battle/saves/none';
-import { saveVerdict } from '@/lib/utils/battle/saves/verdict';
+import { saveVerdict, signedMargin } from '@/lib/utils/battle/saves/verdict';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -119,7 +119,7 @@ export function rollZoneSave(
 
     return {
         success,
-        margin: success ? Math.max(0, margin) : Math.min(-1, margin),
+        margin: signedMargin(success, margin),
         damageFactor,
         degree,
     };
