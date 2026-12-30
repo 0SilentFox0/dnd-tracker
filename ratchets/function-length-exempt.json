@@ -255,7 +255,6 @@
     "lib/utils/battle/turn/run-advance-turn-loop.ts#startTurnEntries": 149,
     "lib/utils/battle/turn/start/turn-start.ts#processStartOfTurn": 125,
     "lib/utils/battle/uvtt/parse.ts#parseUvtt": 154,
-    "lib/utils/battle/view/redaction/visibility.ts#sanitizeLogEntry": 124,
     "lib/utils/canvas/terrain/renderer.ts#createTerrainRenderer": 196,
     "lib/utils/canvas/terrain/settlement/ground-masks.ts#createSettlementGround": 134,
     "lib/utils/canvas/terrain/settlement/painted/boats.ts#drawBoatStanding": 135,

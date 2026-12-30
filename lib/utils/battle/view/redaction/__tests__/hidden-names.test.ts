@@ -235,6 +235,50 @@ describe('log lines of a hidden mechanic', () => {
     });
 });
 
+describe('log lines of an unnamed ready mechanic', () => {
+    const label = textRef('rules.readyMechanics.counterBlow.name');
+
+    const rules = (visibleTo: 'all' | 'dm'): Ruleset => {
+        const open = rulesWith(visibleTo);
+
+        return {
+            ...open,
+            customMechanics: {
+                ...open.customMechanics,
+                list: [
+                    {
+                        ...open.customMechanics.list[0]!,
+                        name: '',
+                        ready: 'counterBlow',
+                    },
+                ],
+            },
+        };
+    };
+
+    const entry = logged({
+        log: [
+            textRef('abilityText.log.immune', {
+                ability: label,
+                target: 'Hero',
+            }),
+        ],
+    });
+
+    it('hides the catalog name of a hidden one', () => {
+        expect(sent(entry, rules('dm')).log?.[0]).toMatchObject({
+            params: {
+                ability: { message: 'abilityText.log.hiddenAbility' },
+                target: 'Hero',
+            },
+        });
+    });
+
+    it('keeps an open one readable', () => {
+        expect(sent(entry, rules('all')).log).toEqual(entry.log);
+    });
+});
+
 const hidingThreshold = (name: string): Ruleset => {
     const rules = rulesWith('dm');
 

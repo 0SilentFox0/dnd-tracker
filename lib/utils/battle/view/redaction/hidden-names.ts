@@ -4,7 +4,6 @@ import type { BattleKnowledge } from './knowledge';
 import { lineKey, textRef } from '@/lib/i18n/translate/text-ref';
 import { maskPlain } from '@/lib/utils/battle/view/rename';
 import { isRecord } from '@/lib/utils/common/records/is-record';
-import { readyNameRef } from '@/lib/utils/rules/mechanics/ready/name-ref';
 import { mechanicVeil } from '@/lib/utils/rules/mechanics/veil';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -16,6 +15,8 @@ export interface HiddenNames {
     exact: ReadonlySet<string>;
     /** Names the DM wrote, looked for inside plain texts too; an id of a ready mechanic is an ordinary word there */
     written: readonly string[];
+    /** Ids of the ready mechanics that go by their catalog name */
+    unnamed: ReadonlySet<string>;
     /** `mechanic:<id>` and `scale:<id>`, as ability keys begin */
     sources: ReadonlySet<string>;
 }
@@ -71,7 +72,18 @@ const HIDDEN_TEXT = '?';
 
 const hiddenRef = () => textRef('abilityText.log.hiddenAbility');
 
-const refKey = (ref: unknown) => JSON.stringify(ref);
+const READY_NAME_KEY = /(?:^|\.)readyMechanics\.([^.]+)\.name$/;
+
+/** Read structurally: building the reference would pull the `rules` texts into battle routes */
+function namesUnnamed(
+    { message, ...rest }: Record<string, unknown>,
+    { unnamed }: HiddenNames
+): boolean {
+    const found =
+        typeof message === 'string' && READY_NAME_KEY.exec(message)?.[1];
+
+    return !!found && !Object.keys(rest).length && unnamed.has(found);
+}
 
 /** `allies`: for the data of the other side, whose "allies" scales are closed to the reader too */
 export function hiddenNamesOf(
@@ -85,6 +97,8 @@ export function hiddenNamesOf(
     const written = new Set<string>();
 
     const sources = new Set<string>();
+
+    const unnamed = new Set<string>();
 
     const add = (name: string | undefined) => {
         if (!name) return;
@@ -109,7 +123,7 @@ export function hiddenNamesOf(
         if (m.name || !m.ready) continue;
 
         exact.add(m.ready);
-        exact.add(refKey(readyNameRef(m.ready)));
+        unnamed.add(m.ready);
     }
 
     for (const scale of rules.scales?.list ?? []) {
@@ -120,7 +134,9 @@ export function hiddenNamesOf(
         for (const threshold of scale.thresholds ?? []) add(threshold.name);
     }
 
-    return exact.size ? { exact, written: [...written], sources } : null;
+    return exact.size
+        ? { exact, written: [...written], unnamed, sources }
+        : null;
 }
 
 /** The ability a record belongs to, when it says so */
@@ -201,7 +217,7 @@ function walk(value: unknown, at: Scrub, place: Place): unknown {
     if (
         (params || NAME_KEYS.has(key)) &&
         !place.open &&
-        at.hidden.exact.has(refKey(value))
+        namesUnnamed(value, at.hidden)
     )
         return hiddenRef();
 

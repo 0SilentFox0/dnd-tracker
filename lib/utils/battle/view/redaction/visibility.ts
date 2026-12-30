@@ -233,6 +233,20 @@ export function sanitizeLogEntry(
     );
 }
 
+/** Those of `ids` whose exact numbers the viewer may not see */
+const inexactIds = (
+    ids: string[],
+    viewer: Viewer,
+    participants: BattleParticipant[]
+) =>
+    new Set(
+        ids.filter((id) => {
+            const p = participants.find((x) => x.basicInfo.id === id);
+
+            return !p || !canSeeExactStats(p, viewer);
+        })
+    );
+
 function entryForPlayer(
     entry: BattleAction,
     viewer: Viewer,
@@ -252,14 +266,7 @@ function entryForPlayer(
 
     const isMiscastLine = conditions?.isMiscastLine ?? (() => false);
 
-    const hiddenIds = (ids: string[]) =>
-        new Set(
-            ids.filter((id) => {
-                const p = participants.find((x) => x.basicInfo.id === id);
-
-                return !p || !canSeeExactStats(p, viewer);
-            })
-        );
+    const hiddenIds = (ids: string[]) => inexactIds(ids, viewer, participants);
 
     const concealed =
         hiddenIds((e.targets ?? []).map((t) => t.participantId)).size > 0;
