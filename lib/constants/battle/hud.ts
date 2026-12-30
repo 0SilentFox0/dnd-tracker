@@ -1,3 +1,4 @@
+import type { HudPartsSpec } from '@/lib/utils/common/hud-layout/parts';
 import {
     hudPlace as at,
     hudSize as size,
@@ -170,6 +171,28 @@ export const HUD_PRIORITY: readonly HudBlockId[] = [
     'log',
     'audio',
 ];
+
+/** What a block is made of, in the default order: the battle, the editor, Zod and the reader share it */
+export const HUD_PARTS = {
+    dm: { ids: ['battle', 'party', 'atmosphere', 'music', 'soundboard'] },
+    menu: { ids: ['reopen', 'search', 'settings', 'log'], fixed: ['settings'] },
+    palette: {
+        ids: [
+            'place',
+            'draw',
+            'edges',
+            'environment',
+            'look',
+            'map',
+            'mode',
+        ],
+    },
+} as const satisfies Record<string, HudPartsSpec>;
+
+export type HudPartsBlock = keyof typeof HUD_PARTS;
+
+export type HudPartId<B extends HudPartsBlock> =
+    (typeof HUD_PARTS)[B]['ids'][number];
 
 /** The editor's starting point; «standard» itself stores nothing */
 export const HUD_DEFAULT_BLOCKS: HudBlocks = Object.fromEntries(

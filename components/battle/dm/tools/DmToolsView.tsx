@@ -2,12 +2,20 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { AudioLines, CloudSunRain, Music, Swords, Users } from 'lucide-react';
+import {
+    AudioLines,
+    CloudSunRain,
+    type LucideIcon,
+    Music,
+    Swords,
+    Users,
+} from 'lucide-react';
 
 import { HUD_FRAME_PANEL } from '@/components/hud';
 import { HudTabs } from '@/components/hud/form/HudTabs';
 import { HudSegmented } from '@/components/hud/HudSegmented';
-import { DM_TABS, type DmTab } from '@/lib/hooks/battle';
+import type { DmTab } from '@/lib/hooks/battle';
+import { useHudParts } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
 import type { DmToolsMode } from '@/lib/utils/battle/dm-tools';
 
@@ -16,13 +24,13 @@ export const DM_PANEL_CLASS = cn(
     'pointer-events-auto flex min-h-0 flex-col overflow-y-auto p-[11px] pb-4'
 );
 
-const TAB_ICONS = {
-    battle: <Swords />,
-    party: <Users />,
-    atmosphere: <CloudSunRain />,
-    music: <Music />,
-    soundboard: <AudioLines />,
-} satisfies Record<DmTab, ReactNode>;
+export const DM_TAB_ICONS = {
+    battle: Swords,
+    party: Users,
+    atmosphere: CloudSunRain,
+    music: Music,
+    soundboard: AudioLines,
+} satisfies Record<DmTab, LucideIcon>;
 
 const TAB_TOURS: Partial<Record<DmTab, string>> = {
     battle: 'battle.dm-actions',
@@ -43,10 +51,19 @@ export function DmToolsView({
 }) {
     const t = useTranslations('battleDm');
 
-    const tabs = DM_TABS.map((id) => ({
+    const parts = useHudParts('dm');
+
+    const value = parts.shown.includes(tab.value) ? tab.value : parts.shown[0];
+
+    // hidden tabs stay mounted, so that what they play goes on
+    const tabs = parts.all.map((id) => {
+        const Icon = DM_TAB_ICONS[id];
+
+        return {
         id,
         label: t(`blocks.${id}`),
-        icon: TAB_ICONS[id],
+        icon: <Icon />,
+        hidden: !parts.shown.includes(id),
         tour: TAB_TOURS[id],
         content: (
             <section data-block={id} className="min-h-0">
@@ -56,13 +73,14 @@ export function DmToolsView({
                 <div className="flex flex-wrap gap-1 px-1 pb-2">{body[id]}</div>
             </section>
         ),
-    }));
+        };
+    });
 
     return (
         <>
             <HudTabs
                 tabs={tabs}
-                value={tab.value}
+                value={value}
                 onValueChange={tab.set}
                 keepMounted
                 styles={{

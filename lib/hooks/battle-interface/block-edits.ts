@@ -183,9 +183,6 @@ export function lookEdits<Id extends string>(
     type Key = HudKey<Id>;
 
     return {
-        resetBlock(id: Key) {
-            applyBlocks(hud.resetBlock(blocks, id));
-        },
         space(id: Key, spacing: { m?: HudMargin; p?: number }) {
             applyBlocks(hud.spaceBlock(blocks, id, spacing));
         },

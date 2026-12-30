@@ -39,6 +39,8 @@ import {
     getHudVisibility,
     resetHudVisibility,
 } from '@/lib/hooks/battle/scene/hud/useHudVisibility';
+import { HudPartsContext } from '@/lib/hooks/battle-interface';
+import type { HudParts } from '@/lib/utils/common/hud-layout/parts';
 
 enableRealIntl();
 
@@ -263,5 +265,64 @@ describe('DmToolsDrawer', () => {
         setup({ isDM: false });
 
         expect(panel()).toBeNull();
+    });
+});
+
+describe('DmToolsDrawer content set by the layout', () => {
+    function arranged(parts: HudParts) {
+        const scene = fakeScene({ isDM: true });
+
+        const tree = (next: HudParts) => (
+            <HudPartsContext value={next}>
+                <Harness />
+            </HudPartsContext>
+        );
+
+        const view = render(tree(parts), { wrapper: scene.wrapper });
+
+        return { set: (next: HudParts) => view.rerender(tree(next)) };
+    }
+
+    const tabs = () =>
+        screen.getAllByRole('tab').map((el) => el.textContent);
+
+    const shownBody = () =>
+        [...document.querySelectorAll('[data-block]')]
+            .filter((el) => !el.closest('[hidden]'))
+            .map((el) => el.getAttribute('data-block'));
+
+    it('draws the tabs in the stored order without the hidden ones', () => {
+        arranged({
+            dm: { order: ['music', 'battle'], hidden: ['party'] },
+        });
+
+        expect(tabs()).toEqual(['Музика', 'Бій', 'Світ', 'Звуки']);
+    });
+
+    it('opens the first visible tab in place of a hidden one, keeping every body', () => {
+        localStorage.setItem(
+            'dm-tools-layout',
+            JSON.stringify({ activeTab: 'party' })
+        );
+
+        const view = arranged({ dm: { hidden: ['party'] } });
+
+        expect(shownBody()).toEqual(['battle']);
+        expect(document.querySelector('[data-block="party"]')).not.toBeNull();
+
+        const world = document.querySelector('[data-block="atmosphere"]');
+
+        view.set({ dm: { hidden: ['party', 'battle'] } });
+
+        expect(shownBody()).toEqual(['atmosphere']);
+        expect(document.querySelector('[data-block="atmosphere"]')).toBe(world);
+    });
+
+    it('keeps the strip with one tab', () => {
+        arranged({
+            dm: { hidden: ['party', 'atmosphere', 'music', 'soundboard'] },
+        });
+
+        expect(tabs()).toEqual(['Бій']);
     });
 });

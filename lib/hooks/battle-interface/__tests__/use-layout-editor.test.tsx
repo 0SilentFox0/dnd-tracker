@@ -88,6 +88,65 @@ afterEach(() => {
     m.saveUiLayout.mockReset();
 });
 
+describe('useLayoutEditor block content', () => {
+    const hideLog = (result: Hook) =>
+        act(() => result.current.edit.parts('menu', { hidden: ['log'] }));
+
+    it('changes the content without switching the grid on, and undoes it', async () => {
+        const { result } = setup();
+
+        hideLog(result);
+
+        expect(result.current.draft.standard).toBe(true);
+        expect(result.current.draft.clean).toBe(false);
+        expect(result.current.save.dirty).toBe(true);
+
+        await startSave(result)();
+
+        expect(m.saveUiLayout.mock.calls[0][1].layout).toEqual({
+            parts: { menu: { hidden: ['log'] } },
+        });
+
+        act(() => result.current.edit.undo());
+
+        expect(result.current.draft.parts).toEqual({});
+    });
+
+    it('keeps the content under a preset and clears it with the reset', () => {
+        const { result } = setup();
+
+        hideLog(result);
+        act(() => result.current.edit.preset('video'));
+
+        expect(result.current.draft.parts.menu).toEqual({ hidden: ['log'] });
+
+        act(() => result.current.edit.preset('standard'));
+
+        expect(result.current.draft.parts).toEqual({});
+        expect(result.current.draft.clean).toBe(true);
+    });
+
+    it('resets the content of one block with the block', () => {
+        const { result } = setup();
+
+        hideLog(result);
+        act(() => result.current.edit.order(reversed));
+
+        expect(result.current.edit.contentChanged('menu')).toBe(true);
+        expect(result.current.edit.contentChanged('dock')).toBe(true);
+
+        act(() => result.current.edit.resetBlock('menu'));
+
+        expect(result.current.draft.parts).toEqual({});
+        expect(result.current.draft.actions).toEqual(reversed);
+        expect(result.current.draft.standard).toBe(true);
+
+        act(() => result.current.edit.resetBlock('dock'));
+
+        expect(result.current.draft.actions).toEqual(ORDERABLE_ACTIONS);
+    });
+});
+
 describe('useLayoutEditor', () => {
     it('starts from the standard screen and is clean', () => {
         const { result } = setup();

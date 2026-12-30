@@ -1,3 +1,5 @@
+import type { HudPartsBlock } from '@/lib/constants/battle/hud';
+import type { HudParts } from '@/lib/utils/common/hud-layout/parts';
 import type { HudBlocksOf, HudKey } from '@/lib/utils/common/hud-layout/types';
 import type { WorldBlocks } from '@/types/campaign/world-interface';
 
@@ -36,7 +38,11 @@ export type HudPresetKey = 'standard' | 'moreMap' | 'video';
 /** No `blocks` = the screen without a layout */
 export interface UiLayout {
     v: 1;
-    battle?: { blocks?: HudBlocks; actions?: string[] };
+    battle?: {
+        blocks?: HudBlocks;
+        actions?: string[];
+        parts?: HudParts<HudPartsBlock>;
+    };
     world?: { blocks?: WorldBlocks };
 }
 

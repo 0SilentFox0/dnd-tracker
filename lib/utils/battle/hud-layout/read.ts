@@ -1,5 +1,7 @@
 import { battleHud } from './instance';
 
+import { HUD_PARTS } from '@/lib/constants/battle/hud';
+import { readParts } from '@/lib/utils/common/hud-layout/parts';
 import { logger } from '@/lib/utils/common/logger';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { worldHud } from '@/lib/utils/world/hud-layout';
@@ -8,7 +10,7 @@ import type { UiLayout } from '@/types/battle/interface';
 function readBattle(raw: unknown): UiLayout['battle'] {
     if (!isRecord(raw)) return undefined;
 
-    const { blocks, actions } = raw;
+    const { blocks, actions, parts } = raw;
 
     const battle: NonNullable<UiLayout['battle']> = {};
 
@@ -19,7 +21,13 @@ function readBattle(raw: unknown): UiLayout['battle'] {
             (id): id is string => typeof id === 'string'
         );
 
-    return battle.blocks || battle.actions?.length ? battle : undefined;
+    const shown = readParts(HUD_PARTS, parts);
+
+    if (Object.keys(shown).length) battle.parts = shown;
+
+    return battle.blocks || battle.actions?.length || battle.parts
+        ? battle
+        : undefined;
 }
 
 const readWorld = (raw: unknown): UiLayout['world'] =>

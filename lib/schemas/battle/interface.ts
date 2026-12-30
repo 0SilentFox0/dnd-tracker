@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { HUD_BLOCKS, HUD_ZONES } from '@/lib/constants/battle/hud';
+import { HUD_BLOCKS, HUD_PARTS, HUD_ZONES } from '@/lib/constants/battle/hud';
 import { WORLD_HUD } from '@/lib/constants/campaign/world-hud';
 import {
     copyOf,
@@ -54,6 +54,35 @@ const placeSchema = z.strictObject({
     see: z.enum(['dm', 'player']).optional(),
 });
 
+const unique = (ids: string[]) => new Set(ids).size === ids.length;
+
+function partListSchema<P extends string>({
+    ids,
+    fixed = [],
+}: {
+    ids: readonly [P, ...P[]];
+    fixed?: readonly P[];
+}) {
+    const list = z.array(z.enum(ids)).max(ids.length).refine(unique);
+
+    return z.strictObject({
+        order: list.optional(),
+        hidden: list
+            .refine(
+                (hidden) =>
+                    hidden.length < ids.length &&
+                    !fixed.some((id) => (hidden as P[]).includes(id))
+            )
+            .optional(),
+    });
+}
+
+const partsSchema = z.strictObject({
+    dm: partListSchema(HUD_PARTS.dm).optional(),
+    menu: partListSchema(HUD_PARTS.menu).optional(),
+    palette: partListSchema(HUD_PARTS.palette).optional(),
+});
+
 const baseVersion = z.number().int().min(0);
 
 /** Shape only; zones, sizes, overlaps and what a block's style may hold are `layoutIssues` */
@@ -67,6 +96,7 @@ export const uiLayoutBodySchema = z.discriminatedUnion('screen', [
                     .partialRecord(z.enum(blockKeys), placeSchema.nullable())
                     .optional(),
                 actions: z.array(z.string().max(32)).max(32).optional(),
+                parts: partsSchema.optional(),
             })
             .nullable(),
     }),

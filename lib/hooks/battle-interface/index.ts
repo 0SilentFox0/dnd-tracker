@@ -1,6 +1,7 @@
 export { uiLayoutKeys } from './keys';
 export { useDrawnShare } from './useDrawnShare';
 export { useEditorShortcuts, useShortcutLabels } from './useEditorShortcuts';
+export { HudPartsContext, useHudParts } from './useHudParts';
 export {
     type LayoutEditorOf,
     type LayoutScreen,

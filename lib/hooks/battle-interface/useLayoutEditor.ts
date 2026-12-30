@@ -19,6 +19,7 @@ import {
     type HudSize,
     type HudViewer,
 } from '@/lib/utils/common/hud-layout';
+import type { HudPartsRegistry } from '@/lib/utils/common/hud-layout/parts';
 import type { ScreenPart } from '@/lib/utils/common/hud-layout/screen-draft';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type {
@@ -45,6 +46,10 @@ export interface LayoutScreen<Id extends string> {
     backdrop: string;
     /** action ids whose order is part of the layout */
     actions?: readonly string[];
+    /** the block the action order belongs to */
+    actionsBlock?: Id;
+    /** the blocks whose content can be arranged */
+    parts?: HudPartsRegistry;
     /** the content px a block with portraits takes to draw them that much larger */
     portraitNeed?(
         id: Id,
@@ -119,12 +124,15 @@ export function useLayoutEditor<Id extends string>(
 
     const { toggle, duplicate, see, copyBlocked } = presenceEdits(context);
 
+
     return {
         def,
         draft: {
             blocks,
             actions: current.actions,
+            parts: current.parts,
             standard: !current.blocks,
+            clean: draft.clean,
         },
         view: {
             viewer,
@@ -160,7 +168,7 @@ export function useLayoutEditor<Id extends string>(
             nudge,
             grow,
             ...lookEdits(context, portrait),
-            ...draftEdits(def, draft),
+            ...draftEdits(def, draft, clear),
         },
         save: {
             run: persist,

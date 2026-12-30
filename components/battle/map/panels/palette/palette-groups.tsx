@@ -30,17 +30,23 @@ import {
     type PaletteIcon,
     PlaceGroupIcon,
 } from '@/components/hud/icons/battle/palette';
+import type { HudPartId } from '@/lib/constants/battle/hud';
 import type { BattleMapScene } from '@/lib/hooks/battle';
 import type { DmToolId } from '@/lib/utils/battle/dm-tools';
 
-export type PaletteGroupId =
-    | 'place'
-    | 'draw'
-    | 'edges'
-    | 'environment'
-    | 'look'
-    | 'map'
-    | 'mode';
+export type PaletteGroupId = HudPartId<'palette'>;
+
+/** The groups in the stored order; a hidden one shows while its tool is in hand */
+export function shownGroups<T extends { id: PaletteGroupId; active?: boolean }>(
+    groups: readonly T[],
+    parts: { all: PaletteGroupId[]; shown: PaletteGroupId[] }
+): T[] {
+    return parts.all.flatMap((id) =>
+        groups.filter(
+            (g) => g.id === id && (parts.shown.includes(id) || g.active)
+        )
+    );
+}
 
 export interface PaletteItem {
     id: PaletteItemId;

@@ -43,7 +43,7 @@
     "components/battle/map/MapStage.tsx#MapStageImpl": 176,
     "components/battle/map/motion/MotionBackground.tsx#MotionBackground": 146,
     "components/battle/map/panels/BattleMapPanel.tsx#BattleMapPanelContent": 146,
-    "components/battle/map/panels/MapToolPalette.tsx#MapToolPalette": 174,
+    "components/battle/map/panels/MapToolPalette.tsx#MapToolPalette": 133,
     "components/battle/map/panels/palette/palette-groups.tsx#buildPaletteGroups": 144,
     "components/battle/map/tiles/chunk-cache.ts#drawCachedTileViewport": 132,
     "components/battle/map/tiles/TileCanvas.tsx#TileCanvas": 137,

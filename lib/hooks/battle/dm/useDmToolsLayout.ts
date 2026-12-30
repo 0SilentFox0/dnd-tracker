@@ -1,5 +1,6 @@
 'use client';
 
+import { HUD_PARTS } from '@/lib/constants/battle/hud';
 import { createStorageValue, useStorageValue } from '@/lib/hooks/common';
 import type { DmBlockId } from '@/lib/utils/battle/dm-tools';
 
@@ -10,13 +11,7 @@ export type DmTab =
     | 'music'
     | 'soundboard';
 
-export const DM_TABS: readonly DmTab[] = [
-    'battle',
-    'party',
-    'atmosphere',
-    'music',
-    'soundboard',
-];
+export const DM_TABS: readonly DmTab[] = HUD_PARTS.dm.ids;
 
 // `sound` was split into music + soundboard; the log tab moved to the top-right log button
 const migrate = (value: unknown) =>

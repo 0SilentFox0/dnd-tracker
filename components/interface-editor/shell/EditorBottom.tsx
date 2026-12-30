@@ -27,7 +27,7 @@ export function EditorBottom<Id extends string>({
     /** the message after a full reset, while there is still a reset to take back */
     const [resetSaid, setResetSaid] = useState(false);
 
-    const resetShown = resetSaid && draft.standard && edit.canUndo;
+    const resetShown = resetSaid && draft.clean && edit.canUndo;
 
     /** the one control of who the editor shows the screen to */
     const eyes = {
@@ -48,7 +48,7 @@ export function EditorBottom<Id extends string>({
                     editor={editor}
                     nameOf={nameOf}
                     reset={{
-                        disabled: draft.standard,
+                        disabled: draft.clean,
                         run: () => {
                             edit.preset('standard');
                             setResetSaid(true);
