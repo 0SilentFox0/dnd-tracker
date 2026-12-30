@@ -262,8 +262,10 @@ describe('RichTextEditor opening a doc', () => {
                     attrs: { src: '/a.webp', alt: 'a', caption: null },
                 })
         );
+        // the picture stays selected, a list command needs a caret in text
+        await act(async () => void editor.commands.focus('end'));
         await act(async () => void editor.commands.toggleOrderedList());
 
-        expect(onChange.mock.calls.length).toBeGreaterThanOrEqual(2);
+        expect(onChange).toHaveBeenCalledTimes(2);
     });
 });

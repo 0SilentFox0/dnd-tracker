@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { type ComponentProps, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -70,6 +70,61 @@ export function LorePanel({
     );
 }
 
+/** The autosave line of the page header, or the bar of a lost save */
+function LoreStatus({
+    status,
+    slot,
+    actions,
+}: {
+    status: ComponentProps<typeof DraftSaveStatus>['status'];
+    slot: HTMLElement | null;
+    actions: { reload: () => Promise<unknown>; retry: () => Promise<unknown> };
+}) {
+    const t = useTranslations('ruleBook.lore');
+
+    const tDraft = useTranslations('richPage.draft');
+
+    const confirm = useConfirm();
+
+    const reload = async () => {
+        const ok = await confirm({
+            title: t('editor.reloadTitle'),
+            description: t('editor.reloadHint'),
+            confirmLabel: t('editor.reload'),
+            destructive: true,
+        });
+
+        if (ok) await actions.reload();
+    };
+
+    const { state } = status;
+
+    // a lost save must be seen from anywhere in a long chapter
+    if (state === 'conflict' || state === 'error')
+        return (
+            <div
+                data-float-bar="page"
+                className="sticky bottom-[var(--rail-bottom-active,0px)] z-20 rounded-lg bg-hud-page"
+            >
+                <DraftSaveStatus
+                    status={status}
+                    reload={() => void reload()}
+                    retry={() => void actions.retry()}
+                />
+            </div>
+        );
+
+    return (
+        slot &&
+        createPortal(
+            <p role="status" className="text-sm text-hud-muted">
+                {t('editor.autosave', { state: tDraft(state) })}
+            </p>,
+            slot
+        )
+    );
+}
+
 function LoreDesk({
     campaignId,
     lore,
@@ -83,11 +138,7 @@ function LoreDesk({
 }) {
     const t = useTranslations('ruleBook.lore');
 
-    const tDraft = useTranslations('richPage.draft');
-
     const tRules = useTranslations('rules');
-
-    const confirm = useConfirm();
 
     const { values, edit, status, actions } = useCampaignLoreDraft(
         campaignId,
@@ -125,21 +176,6 @@ function LoreDesk({
         flush,
         seen === 'open' || seen === 'mixed' ? chapter?.id : undefined
     );
-
-    const reload = async () => {
-        const ok = await confirm({
-            title: t('editor.reloadTitle'),
-            description: t('editor.reloadHint'),
-            confirmLabel: t('editor.reload'),
-            destructive: true,
-        });
-
-        if (ok) await actions.reload();
-    };
-
-    const { state } = status;
-
-    const stuck = state === 'conflict' || state === 'error';
 
     return (
         <div className="space-y-4">
@@ -190,28 +226,11 @@ function LoreDesk({
                     <p className="text-hud-muted">{t('editor.empty')}</p>
                 )}
             </div>
-            {active &&
-                statusSlot &&
-                !stuck &&
-                createPortal(
-                    <p role="status" className="text-sm text-hud-muted">
-                        {t('editor.autosave', { state: tDraft(state) })}
-                    </p>,
-                    statusSlot
-                )}
-            {/* a lost save must be seen from anywhere in a long chapter */}
-            {stuck && (
-                <div
-                    data-float-bar="page"
-                    className="sticky bottom-[var(--rail-bottom-active,0px)] z-20 rounded-lg bg-hud-page"
-                >
-                    <DraftSaveStatus
-                        status={status}
-                        reload={() => void reload()}
-                        retry={() => void flush()}
-                    />
-                </div>
-            )}
+            <LoreStatus
+                status={status}
+                slot={active ? statusSlot : null}
+                actions={{ reload: actions.reload, retry: flush }}
+            />
         </div>
     );
 }

@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ToastHost } from '@/components/common/shell/ToastHost';
+import { render } from '@/components/ui/__tests__/uk-intl';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 enableRealIntl();

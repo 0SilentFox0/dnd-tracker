@@ -21,6 +21,61 @@ const MIDDLE = '(max-height: 720px)';
 /** A phone, upright or on its side: the field opens from an icon */
 const ICON_ONLY = '(max-width: 640px), (max-height: 500px)';
 
+function Hits({
+    hits,
+    shown,
+    sections,
+    onPick,
+}: {
+    hits: BookHit[];
+    shown: number;
+    sections: BookSectionView[];
+    onPick: (hit: BookHit) => void;
+}) {
+    const t = useTranslations('ruleBook.screen');
+
+    const titleOf = (hit: BookHit) =>
+        sections.find((s) => s.id === hit.section)?.title;
+
+    return (
+        <ul className="rb-hits">
+            {hits.length === 0 && (
+                <li className="rb-hits-note">{t('nothing')}</li>
+            )}
+            {hits.slice(0, shown).map((hit) => (
+                <li key={`${hit.section}-${hit.block}`}>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        className="rb-hit"
+                        onClick={() => onPick(hit)}
+                    >
+                        <span className="rb-hit-head">
+                            <span>{hit.title}</span>
+                            <small>
+                                {titleOf(hit)}
+                                {hit.count > 1 && ` · ${hit.count}×`}
+                            </small>
+                        </span>
+                        {hit.snippet && (
+                            <span className="rb-hit-snippet">
+                                {hit.snippet.before}
+                                <mark>{hit.snippet.match}</mark>
+                                {hit.snippet.after}
+                            </span>
+                        )}
+                    </Button>
+                </li>
+            ))}
+            {hits.length > shown && (
+                <li className="rb-hits-note">
+                    {t('more', { count: hits.length - shown })}
+                </li>
+            )}
+        </ul>
+    );
+}
+
 export function BookSearch({
     sections,
     onPick,
@@ -51,9 +106,6 @@ export function BookSearch({
         setQuery('');
         setOpen(false);
     };
-
-    const titleOf = (hit: BookHit) =>
-        sections.find((s) => s.id === hit.section)?.title;
 
     const pick = (hit: BookHit) => {
         onPick(hit, query.trim());
@@ -101,41 +153,12 @@ export function BookSearch({
                 placeholder={t('search')}
             />
             {query.trim().length > 1 && (
-                <ul className="rb-hits">
-                    {hits.length === 0 && (
-                        <li className="rb-hits-note">{t('nothing')}</li>
-                    )}
-                    {hits.slice(0, shown).map((hit) => (
-                        <li key={`${hit.section}-${hit.block}`}>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                className="rb-hit"
-                                onClick={() => pick(hit)}
-                            >
-                                <span className="rb-hit-head">
-                                    <span>{hit.title}</span>
-                                    <small>
-                                        {titleOf(hit)}
-                                        {hit.count > 1 && ` · ${hit.count}×`}
-                                    </small>
-                                </span>
-                                {hit.snippet && (
-                                    <span className="rb-hit-snippet">
-                                        {hit.snippet.before}
-                                        <mark>{hit.snippet.match}</mark>
-                                        {hit.snippet.after}
-                                    </span>
-                                )}
-                            </Button>
-                        </li>
-                    ))}
-                    {hits.length > shown && (
-                        <li className="rb-hits-note">
-                            {t('more', { count: hits.length - shown })}
-                        </li>
-                    )}
-                </ul>
+                <Hits
+                    hits={hits}
+                    shown={shown}
+                    sections={sections}
+                    onPick={pick}
+                />
             )}
             {compact && (
                 <Button

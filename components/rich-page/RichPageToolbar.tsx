@@ -60,6 +60,96 @@ function Tool({
     );
 }
 
+type Run = (fn: (e: Editor) => void) => void;
+
+function MarkTools({
+    state,
+    disabled,
+    mac,
+    run,
+}: {
+    state: { bold: boolean; italic: boolean } | null;
+    disabled: boolean;
+    mac: boolean;
+    run: Run;
+}) {
+    const t = useTranslations('scenario.toolbar');
+
+    return (
+        <>
+            <Tool
+                label={t('bold')}
+                hotkey={hotkeyLabel('Mod-b', mac)}
+                active={state?.bold}
+                disabled={disabled}
+                onClick={() => run((e) => e.chain().focus().toggleBold().run())}
+            >
+                <Bold className="size-4" />
+            </Tool>
+            <Tool
+                label={t('italic')}
+                hotkey={hotkeyLabel('Mod-i', mac)}
+                active={state?.italic}
+                disabled={disabled}
+                onClick={() =>
+                    run((e) => e.chain().focus().toggleItalic().run())
+                }
+            >
+                <Italic className="size-4" />
+            </Tool>
+        </>
+    );
+}
+
+/** Blocks that wrap the text: read aloud and callout */
+function BoxTools({
+    state,
+    disabled,
+    run,
+}: {
+    state: { read: boolean; callout: boolean } | null;
+    disabled: boolean;
+    run: Run;
+}) {
+    const t = useTranslations('richPage.editor');
+
+    const tCallouts = useTranslations('scenario.calloutKinds');
+
+    return (
+        <>
+            <Tool
+                label={t('readAloud')}
+                active={state?.read}
+                disabled={disabled}
+                onClick={() =>
+                    run((e) => e.chain().focus().toggleWrap('readAloud').run())
+                }
+            >
+                <Megaphone className="size-4" />
+            </Tool>
+            <Tool
+                label={t('callout')}
+                active={state?.callout}
+                disabled={disabled}
+                onClick={() =>
+                    run((e) =>
+                        e
+                            .chain()
+                            .focus()
+                            .toggleWrap('callout', {
+                                kind: 'event',
+                                tag: tCallouts('event'),
+                            })
+                            .run()
+                    )
+                }
+            >
+                <Flag className="size-4" />
+            </Tool>
+        </>
+    );
+}
+
 export function RichPageToolbar({
     editor,
     image,
@@ -70,10 +160,6 @@ export function RichPageToolbar({
     flush?: boolean;
 }) {
     const t = useTranslations('richPage.editor');
-
-    const tCallouts = useTranslations('scenario.calloutKinds');
-
-    const tMarks = useTranslations('scenario.toolbar');
 
     const mac = useIsMac();
 
@@ -112,28 +198,12 @@ export function RichPageToolbar({
                 label={t('formatting')}
                 className="rounded-none border-0 bg-transparent p-0"
             >
-                <Tool
-                    label={tMarks('bold')}
-                    hotkey={hotkeyLabel('Mod-b', mac)}
-                    active={state?.bold}
+                <MarkTools
+                    state={state}
                     disabled={off}
-                    onClick={() =>
-                        run((e) => e.chain().focus().toggleBold().run())
-                    }
-                >
-                    <Bold className="size-4" />
-                </Tool>
-                <Tool
-                    label={tMarks('italic')}
-                    hotkey={hotkeyLabel('Mod-i', mac)}
-                    active={state?.italic}
-                    disabled={off}
-                    onClick={() =>
-                        run((e) => e.chain().focus().toggleItalic().run())
-                    }
-                >
-                    <Italic className="size-4" />
-                </Tool>
+                    mac={mac}
+                    run={run}
+                />
                 <Tool
                     label={t('heading')}
                     active={state?.heading}
@@ -180,37 +250,7 @@ export function RichPageToolbar({
                 >
                     <VenetianMask className="size-4" />
                 </Tool>
-                <Tool
-                    label={t('readAloud')}
-                    active={state?.read}
-                    disabled={off}
-                    onClick={() =>
-                        run((e) =>
-                            e.chain().focus().toggleWrap('readAloud').run()
-                        )
-                    }
-                >
-                    <Megaphone className="size-4" />
-                </Tool>
-                <Tool
-                    label={t('callout')}
-                    active={state?.callout}
-                    disabled={off}
-                    onClick={() =>
-                        run((e) =>
-                            e
-                                .chain()
-                                .focus()
-                                .toggleWrap('callout', {
-                                    kind: 'event',
-                                    tag: tCallouts('event'),
-                                })
-                                .run()
-                        )
-                    }
-                >
-                    <Flag className="size-4" />
-                </Tool>
+                <BoxTools state={state} disabled={off} run={run} />
                 <Tool
                     label={t('image')}
                     disabled={off || image.busy}

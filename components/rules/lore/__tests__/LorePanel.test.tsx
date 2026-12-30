@@ -238,7 +238,7 @@ describe('LorePanel', () => {
         const { leave } = await open();
 
         expect(within(slot).getByRole('status').textContent).toBe(
-            'ruleBook.lore.editor.autosave'
+            'ruleBook.lore.editor.autosave {"state":"richPage.draft.saved"}'
         );
 
         fireEvent.click(

@@ -51,6 +51,7 @@ export function LoreChapterList({
                                 <Button
                                     type="button"
                                     variant="ghost"
+                                    size="chip"
                                     aria-current={
                                         chapter.id === selectedId
                                             ? 'true'
@@ -61,7 +62,7 @@ export function LoreChapterList({
                                     }
                                     onClick={() => onSelect(chapter.id)}
                                     className={cn(
-                                        'h-auto min-h-10 w-full justify-start border border-transparent py-1.5 has-[>svg]:px-4 text-left text-base text-hud-muted',
+                                        'w-full justify-start border border-transparent px-4 py-2 text-base text-hud-muted has-[>svg]:px-4',
                                         chapter.id === selectedId &&
                                             'border-hud-accent/45 bg-hud-accent/10 text-hud-ink'
                                     )}

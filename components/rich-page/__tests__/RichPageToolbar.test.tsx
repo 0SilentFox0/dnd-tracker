@@ -1,25 +1,43 @@
 // @vitest-environment happy-dom
-import { cleanup, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RichPageToolbar } from '../RichPageToolbar';
 
-import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import richPage from '@/messages/uk/richPage.json';
+import scenario from '@/messages/uk/scenario.json';
 
 vi.mock('../table/TableInsertPicker', () => ({
     TableInsertPicker: () => null,
 }));
 
+enableRealIntl();
+
 afterEach(cleanup);
+
+const open = () =>
+    render(
+        <RichPageToolbar
+            editor={null}
+            image={{ busy: false, onInsert: vi.fn() }}
+        />,
+        {
+            wrapper: ({ children }) => (
+                <NextIntlClientProvider
+                    locale="uk"
+                    messages={{ richPage, scenario }}
+                >
+                    {children}
+                </NextIntlClientProvider>
+            ),
+        }
+    );
 
 describe('RichPageToolbar', () => {
     it('sticks to the top of the scroll container on an opaque themed surface', () => {
-        const { container } = render(
-            <RichPageToolbar
-                editor={null}
-                image={{ busy: false, onInsert: vi.fn() }}
-            />
-        );
+        const { container } = open();
 
         const bar = container.querySelector(
             '[data-slot="page-editor-bar"]'
@@ -35,12 +53,7 @@ describe('RichPageToolbar', () => {
     });
 
     it('starts with bold and italic and names the secret button in words', () => {
-        render(
-            <RichPageToolbar
-                editor={null}
-                image={{ busy: false, onInsert: vi.fn() }}
-            />
-        );
+        open();
 
         const names = screen
             .getAllByRole('button')
