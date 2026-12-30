@@ -8,23 +8,10 @@ import {
     LOCATION_TAGS_MAX,
 } from '@/lib/constants/campaign/world';
 import {
+    hostedImageOk,
     richDocSchemaWith,
-    shortImageText,
 } from '@/lib/schemas/campaign/scenario';
 import { urlField } from '@/lib/schemas/common';
-import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
-
-/** Unlike scenario images, a profile image has no media id: the src itself is the reference */
-export const hostedImageOk = (attrs: Record<string, unknown> | undefined) => {
-    const { src, alt, caption } = attrs ?? {};
-
-    return (
-        typeof src === 'string' &&
-        isHostedOnProjectStorage(src) &&
-        shortImageText(alt) &&
-        shortImageText(caption)
-    );
-};
 
 /** Schemas of an entity profile (lore + facts + gallery); the entities differ only in limits and message keys. */
 export function profileSchemas(opts: {

@@ -63,4 +63,16 @@ describe('Breadcrumbs', () => {
 
         expect(screen.getByText('common.breadcrumbs.notFound')).toBeTruthy();
     });
+
+    it('a rules group ends at the rules, not at the world map', () => {
+        path = '/campaigns/abc/dm/rules/world';
+        render(<Breadcrumbs />);
+
+        expect(
+            screen.queryByText('common.breadcrumbs.segments.world')
+        ).toBeNull();
+        expect(screen.getByText('common.dmSections.rules').tagName).toBe(
+            'SPAN'
+        );
+    });
 });

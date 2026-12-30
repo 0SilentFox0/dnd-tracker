@@ -1,0 +1,80 @@
+html:has([data-shell-fit]) { overflow: hidden; }
+body:has([data-shell-fit]) { min-height: 100dvh; }
+.page-transition:has([data-shell-fit]) { flex: none; animation: none; }
+[data-shell-fit] { display: flex; flex-direction: column; height: calc(100dvh - var(--rail-bottom-active, 0px)); overflow: clip; }
+[data-shell-fit] > .game-shell-header { flex: none; }
+
+.rb-screen { position: relative; display: flex; flex: 1; min-height: 0; padding: 0 16px 10px; overflow: clip; }
+.rb-main { display: flex; flex: 1; min-width: 0; min-height: 0; }
+.rb-stage { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.rb-book { flex: 1; }
+.rb-page { height: 100%; min-height: 0; }
+.rb-screen .book-column { width: 100%; max-width: 46em; margin-inline: auto; }
+/* laid out but never seen: the pages are cut by these heights */
+.book-page.rb-measure { position: absolute; inset: 0 auto auto 0; z-index: -1; display: block; padding: 0; overflow: visible; visibility: hidden; pointer-events: none; box-shadow: none; }
+.book-page.rb-measure::before { content: none; }
+
+.rb-bar { position: absolute; inset-inline: 0; display: flex; align-items: flex-end; gap: 8px; height: 62px; padding-inline: 44px 30px; }
+.rb-search { position: relative; z-index: 10; flex: none; width: min(300px, 30%); margin-bottom: 14px; }
+.rb-search-open { flex: none; width: 44px; height: 44px; margin-bottom: 12px; color: var(--hud-ink); }
+.rb-search[data-open] { position: absolute; inset-inline: 0; bottom: 12px; display: flex; width: auto; gap: 4px; margin: 0; }
+.rb-search[data-open] > div { flex: 1; background: var(--hud-panel-2); border-radius: 8px; }
+.rb-search[data-open] > .rb-search-open { margin: 0; background: var(--hud-panel-2); }
+.rb-hits { position: absolute; top: calc(100% + 6px); right: 0; width: max(100%, 280px); max-width: calc(100vw - 16px); padding: 6px; border: 1px solid var(--book-gold); border-radius: 8px; background: var(--book-inset); color: var(--book-inset-ink); box-shadow: 0 16px 40px rgb(0 0 0 / .6); }
+.rb-hit { display: flex; width: 100%; height: auto; min-height: 40px; justify-content: space-between; gap: 12px; color: inherit; text-align: left; white-space: normal; }
+.rb-hit small { flex: none; color: var(--book-gold-ink); }
+.rb-hits-note { padding: 8px 12px; font-size: 14px; }
+
+.rb-opening { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+.rb-art { height: calc(var(--rb-page-h) * .24); border: 1px solid var(--book-gold); border-radius: 6px; background-position: center; background-size: cover; box-shadow: inset 0 0 0 1px var(--book-inset), 0 4px 10px -4px rgb(50 25 8 / .55); }
+.rb-heading { padding-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--book-gold) 75%, transparent); font-size: 26px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.rb-chapter { text-align: center; }
+.rb-section-list { display: flex; flex-direction: column; gap: 6px; }
+.rb-section-list-title { color: var(--book-accent-ink); font-weight: 700; }
+.rb-section-list ul { display: grid; grid-template-columns: repeat(var(--rb-columns), minmax(0, 1fr)); column-gap: 16px; }
+.rb-section-list li { display: flex; border-bottom: 1px solid color-mix(in srgb, var(--book-gold) 45%, transparent); }
+.rb-entry { justify-content: flex-start; width: 100%; height: auto; min-height: 36px; padding: 3px 4px; border-radius: 4px; color: var(--book-ink); font-family: inherit; font-size: inherit; font-weight: 400; line-height: 1.25; text-align: left; white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+.rb-entry:hover { background: color-mix(in srgb, var(--book-gold) 18%, transparent); color: var(--book-ink); }
+@media (pointer: coarse) {
+  .rb-entry { min-height: 44px; }
+}
+.rb-card { display: flex; flex-direction: column; gap: 8px; }
+.rb-who { padding-top: 2px; color: var(--book-muted); font-size: 16px; font-style: italic; }
+.rb-label { color: var(--book-accent-ink); font-weight: 700; }
+.rb-label::before { content: '◆'; margin-right: 7px; color: var(--book-gold); font-size: .7em; vertical-align: .15em; }
+.rb-label:not(:only-child)::after, p > .rb-label::after { content: ': '; }
+.rb-list { padding-left: 22px; list-style: disc; }
+.rb-list li::marker, .rb-rich ul li::marker { color: var(--book-gold); }
+.rb-exact { align-self: flex-start; height: 32px; border: 1px solid var(--book-gold); border-radius: 6px; background: var(--book-inset); color: var(--book-inset-ink); font-size: 16px; }
+.rb-exact:hover { background: var(--book-inset); color: var(--book-gold-ink); }
+.rb-exact-list { width: min(420px, 92vw); max-height: var(--radix-popover-content-available-height); overflow-y: auto; padding: 12px 16px; font-size: 15px; white-space: pre-wrap; }
+.rb-exact-list li + li { margin-top: 6px; }
+.rb-note { padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--book-gold) 55%, transparent); color: var(--book-muted); font-size: 16px; font-style: italic; text-align: center; }
+
+.rb-rich { white-space: pre-wrap; }
+.rb-rich h3 { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.rb-rich ul { padding-left: 22px; list-style: disc; }
+.rb-rich ol { padding-left: 24px; list-style: decimal; }
+.rb-rich .say { font-style: italic; }
+.rb-rich .read, .rb-rich .mark { padding: 10px 16px; border: 1px solid var(--book-gold); border-radius: 6px; background: color-mix(in srgb, var(--book-gold) 16%, transparent); }
+.rb-rich .tag { display: block; color: var(--book-accent-ink); font-weight: 700; }
+.rb-rich table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: normal; }
+.rb-rich td, .rb-rich th { padding: 3px 8px; vertical-align: top; text-align: left; }
+.rb-rich th { border-bottom: 2px solid var(--book-gold); color: var(--book-accent-ink); }
+.rb-rich tr:nth-child(even) td { background: color-mix(in srgb, var(--book-ink) 7%, transparent); }
+.rb-figure { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rb-image { width: 100%; height: auto; max-height: calc(var(--rb-page-h) * .8); border-radius: 6px; object-fit: contain; }
+.rb-figure figcaption { color: var(--book-muted); font-size: 16px; font-style: italic; }
+
+/* the card shown to the DM in the mechanic editor */
+.rb-preview { padding: 14px 18px; border-radius: 8px; background: var(--book-page) var(--book-paper, url('/rules/book-paper.webp')); background-blend-mode: multiply; color: var(--book-ink); font-family: var(--font-hud-book), Georgia, serif; font-size: 18px; line-height: 1.5; }
+
+@media (max-height: 619px) {
+  .rb-art { display: none; }
+}
+
+@media (max-width: 640px) {
+  .rb-screen { padding: 0 6px 6px; }
+  .rb-bar { gap: 4px; padding-inline: 2px; }
+  .rb-heading { font-size: 23px; }
+}

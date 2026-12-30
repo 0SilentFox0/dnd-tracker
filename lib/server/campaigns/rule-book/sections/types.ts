@@ -1,6 +1,6 @@
 import type { Translator } from '@/lib/i18n/translate/translator';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { BookSectionView } from '@/types/rules-share';
+import type { BookSectionId, BookSectionView, RuleCard } from '@/types/rule-book';
 
 export type BookSectionContext = {
     t: Translator;
@@ -15,9 +15,9 @@ export type BookSection = (ctx: BookSectionContext) => BookSectionView | null;
 
 export const sectionOf = (
     t: Translator,
-    id: string,
-    entries: BookSectionView['entries']
+    id: BookSectionId,
+    cards: RuleCard[]
 ): BookSectionView | null =>
-    entries.length > 0
-        ? { id, title: t(`ruleBook.sections.${id}`), entries }
+    cards.length > 0
+        ? { id, title: t(`ruleBook.sections.${id}`), kind: 'cards', cards }
         : null;

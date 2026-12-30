@@ -529,15 +529,15 @@
             "h": 92
         }
     },
+    "lore-editor": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
     "rules-book": {
-        "width": 780,
-        "height": 806,
-        "box": {
-            "x": 0.77,
-            "y": 0.74,
-            "w": 98.46,
-            "h": 98.51
-        }
+        "width": 1440,
+        "height": 900,
+        "box": null
     },
     "rules-book-menu": {
         "width": 960,
@@ -822,6 +822,16 @@
             "y": 1,
             "w": 9.01,
             "h": 6
+        }
+    },
+    "spell-book": {
+        "width": 1440,
+        "height": 900,
+        "box": {
+            "x": 1.46,
+            "y": 0.89,
+            "w": 97.08,
+            "h": 98.22
         }
     },
     "unit-lore": {

@@ -21,8 +21,11 @@ vi.mock('@/components/character-profile/hero/UtilityCastButton', () => ({
     },
 }));
 
-vi.mock('@/components/spells/book/SpellBookPages', () => ({
+vi.mock('@/components/spells/book/SpellDetail', () => ({
     SpellDetail: () => null,
+}));
+
+vi.mock('@/components/spells/book/SpellBookPages', () => ({
     SpellBookPages: ({
         byLevel,
         pick,

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -13,14 +14,23 @@ import { GROUP_ICONS, subgroupIcon } from './group-icons';
 import { ChangesOverview, RulesSaveActions } from './RulesSaveBar';
 import { SubgroupPanel } from './SubgroupPanel';
 
+import { LoadingState } from '@/components/common/states';
 import { ART_FRAME_CLASS, ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { HudPage } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
 import { ruleSystemLabelKey } from '@/lib/i18n/scopes/system-scope';
 import { cn } from '@/lib/utils';
 import type { SubgroupView } from '@/lib/utils/rules/builder/group-view';
 import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
+import { LORE_KEY } from '@/lib/utils/rules/builder/lore-entry';
+
+const LorePanel = onDemand<{ campaignId: string; active: boolean }>(
+    ['ruleBook', 'richPage', 'scenario'],
+    () => import('../lore/LorePanel').then((m) => m.LorePanel),
+    <LoadingState variant="form" count={1} />
+);
 
 function SubgroupMenu({
     group,
@@ -110,9 +120,54 @@ function RuleSystemCard() {
     );
 }
 
-export function RuleGroupPage({ group }: { group: RulesGroup }) {
+function GroupHeader({ group }: { group: RulesGroup }) {
     const t = useTranslations('rulesBuilder');
 
+    const { campaignId } = useRulesBuilder();
+
+    const Icon = GROUP_ICONS[group];
+
+    return (
+        <header className="space-y-3">
+            <nav
+                aria-label={t('page.title')}
+                className="flex items-center gap-1.5 text-base text-hud-muted"
+            >
+                <ChevronLeft aria-hidden className="size-4" />
+                <Link
+                    href={`/campaigns/${campaignId}/dm/rules`}
+                    className="hover:text-hud-ink"
+                >
+                    {t('page.title')}
+                </Link>
+                <span aria-hidden>›</span>
+                <span aria-current="page" className="text-hud-ink">
+                    {t(`groups.${group}`)}
+                </span>
+            </nav>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex min-w-0 items-center gap-4">
+                    <Icon
+                        aria-hidden
+                        strokeWidth={1.25}
+                        className="size-14 shrink-0 text-hud-accent-fg"
+                    />
+                    <div className="min-w-0">
+                        <h1 className={cn(ART_TITLE_CLASS, 'text-4xl')}>
+                            {t(`groups.${group}`)}
+                        </h1>
+                        <p className="mt-1 text-lg text-hud-muted">
+                            {t(`groups.${group}Hint`)}
+                        </p>
+                    </div>
+                </div>
+                <RulesSaveActions status />
+            </div>
+        </header>
+    );
+}
+
+export function RuleGroupPage({ group }: { group: RulesGroup }) {
     const tc = useTranslations('common');
 
     const { campaignId, views } = useRulesBuilder();
@@ -129,50 +184,19 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
 
     const effects = useEffectRows(current?.sectionKeys ?? []);
 
-    if (!view) notFound();
+    const loreShown = current?.id === LORE_KEY;
 
-    const Icon = GROUP_ICONS[group];
+    const [loreOpened, setLoreOpened] = useState(false);
+
+    if (loreShown && !loreOpened) setLoreOpened(true);
+
+    if (!view) notFound();
 
     const picked = section !== null;
 
     return (
         <HudPage width="wide" className={RULES_PAGE_CLASS}>
-            <header className="space-y-3">
-                <nav
-                    aria-label={t('page.title')}
-                    className="flex items-center gap-1.5 text-base text-hud-muted"
-                >
-                    <ChevronLeft aria-hidden className="size-4" />
-                    <Link
-                        href={`/campaigns/${campaignId}/dm/rules`}
-                        className="hover:text-hud-ink"
-                    >
-                        {t('page.title')}
-                    </Link>
-                    <span aria-hidden>›</span>
-                    <span aria-current="page" className="text-hud-ink">
-                        {t(`groups.${group}`)}
-                    </span>
-                </nav>
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="flex min-w-0 items-center gap-4">
-                        <Icon
-                            aria-hidden
-                            strokeWidth={1.25}
-                            className="size-14 shrink-0 text-hud-accent-fg"
-                        />
-                        <div className="min-w-0">
-                            <h1 className={cn(ART_TITLE_CLASS, 'text-4xl')}>
-                                {t(`groups.${group}`)}
-                            </h1>
-                            <p className="mt-1 text-lg text-hud-muted">
-                                {t(`groups.${group}Hint`)}
-                            </p>
-                        </div>
-                    </div>
-                    <RulesSaveActions status />
-                </div>
-            </header>
+            <GroupHeader group={group} />
             <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_20rem]">
                 <div
                     className={cn(
@@ -208,7 +232,16 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
                             {`‹ ${tc('actions.back')}`}
                         </Button>
                     )}
-                    {current && (
+                    {/* hidden, not unmounted: unsaved and conflicting text stays */}
+                    {loreOpened && (
+                        <div hidden={!loreShown}>
+                            <LorePanel
+                                campaignId={campaignId}
+                                active={loreShown}
+                            />
+                        </div>
+                    )}
+                    {current && !loreShown && (
                         <SubgroupPanel
                             key={current.id}
                             sectionKeys={current.sectionKeys}

@@ -19,6 +19,7 @@ export const OOC_API_ERRORS = {
     WORLD_LOCATION_CONFLICT: 'errors.worldLocationConflict',
     UNIT_PROFILE_CONFLICT: 'errors.unitProfileConflict',
     SPELL_PROFILE_CONFLICT: 'errors.spellProfileConflict',
+    LORE_CONFLICT: 'errors.loreConflict',
     WORLD_LINK_FOREIGN: 'errors.worldLinkForeign',
     GRANT_NO_SLOT: 'errors.grantNoSlot',
     GRANT_MOVE_SPENT: 'errors.grantMoveSpent',

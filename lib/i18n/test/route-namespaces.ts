@@ -227,7 +227,8 @@ export function providedOnDemand(
     if (!graph) {
         graph = reach(roots, true, undefined, {
             skip: roleRootCollector().skip,
-            cut: (from, target) => parse(from).onDemand.get(target) === ns,
+            cut: (from, target) =>
+                !!parse(from).onDemand.get(target)?.split(' ').includes(ns),
         });
         withoutNs.set(key, graph);
     }

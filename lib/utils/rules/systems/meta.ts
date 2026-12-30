@@ -37,6 +37,7 @@ export type PackKey =
     | 'rules'
     | 'rulesBuilder'
     | 'rulesShare'
+    | 'ruleBook'
     | 'characterSheet'
     | 'abilityDisplay'
     | 'abilityEditor'

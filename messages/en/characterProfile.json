@@ -75,7 +75,6 @@
     "saveRoll": "{ability} saving throw",
     "saveShort": "Save",
     "skills": "SKILLS",
-    "passiveChip": "{skill} (passive)",
     "languages": "Languages: {list}",
     "proficiencies": "Proficiencies: {list}",
     "untrained": "Untrained skill: the test is not possible",
@@ -237,9 +236,8 @@
     "castFailed": "Could not cast the spell.",
     "castTestPassed": "Test passed.",
     "castTestFailed": "Test failed.",
-    "toList": "← To the list",
     "title": "Spellbook",
-    "back": "← Back"
+    "back": "Back"
   },
   "transfer": {
     "confirm": "Give “{artifact}” to {hero}?",

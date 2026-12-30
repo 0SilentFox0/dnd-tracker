@@ -1,0 +1,199 @@
+'use client';
+
+import {
+    type CSSProperties,
+    type ReactNode,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
+
+import './book.css';
+import { Button } from '@/components/ui/button';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { silkTone } from '@/lib/theme/silk';
+import { cn } from '@/lib/utils';
+
+export interface BookBookmark {
+    id: string;
+    label: string;
+    /** Stands before the name, and alone without it */
+    mark?: ReactNode;
+    count?: ReactNode;
+    /** The colour of the ribbon, toned to silk here */
+    color?: string;
+    ariaLabel?: string;
+}
+
+/**
+ * Which ribbons carry their name: `fit` all of them when there is room, else the open one;
+ * `all` and `none` as said.
+ */
+export type BookmarkNames = 'fit' | 'all' | 'none';
+
+function Face({ item, named }: { item: BookBookmark; named: boolean }) {
+    const { mark, label, count } = item;
+
+    return (
+        <>
+            {mark}
+            {named && <span className="book-mark-name">{label}</span>}
+            {count !== undefined && (
+                <span className="book-mark-count">{count}</span>
+            )}
+        </>
+    );
+}
+
+function dyeOf(color: string | undefined) {
+    if (!color) return undefined;
+
+    const { rest, lit } = silkTone(color);
+
+    return { '--silk': rest, '--silk-lit': lit } as CSSProperties;
+}
+
+function Ribbon({
+    item,
+    current,
+    named,
+    side,
+    onOpen,
+}: {
+    item: BookBookmark;
+    current: boolean;
+    named: boolean;
+    side: 'top' | 'left';
+    onOpen: (id: string) => void;
+}) {
+    // toning a colour takes many contrast steps
+    const dye = useMemo(() => dyeOf(item.color), [item.color]);
+
+    // the side ribbons may cut a long name short
+    const hinted = !named || side === 'left';
+
+    const mark = (
+        <Button
+            type="button"
+            variant="ghost"
+            className="book-mark"
+            aria-current={current ? 'true' : undefined}
+            aria-label={item.ariaLabel ?? (named ? undefined : item.label)}
+            onClick={() => onOpen(item.id)}
+        >
+            <Face item={item} named={named} />
+        </Button>
+    );
+
+    return (
+        <li data-active={current || undefined} style={dye}>
+            {hinted ? (
+                <Tooltip>
+                    <TooltipTrigger asChild>{mark}</TooltipTrigger>
+                    <TooltipContent side={side === 'left' ? 'right' : 'top'}>
+                        {item.ariaLabel ?? item.label}
+                    </TooltipContent>
+                </Tooltip>
+            ) : (
+                mark
+            )}
+        </li>
+    );
+}
+
+export function BookBookmarks({
+    items,
+    active,
+    onOpen,
+    label,
+    side = 'top',
+    names = 'fit',
+    className,
+}: {
+    items: BookBookmark[];
+    active: string;
+    onOpen: (id: string) => void;
+    label: string;
+    /** The edge of the book the ribbons stick out of */
+    side?: 'top' | 'left';
+    names?: BookmarkNames;
+    className?: string;
+}) {
+    const navRef = useRef<HTMLElement | null>(null);
+
+    const fullRef = useRef<HTMLDivElement | null>(null);
+
+    const [tight, setTight] = useState(false);
+
+    const probed = names === 'fit';
+
+    useLayoutEffect(() => {
+        const nav = navRef.current;
+
+        const full = fullRef.current;
+
+        if (!nav || !full) return;
+
+        const sync = () => setTight(full.offsetWidth > nav.clientWidth + 0.5);
+
+        sync();
+
+        const observer = new ResizeObserver(sync);
+
+        observer.observe(nav);
+        observer.observe(full);
+
+        return () => observer.disconnect();
+    }, [probed]);
+
+    const isNamed = (current: boolean) => {
+        if (names === 'all') return true;
+
+        if (names === 'none') return false;
+
+        return current || !tight;
+    };
+
+    return (
+        <TooltipProvider>
+            <nav
+                ref={navRef}
+                aria-label={label}
+                className={cn('book-marks', className)}
+                data-side={side}
+                data-compact={(probed && tight) || undefined}
+            >
+                <ul>
+                    {items.map((item) => (
+                        <Ribbon
+                            key={item.id}
+                            item={item}
+                            current={item.id === active}
+                            named={isNamed(item.id === active)}
+                            side={side}
+                            onOpen={onOpen}
+                        />
+                    ))}
+                </ul>
+                {/* the names at once: tells whether they fit */}
+                {probed && (
+                    <div className="book-marks-probe" aria-hidden inert>
+                        <div ref={fullRef}>
+                            {items.map((item) => (
+                                <span key={item.id} className="book-mark">
+                                    <Face item={item} named />
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </nav>
+        </TooltipProvider>
+    );
+}

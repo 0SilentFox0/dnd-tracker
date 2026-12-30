@@ -113,6 +113,7 @@ model Campaign {
   playerNotifications  PlayerNotification[]
   acquaintances        Acquaintance[]
   rulesVersions        CampaignRulesVersion[]
+  lore                 CampaignLore?
 
   baseSourceId String?
   baseVersion  Int?
@@ -1240,6 +1241,18 @@ model WorldMarker {
   @@index([mapId, sortOrder])
   @@index([layerId])
   @@map("world_markers")
+}
+
+model CampaignLore {
+  id         String   @id @default(cuid())
+  campaignId String   @unique
+  chapters   Json     @default("[]")
+  version    Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@map("campaign_lore")
 }
 
 model WorldLocationPage {

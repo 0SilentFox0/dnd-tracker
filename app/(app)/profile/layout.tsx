@@ -1,8 +1,7 @@
-import { AccountShell } from '@/components/layout/account/AccountShell';
+import { accountFrame } from '@/app/(app)/account-frame';
 import { getAccountSeed } from '@/lib/auth';
 import { AccountSeedProvider } from '@/lib/hooks/auth';
 import { LocaleScope } from '@/lib/i18n/scopes/locale-scope';
-import { hasDmRole } from '@/lib/server/campaigns/pages/has-dm-role';
 
 export default async function Layout({
     children,
@@ -11,7 +10,7 @@ export default async function Layout({
 }) {
     const seed = await getAccountSeed();
 
-    const dmTools = seed ? await hasDmRole(seed.user.id) : false;
+    const frame = await accountFrame(seed?.user.id, children);
 
     return (
         <LocaleScope
@@ -25,7 +24,7 @@ export default async function Layout({
             ]}
         >
             <AccountSeedProvider value={seed}>
-                <AccountShell dmTools={dmTools}>{children}</AccountShell>
+                {frame}
             </AccountSeedProvider>
         </LocaleScope>
     );

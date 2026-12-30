@@ -154,6 +154,10 @@ declare module 'next-intl' {
             lairLog: typeof import('./messages/uk/lairLog.json');
             moraleLog: typeof import('./messages/uk/moraleLog.json');
             offhandErrors: typeof import('./messages/uk/offhandErrors.json');
+            ruleBookCareers: typeof import('./messages/uk/ruleBookCareers.json');
+            ruleBookD20: typeof import('./messages/uk/ruleBookD20.json');
+            ruleBookDeathSaves: typeof import('./messages/uk/ruleBookDeathSaves.json');
+            ruleBookInspiration: typeof import('./messages/uk/ruleBookInspiration.json');
             rulesDeathSaves: typeof import('./messages/uk/rulesDeathSaves.json');
             rulesHeroScaling: typeof import('./messages/uk/rulesHeroScaling.json');
             rulesInspiration: typeof import('./messages/uk/rulesInspiration.json');

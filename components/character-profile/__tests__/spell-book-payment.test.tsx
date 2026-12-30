@@ -66,7 +66,7 @@ describe('slot counters of the sheet spell book', () => {
             openBook(pay);
 
             expect(counters()).toEqual([]);
-            expect(screen.getByRole('button', { name: 'I' })).toBeTruthy();
+            expect(screen.getByRole('button', { name: /spellLevels\.1$/ })).toBeTruthy();
         }
     );
 
@@ -76,7 +76,7 @@ describe('slot counters of the sheet spell book', () => {
             openBook(pay);
 
             expect(
-                screen.getByRole('button', { name: /"level":"I","slots":4/ })
+                screen.getByRole('button', { name: /spellLevels\.1\b.*"slots":4/ })
             ).toBeTruthy();
         }
     );

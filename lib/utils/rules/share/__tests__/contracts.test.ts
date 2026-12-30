@@ -7,6 +7,7 @@ import { READY_SCALES } from '@/lib/utils/rules/scales/ready/catalog';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { sectionSchemas } from '@/lib/utils/rules/section-shapes';
 import { compositionProblems, tooDeep } from '@/lib/utils/rules/share/check';
+import { isSameEntry } from '@/lib/utils/rules/share/compare';
 import { PACK_LIMITS } from '@/lib/utils/rules/share/limits';
 import { readEntry, RulesPackSchema } from '@/lib/utils/rules/share/pack';
 
@@ -264,5 +265,23 @@ describe('inBook', () => {
         expect(readEntry('mechanic', { ...mechanic(), inBook: true }).ok).toBe(
             false
         );
+    });
+});
+
+describe('playerNote', () => {
+    it('travels with the entry and does not make it another one', () => {
+        const noted = readEntry('mechanic', {
+            ...mechanic(),
+            playerNote: 'Rest',
+        });
+
+        expect(noted.ok && noted.value).toMatchObject({ playerNote: 'Rest' });
+        expect(
+            isSameEntry(
+                { ...mechanic(), playerNote: 'Rest' },
+                { ...mechanic(), playerNote: 'Sleep' },
+                60
+            )
+        ).toBe(true);
     });
 });

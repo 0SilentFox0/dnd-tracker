@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SpellDetail } from '@/components/spells/book/SpellBookPages';
+import { SpellDetail } from '@/components/spells/book/SpellDetail';
 import type { BookSpell } from '@/types/content/spells';
 
 vi.mock('@/components/spells/preview/SpellBattlePreview', () => ({
@@ -36,5 +36,22 @@ describe('SpellDetail utility badge', () => {
 
         expect(screen.queryByText(/utility/)).toBeNull();
         expect(screen.getByText('preview')).toBeTruthy();
+    });
+});
+
+describe('SpellDetail texts', () => {
+    it('renders markdown and translates a known casting time', () => {
+        render(
+            <SpellDetail
+                spell={{
+                    ...spell('native'),
+                    description: 'A **bold** word',
+                    casting: { text: '1minute' },
+                }}
+            />
+        );
+
+        expect(screen.getByText('bold').tagName).toBe('STRONG');
+        expect(screen.queryByText('1minute')).toBeNull();
     });
 });

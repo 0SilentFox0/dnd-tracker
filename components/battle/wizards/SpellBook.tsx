@@ -7,7 +7,7 @@ import { SpellCastDialog } from './spellbook/SpellCastDialog';
 import { SpellDetailPage } from './spellbook/SpellDetailPage';
 
 import { CasterMagicPool } from '@/components/battle/magic/CasterMagicPool';
-import { HUD_SURFACE, HudButton } from '@/components/hud';
+import { HUD_SURFACE } from '@/components/hud';
 import { SpellBookPages } from '@/components/spells/book/SpellBookPages';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import type { useSpellBook } from '@/lib/hooks/battle';
@@ -46,16 +46,16 @@ export function SpellBook({ book }: { book: Book }) {
             <ResponsiveDialog
                 open={open}
                 onOpenChange={(o) => !o && actions.close()}
-                title={showDetail && !wide ? `← ${tw('toList')}` : tw('title')}
+                title={tw('title')}
                 size="lg"
                 className={cn(
                     HUD_SURFACE,
-                    'spellbook-dialog max-w-[980px] border-none p-2.5 shadow-2xl'
+                    'spellbook-dialog max-w-[1200px] border-none p-2.5 shadow-2xl'
                 )}
             >
                 <CasterMagicPool
                     participant={view.caster}
-                    className="mr-11 px-1"
+                    className="mr-11 shrink-0 px-1"
                 />
                 <SpellBookPages
                     byLevel={byLevel}
@@ -79,22 +79,23 @@ export function SpellBook({ book }: { book: Book }) {
                                 .map((l) => text(l as LogLine))
                                 .join(' · ') || undefined,
                     }}
-                    layout={{ wide, showDetail }}
+                    layout={{
+                        wide,
+                        showDetail,
+                        back: canGoBack(state)
+                            ? {
+                                  label: tc('back'),
+                                  run: actions.back,
+                              }
+                            : undefined,
+                    }}
+                    turnMs={350}
                     detail={
                         selected ? (
                             <SpellDetailPage book={book} selected={selected} />
                         ) : null
                     }
                 />
-                {showDetail && !wide && canGoBack(state) && (
-                    <HudButton
-                        type="button"
-                        onClick={actions.back}
-                        className="spell-book spell-book-accent hud-sc mt-2 h-10 w-full text-sm"
-                    >
-                        ← {tc('back')}
-                    </HudButton>
-                )}
             </ResponsiveDialog>
         </>
     );

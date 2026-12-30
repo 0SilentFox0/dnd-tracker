@@ -50,6 +50,18 @@ const imageAttrsOk = (attrs: ImageAttrs) => {
     );
 };
 
+/** Unlike scenario images, a profile image has no media id: the src itself is the reference */
+export const hostedImageOk = (attrs: Record<string, unknown> | undefined) => {
+    const { src, alt, caption } = attrs ?? {};
+
+    return (
+        typeof src === 'string' &&
+        isHostedOnProjectStorage(src) &&
+        shortImageText(alt) &&
+        shortImageText(caption)
+    );
+};
+
 /** A rich-doc schema whose image nodes must pass `imageOk`. */
 export function richDocSchemaWith(
     imageOk: (attrs: ImageAttrs) => boolean,

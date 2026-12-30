@@ -16,6 +16,7 @@ vi.mock('@/lib/server/world/map/store', () => ({
 vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedLocationPath: () => null,
     ownedSpellProfilePath: () => null,
+    ownedLorePath: () => null,
     ownedUnitProfilePath: () => null,
     ownedTerrainMaskPath: () => 'c1/terrain/x.png',
     removeTerrainMaskFiles: m.remove,

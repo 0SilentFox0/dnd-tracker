@@ -270,6 +270,8 @@ describe.each(PALETTES)('%s palette WCAG contrast', (id) => {
             ['--book-page', '--book-accent'],
             ['--book-cover-ink', '--book-cover'],
             ['--book-cover-muted', '--book-cover'],
+            ['--book-gold-ink', '--book-inset'],
+            ['--book-inset-ink', '--book-inset'],
         ] as const;
 
         const failures = pairs.flatMap(([textToken, surfaceToken]) => {

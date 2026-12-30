@@ -128,7 +128,7 @@ describe('spell book of a marked hero', () => {
             await openSpell();
 
             expect(
-                screen.queryByRole('button', { name: 'I коло, слотів 3' }) !==
+                screen.queryByRole('button', { name: 'Перше коло, слотів 3' }) !==
                     null
             ).toBe(counted);
         }

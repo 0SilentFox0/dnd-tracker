@@ -13,6 +13,7 @@ describe('shouldUseGameShell', () => {
         expect(shouldUseGameShell('/campaigns/campaign-1')).toBe(true);
         expect(shouldUseGameShell('/campaigns/campaign-1/')).toBe(true);
         expect(shouldUseGameShell('/campaigns/campaign-1/journal')).toBe(true);
+        expect(shouldUseGameShell('/campaigns/campaign-1/rules')).toBe(true);
         expect(shouldUseGameShell('/campaigns/campaign-1/world')).toBe(true);
         expect(shouldUseGameShell('/campaigns/campaign-1/dm/world/')).toBe(
             true

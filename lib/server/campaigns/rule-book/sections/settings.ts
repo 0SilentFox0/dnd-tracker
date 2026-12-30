@@ -1,80 +1,72 @@
+import { CORE_BOOKS } from './core-books';
 import { type BookSection, sectionOf } from './types';
 
-import type { Translator } from '@/lib/i18n/translate/translator';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { groupSectionKeys } from '@/lib/utils/rules/builder/section-groups';
-import { settingRows } from '@/lib/utils/rules/builder/setting-rows';
 import { sectionsOfSystem } from '@/lib/utils/rules/section-registry';
+import type { RulesSection } from '@/lib/utils/rules/sections';
+import type { RuleCard } from '@/types/rule-book';
 
 /** Told by their own book sections, or not by numbers */
-const ELSEWHERE = new Set([
+export const ELSEWHERE: ReadonlySet<string> = new Set([
     'customMechanics',
     'scales',
     'conditions',
     'magicLayers',
 ]);
 
-const ruleLabels = (t: Translator) =>
-    Object.assign((key: string) => t(`rules.${key}`), {
-        has: (key: string) => t.has(`rules.${key}`),
-    });
+/** The section's card with the lines other modules added to it */
+function cardOf(
+    { t, rules }: Parameters<BookSection>[0],
+    name: string,
+    section: RulesSection
+): RuleCard[] {
+    const stored: unknown = Reflect.get(rules, name);
 
-export const settingsSection: BookSection = ({ t, rules }) => {
-    const all = sectionsOfSystem(rules.system);
+    const values = isRecord(stored) ? stored : {};
+
+    const book = CORE_BOOKS[name] ?? section.book;
+
+    const card = book?.(t, values, rules) ?? null;
+
+    const lines = Object.entries(section.items).flatMap(
+        ([item, { bookLine }]) => bookLine?.(t, values[item], rules) ?? []
+    );
+
+    if (!lines.length) return card ? [card] : [];
+
+    if (card) return [{ ...card, steps: [...(card.steps ?? []), ...lines] }];
+
+    const own = `ruleBook.core.titles.${name}`;
+
+    const [gist, ...steps] = lines;
+
+    return [
+        {
+            title: t.has(own)
+                ? t(own)
+                : t(
+                      section.labels
+                          ? `${section.labels}.label`
+                          : `rules.mechanics.${name}.label`
+                  ),
+            gist,
+            ...(steps.length > 0 && { steps }),
+        },
+    ];
+}
+
+export const settingsSection: BookSection = (ctx) => {
+    const all = sectionsOfSystem(ctx.rules.system);
 
     const shown = Object.keys(all).filter(
         (key) =>
             all[key].mechanic && !all[key].playerHidden && !ELSEWHERE.has(key)
     );
 
-    const sections = Object.fromEntries(
-        groupSectionKeys(shown, all)
-            .flatMap(({ keys }) => keys)
-            .map((key) => [key, all[key]])
-    );
+    const cards = groupSectionKeys(shown, all)
+        .flatMap(({ keys }) => keys)
+        .flatMap((name) => cardOf(ctx, name, all[name]));
 
-    const numbers = new Map(
-        settingRows(rules, sections, ruleLabels(t)).map(({ section, rows }) => [
-            section,
-            rows,
-        ])
-    );
-
-    const entries = Object.keys(sections).flatMap((section) => {
-        // a switched off rule is not listed: the book tells what the table plays by
-        const values: unknown = Reflect.get(rules, section);
-
-        const words = Object.entries(all[section].items).flatMap(
-            ([item, { bookLine }]) =>
-                bookLine && isRecord(values)
-                    ? [bookLine(t, values[item])]
-                    : []
-        );
-
-        const lines = [
-            ...words,
-            ...(numbers.get(section) ?? [])
-                .filter((row) => !row.inactive && row.value !== false)
-                .map(({ label, value }) =>
-                    value === true ? label : `${label}: ${value}`
-                ),
-        ];
-
-        const ns = all[section].labels;
-
-        return lines.length > 0
-            ? [
-                  {
-                      title: t(
-                          ns ? `${ns}.label` : `rules.mechanics.${section}.label`
-                      ),
-                      lines,
-                  },
-              ]
-            : [];
-    });
-
-    const view = sectionOf(t, 'settings', entries);
-
-    return view && { ...view, collapsed: true };
+    return sectionOf(ctx.t, 'settings', cards);
 };

@@ -497,7 +497,7 @@
     },
     "lair": {
       "name": "Lair actions",
-      "summary": "Lair actions at the start of a round (initiative 20)."
+      "summary": "Lair actions at the start of a round, on initiative 20."
     },
     "wfrpcareers": {
       "name": "Careers and advancement",

@@ -9,7 +9,15 @@ import {
     waitFor,
     within,
 } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    afterEach,
+    beforeAll,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import '@/lib/test/install-systems';
 import {
@@ -158,6 +166,7 @@ import '@/components/systems/registry';
 import { SpellBook } from '@/components/battle/wizards/SpellBook';
 import { useSpellBook } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { REDUCED_MOTION_QUERY } from '@/lib/hooks/common/device/media-query';
 import { useSpells, useSpellsByIds } from '@/lib/hooks/spells';
 import { render } from '@/lib/i18n/test/render-uk';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -182,6 +191,25 @@ function Harness({ caster }: { caster: Parameters<typeof useSpellBook>[0] }) {
 }
 
 describe('SpellBook', () => {
+    const matchMedia = window.matchMedia.bind(window);
+
+    // a turning sheet holds copies of the pages, text queries would find both
+    beforeAll(() => {
+        window.matchMedia = (query) =>
+            query === REDUCED_MOTION_QUERY
+                ? ({
+                      matches: true,
+                      media: query,
+                      addEventListener: () => {},
+                      removeEventListener: () => {},
+                  } as unknown as MediaQueryList)
+                : matchMedia(query);
+    });
+
+    afterAll(() => {
+        window.matchMedia = matchMedia;
+    });
+
     afterEach(cleanup);
 
     it('keeps an ordinary slot source beside an item-only grant', async () => {
@@ -238,7 +266,7 @@ describe('SpellBook', () => {
         render(<Harness caster={caster} />, { wrapper });
 
         expect(
-            await screen.findByRole('button', { name: /II коло, слотів 1/ })
+            await screen.findByRole('button', { name: /Друге коло, слотів 1/ })
         ).toBeTruthy();
         expect(screen.getByText('Палаючий промінь')).toBeTruthy();
         expect(screen.queryByText('Крижаний спис')).toBeNull();
@@ -512,7 +540,7 @@ describe('SpellBook', () => {
 
         render(<Harness caster={caster} />, { wrapper });
 
-        fireEvent.click(await screen.findByRole('button', { name: /^I коло/ }));
+        fireEvent.click(await screen.findByRole('button', { name: /^Перше коло/ }));
 
         expect(screen.getByText('Крижаний спис')).toBeTruthy();
     });
@@ -525,7 +553,7 @@ describe('SpellBook', () => {
 
         render(<Harness caster={caster} />, { wrapper });
 
-        fireEvent.click(await screen.findByRole('button', { name: /^I коло/ }));
+        fireEvent.click(await screen.findByRole('button', { name: /^Перше коло/ }));
 
         expect(await screen.findByText('Крижаний спис')).toBeTruthy();
         expect(useSpellsByIds).toHaveBeenLastCalledWith(

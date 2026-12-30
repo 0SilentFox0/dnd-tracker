@@ -52,4 +52,5 @@ data/templates/grim-d100/i18n/todo/
 .landing-auth/
 __pycache__/
 *.pyc
-.help-shots/
+.help-shots
+/.next-*/

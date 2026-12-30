@@ -1,5 +1,7 @@
 import type { z } from 'zod';
 
+import { advancementBook } from './book';
+
 import { type SectionsContribution } from '@/lib/utils/battle/kit';
 import { itemsFromShape } from '@/lib/utils/systems-kit/rules';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advancement/rules';
@@ -17,6 +19,7 @@ export const WFRPCAREERS_SECTIONS: SectionsContribution = {
             owner: 'wfrpcareers',
             group: 'heroes',
             mechanic: true,
+            book: advancementBook,
             items: itemsFromShape(
                 AdvancementRulesSchema.shape,
                 DEFAULT_ADVANCEMENT_RULES

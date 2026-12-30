@@ -58,6 +58,7 @@ export const HEROSCALING_SECTIONS: SectionsContribution = {
             group: 'heroes',
             mechanic: true,
             labels: 'rulesHeroScaling',
+            book: null,
             items: itemsFromShape(
                 HeroScalingRulesSchema.shape,
                 DEFAULT_HERO_SCALING_RULES

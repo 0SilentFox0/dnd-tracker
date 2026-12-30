@@ -71,7 +71,7 @@ interface Info {
     serverOnly: boolean;
     imports: string[];
     edges: Edge[];
-    /** `onDemand('ns', () => import(…))`: imported file -> the namespace loaded with it */
+    /** `onDemand('ns', () => import(…))`: imported file -> the namespaces loaded with it, space-separated */
     onDemand: ReadonlyMap<string, string>;
     barrel: boolean;
     uses: Use[];
@@ -157,7 +157,7 @@ export const REEXPORTS = new Map<
 type Declared = (readonly [target: string, ns: string])[];
 
 const ON_DEMAND =
-    /\bonDemand(?:<[^(]*>)?\(\s*["'](\w+)["'],\s*\(\)\s*=>\s*import\(\s*["']([^"']+)["']\s*\)/g;
+    /\bonDemand(?:<[^(]*>)?\(\s*(\[[^\]]*\]|["']\w+["']),\s*\(\)\s*=>\s*import\(\s*["']([^"']+)["']\s*\)/g;
 
 const onDemandCalls = (
     code: string,
@@ -166,7 +166,7 @@ const onDemandCalls = (
     [...code.matchAll(ON_DEMAND)].flatMap((m) => {
         const t = resolveSpec(m[2]);
 
-        return t ? [[t, m[1]] as const] : [];
+        return t ? [[t, (m[1].match(/\w+/g) ?? []).join(' ')] as const] : [];
     });
 
 /** Another import of the same file would render it without the texts */

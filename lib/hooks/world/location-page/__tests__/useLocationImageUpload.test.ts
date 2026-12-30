@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useLocationImageUpload } from '../useLocationImageUpload';
 
-import { uploadLocationImage } from '@/lib/api/world';
+import {
+    uploadCampaignLoreImage,
+    uploadLocationImage,
+} from '@/lib/api/world';
 import {
     LOCATION_BANNER_MAX_EDGE_PX,
     LOCATION_IMAGE_MAX_EDGE_PX,
@@ -13,6 +16,7 @@ import { resizeImageToBlob } from '@/lib/utils/common/browser/image-resize';
 
 vi.mock('@/lib/api/world', () => ({
     uploadLocationImage: vi.fn(),
+    uploadCampaignLoreImage: vi.fn(),
 }));
 vi.mock('@/lib/utils/common/browser/image-resize', async (orig) => ({
     ...(await orig<object>()),
@@ -57,6 +61,19 @@ describe('useLocationImageUpload', () => {
                 'banner'
             )
         ).rejects.toThrow();
+        expect(uploadLocationImage).not.toHaveBeenCalled();
+    });
+
+    it('sends a lore picture to the lore folder', async () => {
+        const { result } = renderHook(() =>
+            useLocationImageUpload('c1', 'campaignLore')
+        );
+
+        await act(async () => {
+            await result.current.upload(image(), 'inline');
+        });
+
+        expect(uploadCampaignLoreImage).toHaveBeenCalledOnce();
         expect(uploadLocationImage).not.toHaveBeenCalled();
     });
 });

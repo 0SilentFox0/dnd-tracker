@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useLocale } from 'next-intl';
 
@@ -17,7 +17,10 @@ import {
     shouldUseGameShell,
 } from '@/components/layout/game-shell-route';
 import { AbbreviationsInfoDialog } from '@/components/layout/header/AbbreviationsInfoDialog';
-import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/campaign/rail';
+import {
+    RAIL_CAMPAIGN_COOKIE,
+    RAIL_EXPANDED_COOKIE,
+} from '@/lib/constants/campaign/rail';
 import { RAIL_ICONS } from '@/lib/constants/campaign/rail-icons';
 import { NOTIFICATION_RAIL_TYPES } from '@/lib/constants/platform/notifications';
 import { BRAND, LANDING_PATH } from '@/lib/constants/platform/site';
@@ -34,8 +37,17 @@ import {
 import { hasUnread } from '@/lib/utils/notifications/select';
 import type { PlayerNotification } from '@/types/platform/notifications';
 
-const persistExpanded = (value: boolean) => {
-    document.cookie = `${RAIL_EXPANDED_COOKIE}=${value ? '1' : '0'}; path=/; max-age=31536000; samesite=lax`;
+interface Rail {
+    groups: RailGroup[];
+    labels: RailLabels;
+    names: Record<string, string>;
+    campaignId: string;
+    notifyCampaignId?: string;
+    isDM: boolean;
+}
+
+const persistCookie = (name: string, value: string) => {
+    document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
 };
 
 const toView = (
@@ -55,6 +67,32 @@ const toView = (
         : decorate(entry);
 };
 
+const railProps = (
+    rail: Rail,
+    pathname: string,
+    notifications: PlayerNotification[] | undefined
+) => {
+    const groups: RailViewGroup[] = rail.groups.map((g) => ({
+        id: g.id,
+        entries: g.entries.map((e) => toView(e, rail.names, notifications)),
+    }));
+
+    const helpHref = `/campaigns/${rail.campaignId}/help`;
+
+    return {
+        groups,
+        activeKey: activeRailKey(pathname, rail.groups),
+        labels: rail.labels,
+        help: {
+            href: helpHref,
+            icon: RAIL_ICONS.help,
+            label: rail.labels.help,
+            active:
+                pathname === helpHref || pathname.startsWith(`${helpHref}/`),
+        },
+    };
+};
+
 function SkipLink({ label }: { label: string }) {
     return (
         <a
@@ -71,20 +109,17 @@ export function CampaignRailFrame({
     initialExpanded,
     children,
 }: {
-    rail: {
-        groups: RailGroup[];
-        labels: RailLabels;
-        names: Record<string, string>;
-        campaignId: string;
-        notifyCampaignId?: string;
-        isDM: boolean;
-    };
+    rail: Rail;
     initialExpanded: boolean;
     children: ReactNode;
 }) {
     const pathname = usePathname();
 
     usePublishCampaignNav(rail);
+
+    useEffect(() => {
+        persistCookie(RAIL_CAMPAIGN_COOKIE, rail.campaignId);
+    }, [rail.campaignId]);
 
     const [expanded, setExpanded] = useState(initialExpanded);
 
@@ -99,27 +134,7 @@ export function CampaignRailFrame({
         { enabled: !!rail.notifyCampaignId }
     );
 
-    const view: RailViewGroup[] = rail.groups.map((g) => ({
-        id: g.id,
-        entries: g.entries.map((e) =>
-            toView(e, rail.names, notifications)
-        ),
-    }));
-
-    const helpHref = `/campaigns/${rail.campaignId}/help`;
-
-    const props = {
-        groups: view,
-        activeKey: activeRailKey(pathname, rail.groups),
-        labels: rail.labels,
-        help: {
-            href: helpHref,
-            icon: RAIL_ICONS.help,
-            label: rail.labels.help,
-            active:
-                pathname === helpHref || pathname.startsWith(`${helpHref}/`),
-        },
-    };
+    const props = railProps(rail, pathname, notifications);
 
     return (
         <div
@@ -147,6 +162,7 @@ export function CampaignRailFrame({
                             href: '/settings/preferences',
                             icon: RAIL_ICONS.settings,
                             label: rail.labels.settings,
+                            active: pathname.startsWith('/settings/'),
                         }}
                         brand={{
                             href: LANDING_PATH[locale] ?? '/',
@@ -156,7 +172,10 @@ export function CampaignRailFrame({
                         expansion={{
                             expanded,
                             onToggle: () => {
-                                persistExpanded(!expanded);
+                                persistCookie(
+                                    RAIL_EXPANDED_COOKIE,
+                                    expanded ? '0' : '1'
+                                );
                                 setExpanded(!expanded);
                             },
                         }}

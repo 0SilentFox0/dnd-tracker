@@ -18,6 +18,8 @@ export const BODY_LIMITS = {
     battleTerrain: PLATFORM_CAP,
     /** LOCATION_PAGE_MAX_BYTES counts characters too */
     locationPage: 2 * MIB,
+    /** LORE_MAX_BYTES plus the envelope, so the schema answers for a slightly larger lore */
+    campaignLore: MIB / 2,
     /** IMPORT_LIMITS.chunkBytes of rows plus the envelope */
     contentImport: 4 * MIB,
     /** 10k diff refs with their hashes */

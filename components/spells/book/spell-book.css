@@ -1,0 +1,82 @@
+/* levels stick out of the top of the book, schools out of its left side */
+.sb { --sb-bar: 52px; --sb-side: 176px; position: relative; display: grid; flex: 1; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.sb[data-narrow] { --sb-side: 56px; }
+.sb-top { display: flex; grid-column: 2; grid-row: 1; align-items: flex-end; min-width: 0; min-height: max(var(--sb-bar), var(--sb-rise, 0px)); margin-bottom: -10px; padding-inline: 30px; }
+.sb-side { display: flex; grid-column: 1; grid-row: 2; width: var(--sb-side); min-height: 0; margin-right: -10px; padding-block: 24px 16px; }
+.sb-schools { flex: 1; }
+.sb-schools .book-mark { --cut: 10px; }
+.sb-book { grid-column: 2; grid-row: 2; min-width: 0; }
+.sb[data-narrow] .sb-top { padding-inline: 8px; }
+.sb[data-narrow] .sb-schools .book-mark { --cut: 6px; justify-content: center; gap: 3px; padding-inline: 7px 10px; }
+.sb[data-narrow] .sb-schools.book-marks > ul > li { width: calc(100% - 8px); }
+.sb[data-narrow] .sb-schools.book-marks > ul > li[data-active] { width: 100%; }
+.sb[data-narrow] .sb-schools .book-mark svg { width: 16px; height: 16px; }
+
+/* ten levels share the width: each ribbon carries the numeral and the free slots */
+.sb .sb-levels > ul > li, .sb .sb-levels > ul > li[data-active] { flex: 0 1 52px; min-width: 0; }
+.sb .sb-levels .book-mark { --cut: 10px; width: 100%; min-width: 0; height: 56px; padding-inline: 2px; }
+.sb .sb-levels .book-mark[aria-current] { height: 66px; }
+.sb-level { display: flex; flex: none; flex-direction: column; align-items: center; line-height: 1.1; }
+.sb-level b { font-weight: 700; }
+.sb-level small { font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* the dialog has a height of its own: the pages take it, nothing scrolls */
+.spellbook-dialog[data-slot='dialog-content'] { height: min(900px, calc(100dvh - 16px)); max-height: calc(100dvh - 16px); gap: 8px; }
+.spellbook-dialog[data-slot='sheet'] { height: 96dvh; max-height: 96dvh; }
+.spellbook-dialog > div:has(.sb) { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.spellbook-dialog[data-slot='sheet'] > div:has(.sb) { padding: 0 6px max(6px, env(safe-area-inset-bottom)); }
+
+.sb-list, .sb-detail { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+/* room for what touches the edge; the column gap stays wider than this */
+.sb-viewport { flex: 1; min-height: 0; margin: -12px; padding: 12px; overflow: clip; }
+/* one column of the page height: what does not fit goes to further columns, a page each (gap as in useColumnPages) */
+.sb-flow { height: 100%; columns: 1; column-gap: 40px; column-fill: auto; translate: calc(var(--sb-page, 0) * (-100% - 40px)) 0; orphans: 2; widows: 2; }
+.sb-keep, .sb-flow :is(img, button, label, table) { break-inside: avoid; }
+.sb-footer { display: flex; flex: none; align-items: flex-start; gap: 8px; }
+.sb-footer:has(button, p) { padding-top: 8px; }
+.sb-footer-slot { flex: 1; min-width: 0; }
+.sb-back { display: flex; flex: none; width: 44px; height: 48px; align-items: center; justify-content: center; border-width: 1px; }
+/* above the bleed of the viewport */
+.sb-head { position: relative; z-index: 1; display: flex; flex-direction: column; }
+/* rows have fixed heights, the pages are counted by them */
+.sb-list .book-column { gap: 0; }
+
+@media (max-width: 640px) {
+  .sb .book-shell { --book-margin: 22px; }
+}
+
+/* low windows: the dialog title already says whose pages these are */
+@media (max-height: 760px) {
+  .sb-list-title { display: none; }
+}
+
+/* a phone on its side */
+@media (max-height: 500px) {
+  .spellbook-dialog[data-slot='dialog-content'] { padding: 6px; gap: 4px; }
+  /* still read out, not seen */
+  .spellbook-dialog[data-slot='dialog-content'] > [data-slot='dialog-header'] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sb .book-shell { --book-board: 6px; --book-leaves: 9px; --book-margin: 30px; }
+  .sb .book-page { padding-top: 10px; padding-bottom: 2px; font-size: 16px; }
+  .sb .book-page::before { inset: 6px; }
+  .sb .book-page-number { padding-top: 0; font-size: 14px; line-height: 18px; }
+  .sb .book-corner, .sb .book-clasp { display: none; }
+  .sb { --sb-bar: 36px; --sb-side: 150px; }
+  .sb[data-narrow] { --sb-side: 56px; }
+  /* room for the close button of the dialog */
+  .spellbook-dialog[data-slot='dialog-content'] .sb-top { padding-right: 40px; }
+  .sb-side { padding-block: 4px; }
+  .sb-schools > ul { gap: 2px; }
+  .sb .sb-levels .book-mark { --cut: 5px; height: 40px; }
+  .sb .sb-levels .book-mark[aria-current] { height: 46px; }
+  .sb-level { flex-direction: row; align-items: baseline; gap: 4px; }
+  .sb-level-title { font-size: 20px; line-height: 24px; }
+  .sb-spell-head { gap: 8px; }
+  .sb-spell-head > span { width: 40px; height: 40px; }
+  .sb-spell-head > span :is(img, svg) { width: 28px; height: 28px; }
+  .sb-desc { margin-top: 8px; font-size: 17px; line-height: 22px; }
+  .sb-facts { margin-top: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sb-facts > div { min-height: 0; padding: 0 8px; border-right-width: 0; line-height: 20px; }
+  .sb .spell-book-seal { height: 40px; font-size: 16px; }
+  .sb-footer:has(button, p) { padding-top: 4px; }
+  .sb-back { height: 44px; }
+}

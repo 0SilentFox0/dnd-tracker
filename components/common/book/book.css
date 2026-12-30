@@ -1,0 +1,347 @@
+.book-shell {
+  --book-board: 14px;
+  --book-leaves: 16px;
+  --book-margin: 46px;
+  --book-paper: url('/rules/book-paper.webp');
+  --book-burn: color-mix(in srgb, var(--book-gold) 45%, var(--book-cover));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--book-board) calc(var(--book-board) + var(--book-leaves)) calc(var(--book-board) + 9px);
+  border-radius: 16px;
+  touch-action: pan-y pinch-zoom;
+  background-color: var(--book-cover);
+  background-image: radial-gradient(130% 100% at 50% 40%, transparent 55%, rgb(0 0 0 / .45)), var(--book-paper);
+  background-size: auto, 260px;
+  background-blend-mode: normal, multiply;
+  box-shadow: 0 22px 50px rgb(0 0 0 / .55), 0 2px 0 rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 225 170 / .16), inset 0 0 0 5px var(--book-cover), inset 0 0 0 6px color-mix(in srgb, var(--book-gold) 65%, transparent), inset 0 0 14px 6px rgb(0 0 0 / .35);
+}
+
+.book-clasp { position: absolute; z-index: 1; width: 38px; height: 38px; fill: var(--book-gold); filter: drop-shadow(0 1px 1px rgb(0 0 0 / .6)); pointer-events: none; }
+.book-clasp circle { fill: var(--book-cover); }
+.book-clasp[data-at='top-left'] { top: 0; left: 0; }
+.book-clasp[data-at='top-right'] { top: 0; right: 0; transform: scaleX(-1); }
+.book-clasp[data-at='bottom-left'] { bottom: 0; left: 0; transform: scaleY(-1); }
+.book-clasp[data-at='bottom-right'] { bottom: 0; right: 0; transform: scale(-1); }
+
+.book-spread {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+.book-spread[data-pages='one'] { grid-template-columns: minmax(0, 1fr); }
+
+/* the stack of leaves under the open spread: its outer and lower edges show */
+.book-stack {
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: -9px;
+  width: calc(50% + var(--book-leaves));
+  background-image: repeating-linear-gradient(to right, color-mix(in srgb, var(--book-page) 92%, var(--book-burn)) 0 2px, color-mix(in srgb, var(--book-page) 55%, var(--book-cover)) 2px 3px);
+  box-shadow: 0 2px 6px rgb(0 0 0 / .45);
+}
+.book-stack::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 9px;
+  background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--book-page) 90%, var(--book-burn)) 0 2px, color-mix(in srgb, var(--book-page) 52%, var(--book-cover)) 2px 3px);
+}
+.book-stack[data-at='left'] { left: calc(-1 * var(--book-leaves)); border-radius: 10px 0 0 8px; box-shadow: inset 8px 0 10px -6px rgb(50 25 8 / .6), 0 2px 6px rgb(0 0 0 / .45); }
+.book-stack[data-at='right'] { right: calc(-1 * var(--book-leaves)); border-radius: 0 10px 8px 0; box-shadow: inset -8px 0 10px -6px rgb(50 25 8 / .6), 0 2px 6px rgb(0 0 0 / .45); }
+.book-spread[data-pages='one'] .book-stack { left: 0; width: calc(100% + var(--book-leaves)); }
+
+.book-page {
+  --gutter: linear-gradient(transparent, transparent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 32px var(--book-margin) 10px;
+  color: var(--book-ink);
+  font-family: var(--font-hud-book), Georgia, serif;
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: left;
+  background-color: var(--book-page);
+  background-image: var(--gutter), radial-gradient(115% 95% at 50% 46%, transparent 58%, color-mix(in srgb, var(--book-burn) 26%, transparent) 100%), var(--book-paper);
+  background-size: auto, auto, 640px;
+  background-blend-mode: normal, normal, multiply;
+  box-shadow: inset 0 0 36px color-mix(in srgb, var(--book-burn) 45%, transparent), inset 0 0 6px color-mix(in srgb, var(--book-burn) 50%, transparent);
+}
+@media (min-width: 1800px) {
+  .book-page { font-size: 20px; }
+}
+.book-page[data-side='left'] {
+  border-radius: 10px 0 0 4px;
+  --gutter: linear-gradient(to left, rgb(48 24 6 / .5), rgb(48 24 6 / .2) 10px, rgb(48 24 6 / .06) 34px, transparent 70px);
+}
+.book-page[data-side='right'] {
+  border-radius: 0 10px 4px 0;
+  --gutter: linear-gradient(to right, rgb(48 24 6 / .5), rgb(48 24 6 / .2) 10px, rgb(48 24 6 / .06) 34px, transparent 70px);
+}
+.book-page[data-side='single'] {
+  border-radius: 4px 10px 4px 4px;
+  --gutter: linear-gradient(to right, rgb(48 24 6 / .42), rgb(48 24 6 / .1) 14px, transparent 34px);
+}
+/* a thin gold frame, open towards the spine */
+.book-page::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid color-mix(in srgb, var(--book-gold) 55%, transparent);
+  pointer-events: none;
+}
+.book-page[data-side='left']::before { right: 0; border-right: 0; }
+.book-page[data-side='right']::before { left: 0; border-left: 0; }
+
+/* the clip stands off the content: shadows, borders and glyph tails that touch the edge stay whole */
+.book-page-body { position: relative; flex: 1; min-height: 0; margin: -12px; padding: 12px; overflow: hidden; }
+.book-fit { height: 100%; }
+.book-column { display: flex; flex-direction: column; gap: 16px; overflow-wrap: break-word; }
+.book-column > div { min-width: 0; }
+.book-marks { flex: 1; align-self: flex-end; min-width: 0; font-family: var(--font-hud-book), Georgia, serif; }
+.book-marks > ul, .book-marks-probe > div { display: flex; align-items: flex-end; gap: 3px; }
+/* the shadow is cast by the li: the cut of the silk would clip it on the ribbon itself */
+.book-marks > ul > li { display: flex; flex: none; filter: drop-shadow(1px 2px 2px rgb(0 0 0 / .6)); }
+.book-marks > ul > li[data-active] { flex: 0 1 auto; min-width: 44px; filter: drop-shadow(2px 3px 4px rgb(0 0 0 / .7)); }
+
+/* a silk ribbon: the button keeps the whole box to be hit and focused, only the cloth behind it is cut */
+.book-mark { --cloth: var(--silk, var(--book-inset)); --thread: color-mix(in srgb, var(--book-gold-ink) 55%, transparent); --thread-w: 1px; --cut: 8px; position: relative; isolation: isolate; display: flex; flex: none; align-items: center; justify-content: center; gap: 7px; min-width: 40px; max-width: 100%; height: 50px; padding: var(--cut) 12px 10px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #fff2cf; font-size: 16px; white-space: nowrap; text-shadow: 0 1px 1px rgb(0 0 0 / .45); transition: translate .15s ease-out; }
+.book-mark:hover { background: transparent; color: #fff2cf; translate: 0 -3px; }
+.book-mark:focus-visible { outline: 2px solid var(--book-gold-ink); outline-offset: -2px; }
+.book-mark::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--rest, 0px) 0 0;
+  clip-path: polygon(0 0, 50% var(--cut), 100% 0, 100% 100%, 0 100%);
+  background-color: var(--cloth);
+  background-image:
+    /* two gold threads along the long edges */
+    linear-gradient(to right, transparent 2px, var(--thread) 2px calc(2px + var(--thread-w)), transparent 0 calc(100% - 2px - var(--thread-w)), var(--thread) 0 calc(100% - 2px), transparent 0),
+    /* the fold where the ribbon goes under the cover */
+    linear-gradient(to top, rgb(0 0 0 / .55), rgb(0 0 0 / .25) 11px, rgb(255 255 255 / .08) 13px, transparent 18px),
+    /* sheen across, then the weave */
+    linear-gradient(to right, rgb(0 0 0 / .3), rgb(255 255 255 / .1) 30%, transparent 55%, rgb(255 255 255 / .05) 72%, rgb(0 0 0 / .28)),
+    repeating-linear-gradient(to right, rgb(255 255 255 / .035) 0 1px, rgb(0 0 0 / .08) 1px 2px, transparent 2px 3px);
+}
+.book-mark svg { flex: none; width: 18px; height: 18px; color: var(--book-gold-ink); }
+.book-mark > span { overflow: hidden; text-overflow: ellipsis; }
+.book-mark[aria-current] { --cloth: var(--silk-lit, var(--book-inset)); --thread: var(--book-gold-ink); --thread-w: 2px; --rest: 0px; height: 60px; font-weight: 700; }
+/* ribbons rest at slightly different lengths; what can be hit stays the same */
+.book-marks > ul > li:nth-child(3n) .book-mark:not([aria-current]) { --rest: 3px; }
+.book-marks > ul > li:nth-child(3n + 2) .book-mark:not([aria-current]) { --rest: 1px; }
+.book-marks[data-compact] li:not([data-active]) .book-mark { width: 44px; padding-inline: 0; }
+.book-marks-probe { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.book-marks-probe > div { width: max-content; }
+.book-marks-probe .book-mark { font-weight: 700; }
+@media (pointer: coarse) {
+  .book-mark { min-width: 44px; height: 54px; }
+  .book-mark[aria-current] { height: 62px; }
+}
+@media (max-width: 480px) {
+  .book-marks > ul { gap: 1px; }
+  .book-mark[aria-current] { padding-inline: 6px; }
+  .book-marks[data-compact] .book-mark[aria-current] svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-mark { transition: none; }
+  .book-mark:hover { translate: none; }
+}
+
+.book-mark-count { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* out of the left edge: the right 10px are tucked under the book */
+.book-marks[data-side='left'] { align-self: stretch; min-height: 0; }
+.book-marks[data-side='left'] > ul { flex-direction: column; align-items: flex-end; height: 100%; min-height: 0; gap: 4px; }
+/* in a low window they share the height evenly; the open one is pulled clearly further */
+.book-marks[data-side='left'] > ul > li { flex: 0 1 46px; width: calc(100% - 18px); min-width: 0; min-height: 0; }
+.book-marks[data-side='left'] > ul > li:nth-child(3n) { width: calc(100% - 22px); }
+.book-marks[data-side='left'] > ul > li:nth-child(3n + 2) { width: calc(100% - 20px); }
+.book-marks[data-side='left'] > ul > li[data-active] { flex: 0 1 46px; width: 100%; }
+.book-marks[data-side='left'] .book-mark { --rest: 0px; justify-content: flex-start; gap: 6px; width: 100%; min-width: 0; height: 100%; min-height: 0; padding: 0 16px 0 calc(var(--cut) + 6px); }
+.book-marks[data-side='left'] .book-mark:hover { translate: -3px 0; }
+.book-marks[data-side='left'] .book-mark::before {
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--cut) 50%);
+  background-image:
+    linear-gradient(to bottom, transparent 2px, var(--thread) 2px calc(2px + var(--thread-w)), transparent 0 calc(100% - 2px - var(--thread-w)), var(--thread) 0 calc(100% - 2px), transparent 0),
+    linear-gradient(to left, rgb(0 0 0 / .55), rgb(0 0 0 / .25) 11px, rgb(255 255 255 / .08) 13px, transparent 20px),
+    linear-gradient(to bottom, rgb(0 0 0 / .22), rgb(255 255 255 / .1) 30%, transparent 55%, rgb(255 255 255 / .05) 72%, rgb(0 0 0 / .3)),
+    repeating-linear-gradient(to bottom, rgb(255 255 255 / .035) 0 1px, rgb(0 0 0 / .08) 1px 2px, transparent 2px 3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-marks[data-side='left'] .book-mark:hover { translate: none; }
+}
+.book-marks[data-side='left'] .book-mark-name { flex: 1; min-width: 0; text-align: left; }
+
+.book-page-body a { color: var(--book-accent-ink); text-decoration: underline; }
+.book-page-number { position: relative; padding-top: 4px; color: var(--book-muted); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+
+.book-corner { position: absolute; width: 44px; height: 44px; fill: none; stroke: var(--book-gold); stroke-width: 1.4; pointer-events: none; }
+.book-corner[data-at='top-left'] { top: 8px; left: 8px; }
+.book-corner[data-at='top-right'] { top: 8px; right: 8px; transform: scaleX(-1); }
+.book-corner[data-at='bottom-left'] { bottom: 8px; left: 8px; transform: scaleY(-1); }
+.book-corner[data-at='bottom-right'] { bottom: 8px; right: 8px; transform: scale(-1); }
+
+/* the edges: from the board to the end of the page margin, so never over the text */
+.book-edge {
+  position: absolute;
+  inset-block: 0;
+  z-index: 3;
+  width: calc(var(--book-board) + var(--book-leaves) + var(--book-margin) - 2px);
+  height: auto;
+  padding: 0;
+  translate: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.book-edge[data-direction='back'] { left: 0; border-radius: 16px 0 0 16px; }
+.book-edge[data-direction='forward'] { right: 0; border-radius: 0 16px 16px 0; }
+.book-edge:focus-visible { outline: 2px solid var(--book-gold); outline-offset: -2px; }
+.book-edge::after {
+  content: '';
+  position: absolute;
+  bottom: calc(var(--book-board) + 9px);
+  width: 34px;
+  height: 34px;
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .18s ease-out, transform .18s ease-out;
+}
+.book-edge[data-direction='back']::after {
+  left: calc(var(--book-board) + var(--book-leaves));
+  transform-origin: 0 100%;
+  border-radius: 0 8px 0 0;
+  background: linear-gradient(45deg, var(--book-burn) 0 50%, color-mix(in srgb, var(--book-page) 70%, var(--book-burn)) 50%, var(--book-page) 80%);
+  box-shadow: 3px -3px 7px rgb(50 25 8 / .35);
+}
+.book-edge[data-direction='forward']::after {
+  right: calc(var(--book-board) + var(--book-leaves));
+  transform-origin: 100% 100%;
+  border-radius: 8px 0 0 0;
+  background: linear-gradient(-45deg, var(--book-burn) 0 50%, color-mix(in srgb, var(--book-page) 70%, var(--book-burn)) 50%, var(--book-page) 80%);
+  box-shadow: -3px -3px 7px rgb(50 25 8 / .35);
+}
+@media (hover: hover) {
+  .book-edge:hover::after { opacity: 1; transform: none; }
+}
+.book-edge:focus-visible::after { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .book-edge::after { transition: none; }
+}
+
+/* chapter ribbon: <header class="book-ribbon"><p class="book-ribbon-kicker"/><h1 class="book-ribbon-title"/></header> */
+.book-ribbon, .book-inset {
+  background-color: var(--book-inset);
+  background-image: radial-gradient(120% 140% at 50% 0, rgb(255 210 140 / .09), transparent 60%);
+  color: var(--book-inset-ink);
+  border: 1px solid var(--book-gold);
+  box-shadow: inset 0 0 0 3px var(--book-inset), inset 0 0 0 4px color-mix(in srgb, var(--book-gold) 45%, transparent), 0 4px 10px -3px rgb(50 25 8 / .55);
+}
+.book-ribbon {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  padding: 8px 40px 12px;
+  border-radius: 6px;
+  text-align: center;
+}
+.book-ribbon::before,
+.book-ribbon::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  background: var(--book-inset);
+  border: 1px solid var(--book-gold);
+  box-shadow: inset 0 0 0 4px var(--book-inset), inset 0 0 0 9px var(--book-gold);
+  transform: rotate(45deg);
+}
+.book-ribbon::before { left: -10px; }
+.book-ribbon::after { right: -10px; }
+.book-ribbon-kicker { color: var(--book-inset-ink); font-size: 16px; }
+.book-ribbon-title { color: var(--book-gold-ink); font-size: 30px; font-weight: 700; line-height: 1.15; text-wrap: balance; }
+
+/* dark inset: <aside class="book-inset"><h3 class="book-inset-title"/>…</aside> */
+.book-inset { padding: 12px 18px; border-radius: 6px; }
+.book-inset-title { color: var(--book-gold-ink); font-size: 20px; font-weight: 700; }
+.book-page-body .book-inset a { color: var(--book-gold-ink); }
+
+@media (max-width: 640px) {
+  .book-shell { --book-board: 6px; --book-leaves: 9px; --book-margin: 32px; }
+  .book-page { padding-top: 24px; }
+  .book-page::before { inset: 9px; }
+  .book-corner { width: 30px; height: 30px; }
+  .book-clasp { width: 22px; height: 22px; }
+  .book-ribbon { padding-inline: 24px; }
+  .book-ribbon-title { font-size: 26px; }
+}
+
+.book-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; perspective: 4500px; }
+
+.book-spread[data-pages='one'] .book-overlay { perspective-origin: 0 50%; }
+
+.book-resting { position: absolute; inset-block: 0; width: 50%; }
+.book-resting[data-at='left'] { left: 0; }
+.book-resting[data-at='right'] { left: 50%; }
+.book-spread[data-pages='one'] .book-resting { width: 100%; }
+
+.book-strip {
+  position: absolute;
+  inset-block: 0;
+  left: 100%;
+  width: var(--strip-w);
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  animation: book-bend var(--turn-ms) ease-in-out both;
+}
+.book-strip[data-root] { left: 50%; animation-name: book-turn; }
+.book-strip[data-root][data-single] { left: 0; animation-name: book-turn-single; }
+.book-strip[data-direction='back'][data-root] { animation-direction: reverse; }
+
+/* overflow only on the faces: on a strip it would flatten the 3D; the extra 1px hides the seams */
+.book-face { position: absolute; inset: 0 -1px 0 0; overflow: hidden; backface-visibility: hidden; }
+.book-face[data-side='back'] { transform: rotateY(180deg); transform-origin: calc(var(--strip-w) / 2) 50%; }
+.book-face:empty { background: var(--book-page) var(--book-paper) 0 0 / 640px; background-blend-mode: multiply; }
+.book-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(to right, rgb(40 22 8 / var(--shade-near)), rgb(40 22 8 / var(--shade-far)));
+  animation: book-shade var(--turn-ms) ease-in-out both;
+}
+.book-face[data-side='back']::after { background: linear-gradient(to left, rgb(40 22 8 / var(--shade-near)), rgb(40 22 8 / var(--shade-far))); }
+.book-strip[data-single] > .book-face { animation: book-fade var(--turn-ms) ease-in both; }
+.book-strip[data-single][data-direction='back'] > .book-face { animation-direction: reverse; animation-timing-function: ease-out; }
+
+.book-cast { position: absolute; inset-block: 0; width: 50%; opacity: 0; animation: var(--turn-ms) ease-in-out both; }
+.book-cast[data-at='left'] { left: 0; background: linear-gradient(to left, rgb(30 16 6 / .42), rgb(30 16 6 / .12) 60%, transparent); }
+.book-cast[data-at='right'] { left: 50%; background: linear-gradient(to right, rgb(30 16 6 / .42), rgb(30 16 6 / .12) 60%, transparent); }
+.book-cast[data-at='single'] { left: 0; width: 100%; background: linear-gradient(to right, rgb(30 16 6 / .35), transparent 70%); }
+/* the shadow leads the sheet: first on the side it leaves, then on the side it lands on */
+.book-cast[data-at='right'],
+.book-cast[data-at='single'] { animation-name: book-cast-right; }
+.book-cast[data-at='left'] { animation-name: book-cast-left; }
+
+@keyframes book-turn { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes book-turn-single { from { transform: rotateY(0deg); } to { transform: rotateY(-100deg); } }
+@keyframes book-bend { 0%, 100% { transform: rotateY(0deg); } 50% { transform: rotateY(var(--bend)); } }
+@keyframes book-shade { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+/* gone by the time the single sheet passes the vertical, or it hangs beyond the cover */
+@keyframes book-fade { 0%, 40% { opacity: 1; } 80%, 100% { opacity: 0; } }
+@keyframes book-cast-right { 0%, 100% { opacity: 0; } 30% { opacity: 1; } 65% { opacity: 0; } }
+@keyframes book-cast-left { 0%, 100% { opacity: 0; } 35% { opacity: 0; } 70% { opacity: 1; } }

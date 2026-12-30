@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import {
+    uploadCampaignLoreImage,
     uploadLocationImage,
     uploadSpellProfileImage,
     uploadUnitProfileImage,
@@ -23,6 +24,23 @@ import {
 
 export type LocationImageKind = 'banner' | 'inline';
 
+export type RichImageTarget =
+    | 'location'
+    | 'unitProfile'
+    | 'spellProfile'
+    | 'campaignLore';
+
+// read per call: a test mock of the api module may carry only one of these
+const sender = (target: RichImageTarget) => {
+    if (target === 'unitProfile') return uploadUnitProfileImage;
+
+    if (target === 'spellProfile') return uploadSpellProfileImage;
+
+    return target === 'campaignLore'
+        ? uploadCampaignLoreImage
+        : uploadLocationImage;
+};
+
 const LIMITS = {
     banner: [LOCATION_BANNER_MAX_EDGE_PX, LOCATION_BANNER_UPLOAD_QUALITY],
     inline: [LOCATION_IMAGE_MAX_EDGE_PX, WORLD_MAP_UPLOAD_QUALITY],
@@ -30,7 +48,7 @@ const LIMITS = {
 
 export function useLocationImageUpload(
     campaignId: string,
-    target: 'location' | 'unitProfile' | 'spellProfile' = 'location'
+    target: RichImageTarget = 'location'
 ) {
     const t = useTranslations();
 
@@ -57,14 +75,7 @@ export function useLocationImageUpload(
                         : e;
                 });
 
-                const send =
-                    target === 'unitProfile'
-                        ? uploadUnitProfileImage
-                        : target === 'spellProfile'
-                          ? uploadSpellProfileImage
-                          : uploadLocationImage;
-
-                return await send(campaignId, blob, (message) =>
+                return await sender(target)(campaignId, blob, (message) =>
                     t(API_ERRORS.IMAGE_UPLOAD_FAILED, { message })
                 );
             } finally {

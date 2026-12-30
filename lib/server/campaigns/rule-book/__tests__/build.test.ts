@@ -8,7 +8,9 @@ import { parseRules } from '@/lib/utils/rules/schema';
 import { PRESETS } from '@/lib/utils/rules/systems/catalog';
 import en from '@/messages/en/rules.json';
 import uk from '@/messages/uk/rules.json';
-import type { BookSectionView } from '@/types/rules-share';
+import type { CampaignLore } from '@/types/campaign/lore';
+import type { RichNode } from '@/types/campaign/scenario';
+import type { BookSectionView } from '@/types/rule-book';
 
 // the setup replaces the translator with one that returns keys
 vi.unmock('@/lib/i18n/translate/translator');
@@ -50,21 +52,27 @@ const base = { system: { key: 'dnd5e' } };
 const section = (book: BookSectionView[], id: string) =>
     book.find((s) => s.id === id);
 
+const cards = (book: BookSectionView[], id: string) => {
+    const found = section(book, id);
+
+    return found?.kind === 'cards' ? found.cards : [];
+};
+
 const titles = (book: BookSectionView[], id: string) =>
-    section(book, id)?.entries.map((e) => e.title) ?? [];
+    cards(book, id).map((c) => c.title);
 
 const book = (rules: object) => buildRuleBook({ ...base, ...rules }, 'uk');
 
 /** A message key or an unfilled placeholder that reached the text */
 const RAW =
-    /(abilityRegistry|abilityText|ruleBook|gameTerms|rules|summary)\.[a-z]|\{[a-zA-Z]|undefined|\[object/;
+    /(abilityRegistry|abilityText|ruleBook\w*|gameTerms|rules|summary)\.[a-z]|\{[a-zA-Z]|undefined|\[object/;
 
 describe('the rule book', () => {
     it('of a campaign with no rules of its own tells the system and its numbers', async () => {
         const out = await buildRuleBook(base, 'uk');
 
         expect(titles(out, 'system')[0]).toBe('D&D 5e');
-        expect(section(out, 'settings')?.collapsed).toBe(true);
+        expect(section(out, 'settings')).toBeDefined();
         expect(section(out, 'scales')).toBeUndefined();
         expect(section(out, 'conditions')).toBeUndefined();
     });
@@ -117,19 +125,34 @@ describe('the rule book', () => {
             },
         });
 
-        const entry = section(out, 'mechanics')?.entries.find(
-            (e) => e.title === 'Whispers'
+        const entry = cards(out, 'mechanics').find(
+            (c) => c.title === 'Whispers'
         );
 
         expect(entry).toEqual({
             title: 'Whispers',
-            lines: ['Подробиці знає ДМ'],
+            gist: 'Подробиці знає ДМ',
+            secret: true,
         });
         expect(titles(out, 'mechanics')).toContain('Fatigue');
         expect(section(out, 'scales')).toBeUndefined();
         expect(JSON.stringify(out)).not.toMatch(
             /Gloomtide|Dread grows|doom|Unlisted|Hidden hand|-id"/
         );
+    });
+
+    it('keeps the note of a secret mechanic to the DM', async () => {
+        const out = await book({
+            scales: scaleRules('dm').scales,
+            customMechanics: {
+                list: [
+                    onScale('s', 'Whispers', 'doom', { playerNote: 'SECRET' }),
+                ],
+            },
+        });
+
+        expect(titles(out, 'mechanics')).toContain('Whispers');
+        expect(JSON.stringify(out)).not.toContain('SECRET');
     });
 
     it('is plain text whatever the DM typed', async () => {
@@ -260,18 +283,31 @@ describe('the magic section of the book', () => {
 });
 
 describe('rule book: settings that are words', () => {
-    it('tells the long rest, the initiative mode and the edition', async () => {
+    it('tells the long rest and how initiative is found', async () => {
         const out = await book({
-            outOfCombat: { longRestHitDice: 'all' },
-            initiative: { mode: 'static' },
-            encounters: { edition: '2024' },
+            outOfCombat: {
+                persistResources: true,
+                longRestHitDice: 'all',
+            },
+            classes: { enabled: true },
+            initiative: { mode: 'roll' },
         });
 
         const text = JSON.stringify(section(out, 'settings'));
 
-        expect(text).toContain(uk.sections.initiative.modeStatic);
-        expect(text).toContain('усі кубики хітів');
-        expect(text).toContain('DMG 2024');
+        expect(text).toContain('Гра сама кидає d20');
+        expect(text).toContain('всі кубики хітів');
+        expect(text).not.toContain('DMG');
+    });
+
+    it('says nothing of rests while nothing is kept between battles', async () => {
+        const out = await book({
+            outOfCombat: { persistResources: false },
+        });
+
+        expect(JSON.stringify(section(out, 'settings'))).not.toContain(
+            'відпочинок повертає'
+        );
     });
 });
 
@@ -306,5 +342,67 @@ describe('the magic section of a base that prices by weight', () => {
 
     it('says nothing of a payment left from another base', async () => {
         expect(await text({ payment: 'copies', roll }, 'en')).toBe('null');
+    });
+});
+
+describe('the lore of the book', () => {
+    const para = (text: string): RichNode => ({
+        type: 'paragraph',
+        content: [{ type: 'text', text }],
+    });
+
+    const lore: CampaignLore = {
+        version: 1,
+        chapters: [
+            {
+                id: 'world',
+                template: 'world',
+                title: '',
+                doc: {
+                    type: 'doc',
+                    content: [
+                        para('Open sea'),
+                        {
+                            type: 'paragraph',
+                            content: [
+                                {
+                                    type: 'text',
+                                    text: 'SECRET',
+                                    marks: [{ type: 'secret' }],
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+            {
+                id: 'history',
+                template: 'history',
+                title: '',
+                doc: { type: 'doc', content: [] },
+            },
+        ],
+    };
+
+    it('comes first, without secrets and empty chapters', async () => {
+        const out = await buildRuleBook(base, 'uk', lore);
+
+        expect(out[0]).toMatchObject({
+            id: 'lore',
+            title: 'Лор світу',
+            kind: 'lore',
+            chapters: [{ id: 'world', title: 'Про світ' }],
+        });
+        expect(out.slice(1)).toEqual(await buildRuleBook(base, 'uk'));
+        expect(JSON.stringify(out)).not.toContain('SECRET');
+    });
+
+    it('is absent while nothing is written', async () => {
+        const out = await buildRuleBook(base, 'uk', {
+            version: 0,
+            chapters: lore.chapters.slice(1),
+        });
+
+        expect(section(out, 'lore')).toBeUndefined();
     });
 });

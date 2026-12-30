@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { deathSavesBook } from './book';
+
 import { type SectionsContribution } from '@/lib/utils/battle/kit';
 import { itemsFromShape } from '@/lib/utils/systems-kit/rules';
 
@@ -24,6 +26,7 @@ export const DEATHSAVES_SECTIONS: SectionsContribution = {
             group: 'survival',
             mechanic: true,
             labels: 'rulesDeathSaves',
+            book: deathSavesBook,
             items: itemsFromShape(
                 DeathSavesRulesSchema.shape,
                 DEFAULT_DEATH_SAVES_RULES

@@ -2,11 +2,14 @@
 
 import { useMemo } from 'react';
 
-import { useLocationImageUpload } from './useLocationImageUpload';
+import {
+    type RichImageTarget,
+    useLocationImageUpload,
+} from './useLocationImageUpload';
 
 export function useRichPageImage(
     campaignId: string,
-    target: 'location' | 'unitProfile' | 'spellProfile' = 'location'
+    target: RichImageTarget = 'location'
 ) {
     const { upload, uploading } = useLocationImageUpload(campaignId, target);
 
