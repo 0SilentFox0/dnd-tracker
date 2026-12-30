@@ -56,11 +56,11 @@ function Group({
     return (
         <div role="group" aria-labelledby={id} className="ie-panel-group">
             <p
-                id={id}
-                className="ie-caption flex items-center gap-1.5 text-xs text-hud-ink [&_svg]:text-hud-accent-fg"
+                title={caption}
+                className="ie-caption shrink-0 items-center gap-2 text-base whitespace-nowrap text-hud-ink tabular-nums [&_svg]:text-hud-accent-fg"
             >
                 {icon}
-                {caption}
+                <span id={id}>{caption}</span>
             </p>
             <div className="flex items-center gap-1.5">{children}</div>
         </div>
@@ -105,7 +105,7 @@ function CanvasTools({ stage }: { stage: ReturnType<typeof useStageView> }) {
 
     return (
         <Group
-            icon={<Frame className="size-3.5" aria-hidden />}
+            icon={<Frame className="size-5" aria-hidden />}
             caption={`${t('groups.canvas')} · ${percent}`}
         >
             <Tool label={t('zoomOut')} onClick={stage.zoomOut}>
@@ -156,7 +156,7 @@ export function ToolPanel<Id extends string>({
     return (
         <div className="ie-panel">
             <Group
-                icon={<MapIcon className="size-3.5" aria-hidden />}
+                icon={<MapIcon className="size-5" aria-hidden />}
                 caption={t('editor.groups.mode')}
             >
                 <HudChipTabs
@@ -170,7 +170,7 @@ export function ToolPanel<Id extends string>({
                 />
             </Group>
             <Group
-                icon={<LayoutGrid className="size-3.5" aria-hidden />}
+                icon={<LayoutGrid className="size-5" aria-hidden />}
                 caption={t('editor.groups.view')}
             >
                 <HudSegmented
@@ -189,7 +189,7 @@ export function ToolPanel<Id extends string>({
             </Group>
             <CanvasTools stage={stage} />
             <Group
-                icon={<Proportions className="size-3.5" aria-hidden />}
+                icon={<Proportions className="size-5" aria-hidden />}
                 caption={t('editor.groups.resolution')}
             >
                 <ScreenSelect view={view} />
