@@ -220,8 +220,8 @@
       },
       "s5": {
         "heading": "Actions, preview and saving",
-        "b0": "The order of turn actions is set on the \"Actions\" tab of the \"Turn\" block: drag an action by its grip. The order also sets the digit hotkeys.",
-        "b1": "The \"Actions\" tab with the \"Action order\" list.",
+        "b0": "The order of turn actions is set on the \"Content\" tab of the \"Turn\" block: drag an action by its grip. The order also sets the digit hotkeys. The \"Content\" tab of \"DM panel\", \"Menu\" and \"Map tools\" also lets you reorder their tabs, buttons and tools, or hide them with the eye.",
+        "b1": "The \"Content\" tab with the \"Action order\" list.",
         "b2": {
           "i0": "\"Preview\" hides the panels, Esc brings them back. \"Player's eyes\" shows what players will see.",
           "i1": "\"Reset layout\" brings back the standard interface; you can undo it.",

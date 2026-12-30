@@ -1,7 +1,7 @@
 {
   "2026-12-29-interface-editor": {
     "title": "A new interface editor",
-    "body": "A full-screen editor for the battle and the world map: layers, block style and spacing, copies for different viewers, preview through a player’s eyes. \"Rules\" now has an \"Interface\" tile."
+    "body": "A full-screen editor for the battle and the world map: layers, style and spacing, copies, preview through a player’s eyes. DM panel tabs, menu buttons and map tools can be hidden or reordered. \"Rules\" now has an \"Interface\" tile."
   },
   "2026-12-27-rules-share": {
     "title": "Mechanics: exchange and words",
