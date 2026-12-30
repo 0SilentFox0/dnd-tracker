@@ -6,12 +6,12 @@ import { StoryScreen } from '../StoryScreen';
 import { makeForm } from './make-form';
 
 import '@/lib/test/install-systems';
+import { useStoryQuiz } from '@/lib/hooks/characters';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
+import { STORY_BLOCKS } from '@/lib/utils/characters/story';
 import { mulberry32 } from '@/lib/utils/common/rng';
-import { useStoryQuiz } from '@/systems/wfrpcreation/hooks/useStoryQuiz';
 import { useWfrpIdentityDraft } from '@/systems/wfrpcreation/hooks/useWfrpIdentityDraft';
-import { STORY_BLOCKS } from '@/systems/wfrpcreation/rules/story/types';
 
 enableRealIntl();
 afterEach(cleanup);
@@ -94,9 +94,10 @@ describe('StoryScreen', () => {
 
     it('the dice spin over the answer', () => {
         mount({
-            story: { answers: { origin: 'Порт' } },
-            shown: (key, final) =>
-                key === 'story-origin' ? 'крутиться' : final,
+            story: {
+                answers: { origin: 'Порт' },
+                shown: (id) => (id === 'origin' ? 'крутиться' : ''),
+            },
         });
 
         expect(answer('Звідки ти родом?')).toHaveValue('крутиться');

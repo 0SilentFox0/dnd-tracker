@@ -91,3 +91,14 @@ export {
 } from '@/lib/hooks/characters/quiz/useDmQuiz';
 export { useFirstOption } from '@/lib/hooks/characters/quiz/useFirstOption';
 export { useQuizLeaveGuard } from '@/lib/hooks/characters/quiz/useQuizLeaveGuard';
+export {
+    type HeroStory,
+    type StoryAppearance,
+    type StoryFields,
+    type StoryIdentityView,
+    type StoryQuizView,
+    useHeroStory,
+    useStoryAppearance,
+    useStoryIdentity,
+    useStoryQuiz,
+} from '@/lib/hooks/characters/story';

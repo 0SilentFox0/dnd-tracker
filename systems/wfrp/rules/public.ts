@@ -58,10 +58,6 @@ export {
 
 // Species profiles
 export {
-    APPEARANCE_COLOURS,
-    type AppearanceColour,
-} from '@/systems/wfrp/rules/species/colours';
-export {
     isUsableProfile,
     type SpeciesProfile,
     STAT_FLOOR,

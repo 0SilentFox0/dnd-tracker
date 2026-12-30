@@ -1,5 +1,6 @@
 import type { CharacteristicKey } from '../characteristics/constants';
-import type { AppearanceColour } from './colours';
+
+import type { AppearanceColour } from '@/lib/utils/systems-kit/appearance';
 
 export const STAT_FLOOR = 20;
 

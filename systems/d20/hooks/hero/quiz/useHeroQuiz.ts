@@ -66,7 +66,7 @@ export function useHeroQuiz({
             set: actions.setFormData,
             setSkillLevel: skills.handlers.setSkillLevel,
         },
-        classMode: { enabled: classMode.enabled, hero: heroClassMode },
+        classMode: { hero: heroClassMode },
         issues: { list: issues, clear: clearIssues },
     });
 

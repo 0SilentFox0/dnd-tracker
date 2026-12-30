@@ -7,6 +7,11 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-30-hero-story',
+        date: '2026-12-30',
+        audience: 'all',
+    },
+    {
         id: '2026-12-30-spell-price-library',
         date: '2026-12-30',
         audience: 'dm',

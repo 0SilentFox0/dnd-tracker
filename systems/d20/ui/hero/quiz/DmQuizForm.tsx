@@ -34,7 +34,7 @@ export function DmQuizForm(props: DmQuizFormProps) {
 
     const { basicInfo, abilityScores, skills } = dm.form;
 
-    const { level, classes = [], background: story } = basicInfo.data;
+    const { level, classes = [] } = basicInfo.data;
 
     const cls = classMode.byId[classes[0]?.classId ?? ''];
 
@@ -113,7 +113,7 @@ export function DmQuizForm(props: DmQuizFormProps) {
                     ...(cls && { className: cls.name }),
                 },
                 facts: classMode.enabled
-                    ? [{ kind: 'background', text: story ?? '' }]
+                    ? [{ kind: 'background', text: background.name ?? '' }]
                     : [],
                 features: { cls, feat: background.feat },
             }}

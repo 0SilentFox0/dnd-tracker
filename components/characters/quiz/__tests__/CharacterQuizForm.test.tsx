@@ -168,7 +168,7 @@ describe('CharacterQuizForm', () => {
         renderForm();
         advanced();
 
-        expect(stepButtons()).toHaveLength(3);
+        expect(stepButtons()).toHaveLength(4);
         expect(stepButtons().map((b) => b.textContent).join()).not.toMatch(
             /combat|choices/
         );

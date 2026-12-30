@@ -119,11 +119,9 @@ export const buildPlayerQuiz = ({
         {
             id: 'story',
             questions: [
-                q('biography', 'custom', {
-                    isFilled: (v) => !!v.draft.background?.trim(),
-                }),
-                q('goals', 'custom', {
-                    visible: ({ values }) => (values.draft.goals?.length ?? 0) > 0,
+                q('story', 'board', {
+                    isFilled: (v) =>
+                        !!v.draft.background?.trim() || !!v.draft.goals?.length,
                 }),
             ],
         },

@@ -7,11 +7,6 @@
 .quiz-tile[data-open]:not([data-slot-empty]) .quiz-tile-art::after { box-shadow: inset 0 0 0 max(1.5px, calc(2 * var(--u))) var(--quiz-edge-on), var(--quiz-glow); }
 .quiz-tile[data-open][data-slot-empty] .quiz-tile-art::after { box-shadow: inset 0 0 0 1px var(--quiz-edge-hover); }
 
-@media (min-width: 768px) {
-  .quiz-q:only-of-type [data-slot="biography"], .quiz-q:only-of-type [data-slot="biography-text"] { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-  .quiz-q:only-of-type [data-slot="biography-text"] textarea { flex: 1 1 0; min-height: 0; resize: none; }
-}
-
 .quiz-board { display: flex; flex-direction: column; gap: calc(20 * var(--u)); }
 .quiz-board-main { min-width: 0; display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
 .quiz-board .quiz-q + .quiz-q { padding-top: calc(12 * var(--u)); border-top: 1px solid var(--hud-line); }

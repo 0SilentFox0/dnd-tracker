@@ -3,22 +3,23 @@
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import { useTranslator } from '@/lib/hooks/systems-kit';
-import type { PlayerQuizView } from '@/systems/d20/hooks/hero';
+import type { StoryGoal } from '@/lib/utils/characters/story';
 
-type Draft = PlayerQuizView['draft'];
-
-export function DraftGoalsQuestion({ form }: { form: Draft['form'] }) {
+export function StoryGoals({
+    goals,
+    onChange,
+}: {
+    goals: StoryGoal[];
+    onChange(goals: StoryGoal[]): void;
+}) {
     const t = useTranslations('characters.draft');
 
-    const tAny = useTranslator();
+    const tKind = useTranslations('characterProfile.goals');
 
-    const { values, set } = form;
-
-    const goals = values.goals ?? [];
+    if (!goals.length) return null;
 
     return (
-        <ul className="flex flex-col gap-2">
+        <ul className="quiz-goals">
             {goals.map((g, i) => (
                 <li
                     key={`${i}-${g.text}`}
@@ -26,7 +27,7 @@ export function DraftGoalsQuestion({ form }: { form: Draft['form'] }) {
                 >
                     <span className="min-w-0 flex-1">
                         <span className="text-hud-muted">
-                            {tAny(`characterProfile.goals.${g.kind}`)}:{' '}
+                            {tKind(g.kind)}:{' '}
                         </span>
                         {g.text}
                     </span>
@@ -35,12 +36,7 @@ export function DraftGoalsQuestion({ form }: { form: Draft['form'] }) {
                         size="sm"
                         variant="ghost"
                         aria-label={t('removeGoal')}
-                        onClick={() =>
-                            set(
-                                'goals',
-                                goals.filter((_, j) => j !== i)
-                            )
-                        }
+                        onClick={() => onChange(goals.filter((_, j) => j !== i))}
                     >
                         ×
                     </Button>

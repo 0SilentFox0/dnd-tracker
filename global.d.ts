@@ -41,6 +41,8 @@ import type feedback from './messages/uk/feedback.json';
 import type gameTerms from './messages/uk/gameTerms.json';
 import type help from './messages/uk/help.json';
 import type helpPage from './messages/uk/helpPage.json';
+import type heroColours from './messages/uk/heroColours.json';
+import type heroStory from './messages/uk/heroStory.json';
 import type inventory from './messages/uk/inventory.json';
 import type maps from './messages/uk/maps.json';
 import type mapStamps from './messages/uk/mapStamps.json';
@@ -148,6 +150,8 @@ declare module 'next-intl' {
             worldLocation: typeof worldLocation;
             richPage: typeof richPage;
             characterQuiz: typeof characterQuiz;
+            heroColours: typeof heroColours;
+            heroStory: typeof heroStory;
             diceStyle: typeof diceStyle;
             // <systems:generated>
             battleD20: typeof import('./messages/uk/battleD20.json');
@@ -178,7 +182,6 @@ declare module 'next-intl' {
             wfrpMagicEditor: typeof import('./messages/uk/wfrpMagicEditor.json');
             wfrpPsychology: typeof import('./messages/uk/wfrpPsychology.json');
             wfrpRegistry: typeof import('./messages/uk/wfrpRegistry.json');
-            wfrpStory: typeof import('./messages/uk/wfrpStory.json');
             wfrpTables: typeof import('./messages/uk/wfrpTables.json');
             wfrpTraits: typeof import('./messages/uk/wfrpTraits.json');
             wfrpTrappings: typeof import('./messages/uk/wfrpTrappings.json');

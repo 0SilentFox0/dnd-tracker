@@ -10,7 +10,7 @@ import { BoardSection } from '@/components/quiz/board/BoardSection';
 
 /** An existing draft: the mechanics are settled, only the person can change */
 export function IdentityScreen({ form }: { form: WfrpDraftFormState }) {
-    const t = useTranslations('wfrpStory');
+    const t = useTranslations('heroStory');
 
     return (
         <div className="wfrp-stats">

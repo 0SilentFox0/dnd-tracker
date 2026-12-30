@@ -64,14 +64,6 @@
     "portrait": {
       "title": "What does your hero look like?"
     },
-    "biography": {
-      "title": "What is their story?",
-      "hint": "Optional: a few lines for the DM"
-    },
-    "goals": {
-      "title": "Hero goals",
-      "hint": "Goals suggested with the backstory"
-    },
     "background": {
       "create": "Create your own background",
       "title": "What is their background?",

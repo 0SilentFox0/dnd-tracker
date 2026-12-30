@@ -133,5 +133,15 @@ export const buildDefaultQuiz = (caps: QuizCaps): QuizDef<V> => ({
                   },
               ]
             : []),
+        {
+            id: 'story',
+            questions: [
+                q('story', 'board', {
+                    isFilled: (v) =>
+                        !!v.basicInfo.background?.trim() ||
+                        !!v.basicInfo.goals?.length,
+                }),
+            ],
+        },
     ],
 });

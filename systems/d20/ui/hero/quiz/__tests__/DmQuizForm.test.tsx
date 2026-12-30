@@ -25,6 +25,7 @@ const state = vi.hoisted(() => ({
     classes: [] as Record<string, unknown>[],
     classesEnabled: null as boolean | null,
     openSpells: 0,
+    backgrounds: {} as Record<string, unknown>,
     mutate: vi.fn(),
     push: vi.fn(),
 }));
@@ -115,7 +116,7 @@ vi.mock('@/systems/d20/hooks/hero/useChoiceRefs', () => ({
         classesById: {},
         featsById: {},
         spellsById: {},
-        backgroundsById: {},
+        backgroundsById: state.backgrounds,
         feats: [],
         spells: [],
     }),
@@ -138,6 +139,7 @@ beforeEach(() => {
     ];
     state.classesEnabled = null;
     state.openSpells = 0;
+    state.backgrounds = {};
     state.mutate = vi.fn().mockResolvedValue({});
     state.push = vi.fn();
 });
@@ -505,4 +507,176 @@ describe('DmQuizForm', () => {
             ).toBeNull();
         }
     );
+});
+
+const toStory = () =>
+    fireEvent.click(
+        screen.getByRole('button', { name: /characterQuiz\.step\.story/ })
+    );
+
+const part = (id: string) =>
+    fireEvent.click(
+        screen.getByRole('button', {
+            name: new RegExp(`^heroStory\\.${id}`),
+        })
+    );
+
+const write = (name: string, value: string) =>
+    fireEvent.change(screen.getByRole('textbox', { name }), {
+        target: { value },
+    });
+
+const answer = (id: string, value: string) =>
+    write(`heroStory.questions.${id}`, value);
+
+const biography = () =>
+    screen.getByRole<HTMLTextAreaElement>('textbox', {
+        name: 'characters.draft.biography',
+    });
+
+const sent = async () => {
+    await waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(1));
+
+    return state.mutate.mock.calls[0][0].basicInfo;
+};
+
+describe('DmQuizForm story step', () => {
+    it('is the last step, in quick mode too', () => {
+        renderForm();
+
+        const steps = screen.getAllByRole('button', {
+            name: /characterQuiz\.step\./,
+        });
+
+        expect(steps.at(-1)?.textContent).toContain('characterQuiz.step.story');
+    });
+
+    it('sends the composed biography when Create is pressed without leaving the part', async () => {
+        renderForm();
+        typeName();
+        toStory();
+        answer('origin', 'X');
+        create();
+
+        expect((await sent()).background).toContain(
+            'heroStory.sentences.origin'
+        );
+    });
+
+    it('sends ambitions and the secret as goals, not as biography', async () => {
+        renderForm();
+        typeName();
+        toStory();
+        part('blocks.self');
+        answer('secret', 'S');
+        answer('ambitionLong', 'L');
+        create();
+
+        const info = await sent();
+
+        expect(info.goals).toEqual([
+            { text: 'L', kind: 'main' },
+            { text: 'S', kind: 'secret' },
+        ]);
+        expect(info.background ?? '').toBe('');
+    });
+
+    it('leaves the biography empty when a background is picked', async () => {
+        state.backgrounds = {
+            b1: {
+                id: 'b1',
+                name: 'Criminal',
+                skillProficiencies: [],
+                choices: [],
+            },
+        };
+        renderForm();
+        typeName();
+        fireEvent.keyDown(
+            screen.getByRole('combobox', {
+                name: 'characterQuiz.q.background.placeholder',
+            }),
+            { key: 'ArrowDown' }
+        );
+        fireEvent.click(screen.getByRole('option', { name: 'Criminal' }));
+        create();
+
+        const info = await sent();
+
+        expect(info.background ?? '').toBe('');
+        expect(info.goals).toBeUndefined();
+    });
+
+    it('rolls the looks and opens the biography with them', async () => {
+        renderForm();
+        typeName();
+        toStory();
+        answer('origin', 'X');
+        part('blocks.appearance');
+        fireEvent.click(
+            screen.getByRole('button', { name: 'heroStory.rollAll' })
+        );
+        part('blocks.appearance');
+
+        const value = (q: string) =>
+            (
+                screen.getByLabelText(
+                    `heroStory.questions.${q}`
+                ) as HTMLTextAreaElement
+            ).value;
+
+        expect(Number(value('age'))).toBeGreaterThanOrEqual(19);
+        expect(Number(value('age'))).toBeLessThanOrEqual(46);
+        expect(Number(value('height'))).toBeGreaterThanOrEqual(155);
+        expect(Number(value('height'))).toBeLessThanOrEqual(201);
+        expect(value('eyes')).toContain('heroColours.colours.');
+        expect(value('hair')).toContain('heroColours.hairColours.');
+        create();
+
+        const [first] = ((await sent()).background ?? '').split('\n\n');
+
+        expect(first).toContain('heroStory.sentences.age');
+        expect(first).toContain('heroStory.sentences.hair');
+        expect(first).not.toContain('heroStory.sentences.origin');
+    });
+
+    it('keeps a hand-typed biography and offers the story instead', async () => {
+        renderForm();
+        typeName();
+        toStory();
+        answer('origin', 'X');
+        part('biography');
+        write('characters.draft.biography', 'mine');
+        part('blocks.origin');
+        answer('origin', 'Y');
+        part('biography');
+
+        expect(biography()).toHaveValue('mine');
+        expect(
+            screen.getByRole('button', { name: 'heroStory.replace' })
+        ).toBeTruthy();
+
+        create();
+
+        expect((await sent()).background).toBe('mine');
+    });
+
+    it('does not bring back a goal removed by hand', async () => {
+        renderForm();
+        typeName();
+        toStory();
+        part('blocks.self');
+        answer('secret', 'S');
+        part('biography');
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'characters.draft.removeGoal',
+            })
+        );
+        part('blocks.origin');
+        answer('origin', 'X');
+        create();
+
+        expect((await sent()).goals ?? []).toEqual([]);
+    });
 });

@@ -51,6 +51,8 @@ export const CAMPAIGN_NAMESPACES = [
     'worldEditor',
     'richPage',
     'characterQuiz',
+    'heroColours',
+    'heroStory',
     'compendium',
     'contentImport',
     'gameTerms',

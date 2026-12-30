@@ -2,14 +2,15 @@
 
 import { useMemo } from 'react';
 
+import { useDraftStory } from './useDraftStory';
 import { usePlayerQuizBoards } from './usePlayerQuizBoards';
 import { usePlayerQuizSubmit } from './usePlayerQuizSubmit';
+import { usePreselect } from './usePreselect';
 import { useQuizBackground } from './useQuizBackground';
 
 import {
     useArchetypeOptions,
     useCharacterQuiz,
-    useFirstOption,
     useRaces,
     useRuleSystem,
 } from '@/lib/hooks/systems-kit';
@@ -57,20 +58,10 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
 
     const { data: races = [], isSuccess: racesLoaded } = useRaces(o.campaignId);
 
-    // a saved draft keeps its own answers, a generated hero brings them
-    const preselect = !o.characterId && o.initial !== 'generate';
-
-    useFirstOption(
-        values.race,
-        preselect && system?.lineage ? races[0]?.name : undefined,
-        (name) => form.set('race', name)
-    );
-
-    useFirstOption(
-        values.classId,
-        preselect ? form.classes?.list[0]?.id : undefined,
-        (id) => form.classes?.set(id)
-    );
+    usePreselect(o, {
+        form,
+        race: system?.lineage ? races[0]?.name : undefined,
+    });
 
     const cls = form.classes?.list.find((c) => c.id === values.classId);
 
@@ -106,6 +97,8 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         },
     };
 
+    const story = useDraftStory(form);
+
     const picksSkills = classPick.target > 0;
 
     const lineage = !system || !!system.lineage;
@@ -129,6 +122,7 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         values,
         stepIndex: quiz.stepIndex,
         saved: draft.submit.isSuccess,
+        answered: story.quiz.answered,
     });
 
     const { revealed, blockedReason, footer, onSubmit } = usePlayerQuizSubmit({
@@ -136,11 +130,13 @@ export function usePlayerQuiz(o: PlayerDraftFormOptions) {
         quiz,
         refs,
         combat: board.combat,
+        story,
         noRaces: lineage && racesLoaded && races.length === 0,
     });
 
     return {
         draft,
+        story,
         quiz,
         board,
         skills,

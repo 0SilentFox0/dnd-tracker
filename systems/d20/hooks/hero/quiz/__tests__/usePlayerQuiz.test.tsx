@@ -179,6 +179,7 @@ describe('usePlayerQuiz', () => {
             values: state.values,
             stepIndex: result.current.quiz.stepIndex,
             saved: false,
+            answered: false,
         });
         expect(result.current.quiz.stepIndex).toBeGreaterThan(0);
     });
@@ -301,13 +302,21 @@ describe('usePlayerQuiz', () => {
 
         expect(result.current.quiz.canCreate).toBe(false);
         act(() => result.current.onSubmit(submitEvent()));
-        expect(state.run).toHaveBeenLastCalledWith(undefined, false);
+        expect(state.run).toHaveBeenLastCalledWith(
+            undefined,
+            false,
+            expect.anything()
+        );
 
         state.refs = refsOf({ ready: true });
         rerender();
         expect(result.current.quiz.canCreate).toBe(true);
         act(() => result.current.onSubmit(submitEvent()));
-        expect(state.run).toHaveBeenLastCalledWith(state.refs, true);
+        expect(state.run).toHaveBeenLastCalledWith(
+            state.refs,
+            true,
+            expect.anything()
+        );
     });
 
     it('class mode without classId reveals and jumps to basics', () => {
@@ -431,7 +440,11 @@ describe('usePlayerQuiz', () => {
 
         act(() => result.current.onSubmit(submitEvent()));
 
-        expect(state.run).toHaveBeenCalledWith(state.refs, false);
+        expect(state.run).toHaveBeenCalledWith(
+            state.refs,
+            false,
+            expect.anything()
+        );
     });
 
     it('another missing answer still blocks next to open choices', () => {

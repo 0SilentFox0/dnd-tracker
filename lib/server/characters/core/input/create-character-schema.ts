@@ -11,6 +11,7 @@ import {
     HERO_INITIATIVE_BOUNDS,
 } from '@/lib/constants/characters';
 import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
+import { draftGoalsSchema } from '@/lib/schemas/characters/goals';
 import { SYSTEM_HERO_SCHEMAS } from '@/lib/schemas/characters/systems-hero';
 import { SystemDataSchema } from '@/lib/schemas/common';
 import { skillLevelsInput } from '@/lib/utils/characters/skills/input';
@@ -31,6 +32,7 @@ export const createCharacterSchema = z.object({
     subrace: characterFields.subrace.optional(),
     alignment: characterFields.alignment.optional(),
     background: characterFields.background.optional(),
+    goals: draftGoalsSchema.optional(),
     avatar: characterFields.avatar.optional(),
 
     strength: z.number().min(1).max(30).default(10),

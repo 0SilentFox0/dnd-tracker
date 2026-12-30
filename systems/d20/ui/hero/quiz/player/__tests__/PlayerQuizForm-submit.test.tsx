@@ -139,6 +139,9 @@ describe('PlayerQuizForm with the real draft form', () => {
         expect(screen.getByRole('radio', { name: 'Elf' })).toBeChecked();
 
         step('story');
+        fireEvent.click(
+            screen.getByRole('button', { name: /^heroStory\.biography/ })
+        );
 
         expect(
             screen.getByRole('textbox', { name: 'characters.draft.biography' })
@@ -207,5 +210,122 @@ describe('PlayerQuizForm with the real draft form', () => {
 
         await waitFor(() => expect(updateDraft).toHaveBeenCalledTimes(2));
         await waitFor(() => expect(onChoices()).toBe(true));
+    });
+});
+
+const part = (id: string) =>
+    fireEvent.click(
+        screen.getByRole('button', {
+            name: new RegExp(`^heroStory\\.${id}`),
+        })
+    );
+
+const answer = (id: string, value: string) =>
+    fireEvent.change(
+        screen.getByRole('textbox', { name: `heroStory.questions.${id}` }),
+        { target: { value } }
+    );
+
+const guarded = () => {
+    const event = new Event('beforeunload', { cancelable: true });
+
+    window.dispatchEvent(event);
+
+    return event.defaultPrevented;
+};
+
+describe('PlayerQuizForm story step', () => {
+    beforeEach(() => {
+        localStorage.clear();
+        vi.mocked(updateDraft).mockReset().mockResolvedValue({} as never);
+    });
+
+    afterEach(cleanup);
+
+    const open = () => {
+        show();
+        fireEvent.click(screen.getByRole('radio', { name: 'Human' }));
+        step('story');
+    };
+
+    const sent = async () => {
+        await waitFor(() => expect(updateDraft).toHaveBeenCalledTimes(1));
+
+        return vi.mocked(updateDraft).mock.calls[0][2];
+    };
+
+    it('sends the composed goals without leaving the part, the saved biography kept', async () => {
+        open();
+        part('blocks.self');
+        answer('secret', 'S');
+        submit();
+
+        const body = await sent();
+
+        expect(body.background).toBe('Once upon a time');
+        expect(body.goals).toEqual([{ text: 'S', kind: 'secret' }]);
+    });
+
+    it('rolls the looks and opens the biography with them', async () => {
+        open();
+        part('blocks.appearance');
+
+        for (const q of ['age', 'height', 'eyes', 'hair'])
+            fireEvent.click(
+                screen.getByRole('button', {
+                    name: `heroStory.roll heroStory.questions.${q}`,
+                })
+            );
+        fireEvent.keyDown(window, { key: 'Escape' });
+
+        const value = (q: string) =>
+            (
+                screen.getByLabelText(
+                    `heroStory.questions.${q}`
+                ) as HTMLTextAreaElement
+            ).value;
+
+        expect(Number(value('age'))).toBeGreaterThanOrEqual(19);
+        expect(Number(value('age'))).toBeLessThanOrEqual(46);
+        expect(Number(value('height'))).toBeGreaterThanOrEqual(155);
+        expect(Number(value('height'))).toBeLessThanOrEqual(201);
+        expect(value('eyes')).toContain('heroColours.colours.');
+        expect(value('hair')).toContain('heroColours.hairColours.');
+        part('biography');
+        fireEvent.click(
+            screen.getByRole('button', { name: 'heroStory.replace' })
+        );
+        submit();
+
+        const [first] = ((await sent()).background ?? '').split('\n\n');
+
+        expect(first).toContain('heroStory.sentences.age');
+        expect(first).toContain('heroStory.sentences.hair');
+    });
+
+    it('composes the biography into an emptied field only', async () => {
+        open();
+        part('biography');
+        fireEvent.click(
+            screen.getByRole('button', { name: 'heroStory.rollAll' })
+        );
+
+        expect(
+            screen.getByRole('textbox', { name: 'characters.draft.biography' })
+        ).toHaveValue('Once upon a time');
+        expect(
+            screen.getByRole('button', { name: 'heroStory.replace' })
+        ).toBeTruthy();
+    });
+
+    it('treats a story answer of a saved draft as unsent work', () => {
+        show();
+
+        expect(guarded()).toBe(false);
+
+        step('story');
+        answer('origin', 'X');
+
+        expect(guarded()).toBe(true);
     });
 });

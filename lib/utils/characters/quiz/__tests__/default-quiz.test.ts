@@ -128,6 +128,7 @@ describe('buildDefaultQuiz', () => {
             'combat',
             'abilities',
             'choices',
+            'story',
         ]);
         expect(ids('advanced')).toEqual([
             'basics',
@@ -135,6 +136,7 @@ describe('buildDefaultQuiz', () => {
             'abilities',
             'skills',
             'choices',
+            'story',
         ]);
     });
 
@@ -160,6 +162,7 @@ describe('buildDefaultQuiz', () => {
             'basics',
             'abilities',
             'skills',
+            'story',
         ]);
         expect(visibleQuestions(steps[1], ctx).map((x) => x.id)).toContain(
             'combatScores'

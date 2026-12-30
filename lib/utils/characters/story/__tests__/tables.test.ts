@@ -1,6 +1,7 @@
 import { createTranslator } from 'use-intl/core';
 import { describe, expect, it } from 'vitest';
 
+import { APPEARANCE_COLOURS } from '../colours';
 import { rollStory, STORY_TABLES } from '../tables';
 import {
     APPEARANCE_QUESTIONS,
@@ -9,17 +10,16 @@ import {
 } from '../types';
 
 import { LOCALES } from '@/lib/i18n/config';
-import en from '@/messages/en/wfrpCreation.json';
-import enStory from '@/messages/en/wfrpStory.json';
-import uk from '@/messages/uk/wfrpCreation.json';
-import ukStory from '@/messages/uk/wfrpStory.json';
-import { APPEARANCE_COLOURS } from '@/systems/wfrp/rules/species/colours';
+import enColours from '@/messages/en/heroColours.json';
+import enStory from '@/messages/en/heroStory.json';
+import ukColours from '@/messages/uk/heroColours.json';
+import ukStory from '@/messages/uk/heroStory.json';
 
 const FORBIDDEN = /Reikland|Altdorf|Sigmar|Ranald|Empire|Імпері|Рейкл/i;
 
 const locales = {
-    uk: { creation: uk, story: ukStory },
-    en: { creation: en, story: enStory },
+    uk: { story: { ...ukStory, ...ukColours } },
+    en: { story: { ...enStory, ...enColours } },
 } as const;
 
 function lookup(messages: unknown, path: string): unknown {
@@ -35,28 +35,21 @@ function lookup(messages: unknown, path: string): unknown {
 }
 
 const textOf = (m: (typeof locales)[keyof typeof locales], key: string) =>
-    lookup(key.startsWith('story.') ? m.creation : m.story, key);
+    lookup(m.story, key);
 
 const fixedRng = (roll: number) => () => (roll - 1 + 0.5) / 100;
 
 describe('story tables', () => {
-    it.each(STORY_QUESTIONS)('%s has 10 ascending rows ending at 100', (q) => {
-        const rows = STORY_TABLES[q];
-
-        expect(rows).toHaveLength(10);
-
-        rows.forEach((row, i) => {
-            if (i > 0) expect(row.max).toBeGreaterThan(rows[i - 1].max);
-        });
-
-        expect(rows[9].max).toBe(100);
+    it.each(STORY_QUESTIONS)('%s has 10 rows, all reachable', (q) => {
+        expect(STORY_TABLES[q]).toHaveLength(10);
+        expect(rollStory(q, () => 0)).toBe(`tables.${q}.1`);
+        expect(rollStory(q, () => 0.999999)).toBe(`tables.${q}.10`);
     });
 
     it('rollStory picks the row by roll', () => {
         const r = rollStory('origin', fixedRng(37));
 
-        expect(r.roll).toBe(37);
-        expect(r.key).toBe('tables.origin.4');
+        expect(r).toBe('tables.origin.4');
     });
 
     describe.each(LOCALES)('%s texts', (locale) => {
@@ -64,11 +57,11 @@ describe('story tables', () => {
 
         const keys = [
             ...STORY_QUESTIONS.flatMap((q) =>
-                STORY_TABLES[q].map((row) => row.key)
+                STORY_TABLES[q]
             ),
             ...APPEARANCE_COLOURS.flatMap((c) => [
-                `story.colours.${c}`,
-                `story.hairColours.${c}`,
+                `colours.${c}`,
+                `hairColours.${c}`,
             ]),
             ...[...STORY_QUESTIONS, ...APPEARANCE_QUESTIONS].map(
                 (q) => `questions.${q}`
@@ -88,7 +81,7 @@ describe('story tables', () => {
         it.each(['colours', 'hairColours'] as const)(
             '%s holds the known colours and nothing else',
             (list) => {
-                expect(Object.keys(messages.creation.story[list])).toEqual([
+                expect(Object.keys(messages.story[list])).toEqual([
                     ...APPEARANCE_COLOURS,
                 ]);
             }
@@ -97,7 +90,7 @@ describe('story tables', () => {
         it('the hair colour fits its sentence in the biography', () => {
             const t = createTranslator({ locale, messages: messages.story });
 
-            const answer = messages.creation.story.hairColours['dark-brown'];
+            const answer = messages.story.hairColours['dark-brown'];
 
             expect(t('sentences.hair', { answer })).toBe(
                 locale === 'uk'

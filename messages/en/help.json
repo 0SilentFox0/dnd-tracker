@@ -28,7 +28,7 @@
       },
       "s3": {
         "heading": "Hero drafts",
-        "b0": "A player without a hero creates a draft. It appears in \"Characters\" under \"Awaiting approval\". You approve it and the hero becomes active, or send it back with a comment.",
+        "b0": "When you create a hero yourself, the last step is \"Story\": a questionnaire with a die composes the biography and goals (looks included: age, height, eyes, hair), and you can skip it. A player without a hero creates a draft. It appears in \"Characters\" under \"Awaiting approval\". You approve it and the hero becomes active, or send it back with a comment.",
         "b1": "A player's draft under \"Awaiting approval\".",
         "b2": "A draft never enters a battle, the balance or the party summary until you approve it."
       }
@@ -587,7 +587,7 @@
       },
       "s1": {
         "heading": "Hero draft",
-        "b0": "Open the campaign and go to \"My character\". While you have no hero, you create a draft: race, name, stats, portrait and backstory.",
+        "b0": "Open the campaign and go to \"My character\". While you have no hero, you create a draft: race, name, stats, portrait and backstory. The last step is \"Story\": answer the questions or roll the dice, and the answers make up the biography and goals. You can also roll or type the looks there: age, height, eyes and hair. You can skip it.",
         "b1": "The \"Create character\" button while you have no hero.",
         "b2": {
           "i0": "Any field can be generated, or everything at once.",

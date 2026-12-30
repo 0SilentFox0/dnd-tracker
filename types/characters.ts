@@ -40,6 +40,8 @@ export interface CharacterFormData {
         subrace?: string;
         alignment?: string;
         background?: string;
+        /** Goals of a new hero; an edit neither reads nor sends them */
+        goals?: DraftInput['goals'];
         backgroundId?: string | null;
         backgroundChoices?: Picks;
         backgroundFeatPicks?: Picks;
