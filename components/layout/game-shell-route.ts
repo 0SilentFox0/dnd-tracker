@@ -28,11 +28,20 @@ export function isFullBleedRoute(pathname: string | null | undefined): boolean {
     );
 }
 
+export function isInterfaceEditorRoute(
+    pathname: string | null | undefined
+): boolean {
+    return /^\/campaigns\/[^/]+\/dm\/(world\/)?interface$/.test(
+        pathname?.replace(/\/$/, '') ?? ''
+    );
+}
+
 export function isRailHiddenRoute(pathname: string | null | undefined): boolean {
     if (!pathname) return false;
 
     return (
         isFullBleedRoute(pathname) ||
+        isInterfaceEditorRoute(pathname) ||
         /^\/campaigns\/[^/]+\/dm\/print(\/.*)?$/.test(pathname.replace(/\/$/, ''))
     );
 }

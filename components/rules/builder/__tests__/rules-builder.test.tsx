@@ -118,6 +118,41 @@ describe('RulesDashboard', () => {
         );
     });
 
+    const tile = () =>
+        document.querySelector<HTMLElement>('[data-slot="rules-interface"]');
+
+    const tileHrefs = () =>
+        within(tile() as HTMLElement)
+            .getAllByRole('link')
+            .map((link) => link.getAttribute('href'));
+
+    const editors = [
+        '/campaigns/c1/dm/interface',
+        '/campaigns/c1/dm/world/interface',
+    ];
+
+    it('has a tile with both interface editors instead of a header button', () => {
+        renderBuilder(<RulesDashboard />);
+
+        expect(tileHrefs()).toEqual(editors);
+        expect(
+            document.querySelectorAll('header a[href$="interface"]')
+        ).toHaveLength(0);
+    });
+
+    it.each(['title', 'hint', 'battleHint', 'world'])(
+        'finds the interface tile by its %s',
+        (key) => {
+            renderBuilder(<RulesDashboard />);
+
+            fireEvent.change(screen.getByRole('searchbox'), {
+                target: { value: `builder.interface.${key}` },
+            });
+
+            expect(tileHrefs()).toEqual(editors);
+        }
+    );
+
     it('has separate slim cards for modules and mechanics', () => {
         renderBuilder(<RulesDashboard />);
 

@@ -1,3 +1,4 @@
+import type { HudParts } from './parts';
 import type { HudBlocksOf } from './types';
 
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
@@ -6,12 +7,15 @@ import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 export interface ScreenPart<Id extends string> {
     blocks?: HudBlocksOf<Id>;
     actions?: string[];
+    parts?: HudParts;
 }
 
 export interface ScreenDraft<Id extends string> {
     /** null = the standard screen, nothing about the blocks is stored */
     blocks: HudBlocksOf<Id> | null;
     actions: readonly string[];
+    /** only the blocks whose content differs from the default */
+    parts: HudParts;
 }
 
 /** Tiles the order does not name stay behind the ordered ones, as they were */
@@ -45,19 +49,23 @@ export const draftOfPart = <Id extends string>(
 ): ScreenDraft<Id> => ({
     blocks: part?.blocks ?? null,
     actions: orderedIds(orderable, part?.actions),
+    parts: part?.parts ?? {},
 });
 
 /** null = «standard» */
 export function partOfDraft<Id extends string>(
-    { blocks, actions }: ScreenDraft<Id>,
+    { blocks, actions, parts }: ScreenDraft<Id>,
     orderable: readonly string[]
 ): ScreenPart<Id> | null {
     const reordered = !jsonEqual(actions, orderable);
 
-    if (!blocks && !reordered) return null;
+    const arranged = Object.keys(parts).length > 0;
+
+    if (!blocks && !reordered && !arranged) return null;
 
     return {
         ...(blocks && { blocks }),
         ...(reordered && { actions: [...actions] }),
+        ...(arranged && { parts }),
     };
 }

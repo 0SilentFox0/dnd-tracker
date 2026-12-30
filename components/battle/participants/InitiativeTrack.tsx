@@ -1,18 +1,19 @@
 'use client';
 
-import { type CSSProperties, memo, useMemo, useState } from 'react';
+import { memo, useMemo, useState, type WheelEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronsRight } from 'lucide-react';
 
+import { InitiativeChip } from './InitiativeChip';
 import { RoundDivider } from './RoundDivider';
 
-import { Portrait } from '@/components/battle/hud';
 import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
-import { HudButton, HudIconButton } from '@/components/hud';
+import { HudIconButton } from '@/components/hud';
 import {
     useBattleSceneData,
     useInitiativeDrag,
     useScrollToCurrentChip,
+    useWholeChips,
 } from '@/lib/hooks/battle';
 import {
     useElementSize,
@@ -22,7 +23,7 @@ import {
 import { cn } from '@/lib/utils';
 import {
     currentRoundQueue,
-    queueItemSize,
+    portraitFit,
     queueKeys,
     type QueueLayout,
     wrapItemSize,
@@ -72,6 +73,10 @@ function currentKeyOf(
     return index < 0 ? null : keys[index];
 }
 
+function scrollSideways(e: WheelEvent<HTMLDivElement>) {
+    if (e.deltaY && !e.shiftKey) e.currentTarget.scrollLeft += e.deltaY;
+}
+
 /** Inside a grid slot the block decides the direction and the size of the chips */
 function useTrackLayout(
     vertical: boolean | undefined,
@@ -93,11 +98,14 @@ export const InitiativeTrack = memo(function InitiativeTrack({
     compact: compactProp,
     vertical: verticalProp,
     wrap = false,
+    copy,
 }: {
     onReorder?: (order: string[]) => void;
     compact?: boolean;
     vertical?: boolean;
     wrap?: boolean;
+    /** a second track: no drag, and the tour points at the original */
+    copy?: boolean;
 }) {
     const {
         battle,
@@ -109,6 +117,12 @@ export const InitiativeTrack = memo(function InitiativeTrack({
     const layout = useTrackLayout(verticalProp, compactProp, wrap);
 
     const { vertical, compact } = layout;
+
+    const slot = useHudSlot();
+
+    const portrait = slot?.portrait
+        ? portraitFit(layout, slot.portrait, vertical ? slot.px.w : slot.px.h)
+        : 1;
 
     const [showNext, setShowNext] = useState(false);
 
@@ -135,9 +149,8 @@ export const InitiativeTrack = memo(function InitiativeTrack({
 
     const dragProps = useInitiativeDrag(
         (battle.initiativeOrder ?? []).map((p) => p.basicInfo.id),
-        onReorder
+        copy ? undefined : onReorder
     );
-
 
     const wrapSize = useMemo(
         () => wrapItemSize(queue, wrap ? trackSize.width : 0),
@@ -151,14 +164,25 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         instant: reduceMotion,
     });
 
-    return (
+    // in a grid slot the toggle stays outside the scroll box and no portrait is cut
+    const fitted = !!slot && !vertical && !wrap;
+
+    useWholeChips(track, fitted, keys.join());
+
+    const toggle = !onReorder && hasNext && (
+        <NextRoundToggle
+            compact={compact}
+            vertical={vertical}
+            shown={showNext}
+            onChange={setShowNext}
+        />
+    );
+
+    const list = (
         <div
             ref={track}
-            data-tour="battle.initiative"
-            onWheel={(e) => {
-                if (e.deltaY && !e.shiftKey && !vertical)
-                    e.currentTarget.scrollLeft += e.deltaY;
-            }}
+            data-tour={copy ? undefined : 'battle.initiative'}
+            onWheel={vertical ? undefined : scrollSideways}
             className={cn(
                 'pointer-events-auto relative flex [scrollbar-width:none]',
                 vertical
@@ -168,7 +192,9 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                       : 'w-full items-center overflow-x-auto overflow-y-hidden',
                 !vertical &&
                     !wrap &&
-                    (compact ? 'gap-1 px-1.5 py-0.5' : 'gap-2 px-3 py-1.5')
+                    (compact ? 'gap-1 px-1.5 py-0.5' : 'gap-2 px-3 py-1.5'),
+                fitted &&
+                    'min-w-0 [&>[data-cut]:not(:focus-within)]:pointer-events-none [&>[data-cut]:not(:focus-within)]:opacity-0'
             )}
         >
             {queue.map((e, i) => {
@@ -182,68 +208,34 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                     );
 
                 return (
-                    <HudButton
+                    <InitiativeChip
                         key={keys[i]}
-                        data-flip={keys[i]}
-                        data-current={e.current ? '' : undefined}
-                        data-initiative-chip=""
-                        style={{ '--i': i } as CSSProperties}
-                        type="button"
-                        data-ux-tile
-                        onClick={() => open(e.participant.basicInfo.id)}
-                        className={cn(
-                            'shrink-0',
-                            dragProps && 'cursor-grab touch-none'
-                        )}
-                        {...dragProps?.(e.participant.basicInfo.id)}
-                    >
-                        <span className="flex flex-col items-center gap-0.5">
-                            <Portrait
-                                fx="track"
-                                key={e.current ? 'current' : 'queued'}
-                                className={cn(
-                                    e.current &&
-                                        'animate-[hud-turn_.6s_ease-out]'
-                                )}
-                                participant={e.participant}
-                                size={queueItemSize(
-                                    layout,
-                                    wrapSize,
-                                    e.current
-                                )}
-                                current={e.current}
-                                marks={{
-                                    me:
-                                        !e.current &&
-                                        mine.has(e.participant.basicInfo.id),
-                                    extra: e.kind === 'extra',
-                                }}
-                            />
-                            {e.current && (
-                                <small
-                                    className={cn(
-                                        'hud-sc truncate leading-none font-bold text-[#f3ead2] [text-shadow:0_1px_3px_#000,0_0_2px_#000]',
-                                        compact
-                                            ? 'max-w-14 text-xs'
-                                            : 'max-w-20 text-xs'
-                                    )}
-                                >
-                                    {e.participant.basicInfo.name}
-                                </small>
-                            )}
-                        </span>
-                    </HudButton>
+                        entry={e}
+                        place={{ flip: keys[i], index: i }}
+                        look={{
+                            layout,
+                            wrapSize,
+                            portrait,
+                            me:
+                                !e.current &&
+                                mine.has(e.participant.basicInfo.id),
+                        }}
+                        drag={dragProps?.(e.participant.basicInfo.id)}
+                        onOpen={open}
+                    />
                 );
             })}
             {wrap && <span aria-hidden className="basis-full" />}
-            {!onReorder && hasNext && (
-                <NextRoundToggle
-                    compact={compact}
-                    vertical={vertical}
-                    shown={showNext}
-                    onChange={setShowNext}
-                />
-            )}
+            {!fitted && toggle}
+        </div>
+    );
+
+    if (!fitted) return list;
+
+    return (
+        <div className="pointer-events-auto flex w-full min-w-0 items-center">
+            {list}
+            {toggle}
         </div>
     );
 });

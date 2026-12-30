@@ -40,9 +40,9 @@ export function useLayoutDraft<Id extends string>(
 
     const history = useUndoStack<ScreenDraft<Id>>({ limit: UNDO_LIMIT });
 
-    const { blocks, actions } = edited ?? saved;
+    const { blocks, actions, parts } = edited ?? saved;
 
-    const current: ScreenDraft<Id> = { blocks, actions };
+    const current: ScreenDraft<Id> = { blocks, actions, parts };
 
     const show = (next: ScreenDraft<Id>) =>
         setEdited({ ...next, base: edited?.base ?? stored.version });
@@ -59,6 +59,8 @@ export function useLayoutDraft<Id extends string>(
 
     return {
         current,
+        /** nothing of the screen differs from «standard» */
+        clean: !partOfDraft(current, orderable),
         /** what a save would send, null when nothing differs from the stored layout */
         unsaved:
             edited && !jsonEqual(part, partOfDraft(saved, orderable))
@@ -67,10 +69,12 @@ export function useLayoutDraft<Id extends string>(
         standard(): ScreenDraft<Id> {
             return draftOfPart<Id>(null, orderable);
         },
-        apply(next: ScreenDraft<Id>) {
+        /** `merge`: part of the previous step, as the ticks of one slider gesture */
+        apply(next: ScreenDraft<Id>, merge = false) {
             if (jsonEqual(next, current)) return;
 
-            history.push(current);
+            if (!merge) history.push(current);
+
             show(next);
         },
         /** edits made while the save was on its way stay, now on top of it */

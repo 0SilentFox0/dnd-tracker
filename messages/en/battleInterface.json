@@ -1,5 +1,6 @@
 {
   "title": "Battle interface",
+  "copyName": "{name} (copy)",
   "blocks": {
     "topbar": "Round",
     "menu": "Menu",
@@ -15,78 +16,9 @@
     "party": "Party",
     "log": "Log"
   },
-  "zones": {
-    "tl": "Top left",
-    "tl2": "Top, left of centre",
-    "tc": "Top centre",
-    "tr2": "Top, right of centre",
-    "tr": "Top right",
-    "t2": "Below top, centre",
-    "l1": "Left edge, top",
-    "l2": "Left edge, middle",
-    "l3": "Left edge, bottom",
-    "li": "Left, second column",
-    "r1": "Right edge, top",
-    "r2": "Right edge, middle",
-    "r3": "Right edge, bottom",
-    "ri": "Right, second column",
-    "b2": "Above bottom, centre",
-    "bl": "Bottom left",
-    "bl2": "Bottom, left of centre",
-    "bc": "Bottom centre",
-    "br2": "Bottom, right of centre",
-    "br": "Bottom right"
-  },
   "panels": {
     "button": "Panels",
     "close": "Close panel"
-  },
-  "presets": {
-    "standard": "Standard",
-    "moreMap": "More map",
-    "video": "With video"
-  },
-  "editor": {
-    "save": "Save",
-    "saveFailed": "Could not save the layout",
-    "saved": "Saved",
-    "undo": "Undo",
-    "redo": "Redo",
-    "viewer": "View as",
-    "viewerDm": "DM",
-    "viewerPlayer": "Player",
-    "screen": "Screen size",
-    "mapVisible": "{percent}% of the map stays visible",
-    "mapLow": "The blocks cover more than half of the map",
-    "folded": "Folded at this size: {names}",
-    "gridNote": "After the first change the screen switches to a grid, so other blocks may move slightly",
-    "required": "Required block",
-    "show": "Show the “{name}” block",
-    "warnOff": "The battle gets awkward without this block",
-    "zone": "Zone",
-    "width": "Width",
-    "height": "Height",
-    "smaller": "Smaller",
-    "bigger": "Bigger",
-    "swap": "Swap with “{name}”",
-    "busy": "Taken",
-    "blockList": "Blocks",
-    "actionOrder": "Action order",
-    "channel": "System action",
-    "moveUp": "Move up: {name}",
-    "moveDown": "Move down: {name}",
-    "desktopOnly": "Block layout can be changed on a computer"
-  },
-  "conflict": {
-    "title": "The layout has changed",
-    "message": "It was saved in another window. Which version should stay?",
-    "mine": "Mine",
-    "theirs": "Saved one"
-  },
-  "tabs": {
-    "label": "Screen",
-    "battle": "Battle",
-    "world": "World map"
   },
   "magic": {
     "pool": "{name}: {current} of {max}",

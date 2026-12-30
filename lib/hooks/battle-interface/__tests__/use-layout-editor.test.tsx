@@ -60,7 +60,7 @@ const toggleTimer = (result: Hook) =>
     act(() => result.current.edit.toggle('timer', true));
 
 const startSave = (result: Hook) => {
-    let done: Promise<void> | undefined;
+    let done: Promise<unknown> | undefined;
 
     act(() => {
         done = result.current.save.run();
@@ -86,6 +86,73 @@ afterEach(() => {
     cleanup();
     m.getUiLayout.mockReset();
     m.saveUiLayout.mockReset();
+});
+
+describe('useLayoutEditor block content', () => {
+    const hideLog = (result: Hook) =>
+        act(() => result.current.edit.parts('menu', { hidden: ['log'] }));
+
+    it('changes the content without switching the grid on, and undoes it', async () => {
+        const { result } = setup();
+
+        hideLog(result);
+
+        expect(result.current.draft.standard).toBe(true);
+        expect(result.current.draft.clean).toBe(false);
+        expect(result.current.save.dirty).toBe(true);
+
+        await startSave(result)();
+
+        expect(m.saveUiLayout.mock.calls[0][1].layout).toEqual({
+            parts: { menu: { hidden: ['log'] } },
+        });
+
+        act(() => result.current.edit.undo());
+
+        expect(result.current.draft.parts).toEqual({});
+    });
+
+    it('keeps content and order under any preset, «standard» too; reset clears', () => {
+        const { result } = setup();
+
+        hideLog(result);
+        act(() => result.current.edit.preset('video'));
+
+        expect(result.current.draft.parts.menu).toEqual({ hidden: ['log'] });
+
+        act(() => result.current.edit.order(reversed));
+        act(() => result.current.edit.preset('standard'));
+
+        expect(result.current.draft.standard).toBe(true);
+        expect(result.current.draft.parts.menu).toEqual({ hidden: ['log'] });
+        expect(result.current.draft.actions).toEqual(reversed);
+
+        act(() => result.current.edit.reset());
+
+        expect(result.current.draft.parts).toEqual({});
+        expect(result.current.draft.actions).toEqual(ORDERABLE_ACTIONS);
+        expect(result.current.draft.clean).toBe(true);
+    });
+
+    it('resets the content of one block with the block', () => {
+        const { result } = setup();
+
+        hideLog(result);
+        act(() => result.current.edit.order(reversed));
+
+        expect(result.current.edit.contentChanged('menu')).toBe(true);
+        expect(result.current.edit.contentChanged('dock')).toBe(true);
+
+        act(() => result.current.edit.resetBlock('menu'));
+
+        expect(result.current.draft.parts).toEqual({});
+        expect(result.current.draft.actions).toEqual(reversed);
+        expect(result.current.draft.standard).toBe(true);
+
+        act(() => result.current.edit.resetBlock('dock'));
+
+        expect(result.current.draft.actions).toEqual(ORDERABLE_ACTIONS);
+    });
 });
 
 describe('useLayoutEditor', () => {
@@ -123,7 +190,7 @@ describe('useLayoutEditor', () => {
         act(() => result.current.selected.select('dock'));
         act(() => result.current.edit.move('br'));
         act(() => result.current.edit.toggle('dock', false));
-        act(() => result.current.edit.resize({ w: 11, h: 3 }));
+        act(() => result.current.edit.resize({ w: 12, h: 3 }));
 
         expect(result.current.draft.standard).toBe(true);
     });
@@ -154,6 +221,36 @@ describe('useLayoutEditor', () => {
         expect(result.current.draft.blocks.dm?.z).toBe('l1');
     });
 
+    it('spaces, styles and locks a block, each one a history step', () => {
+        const { result } = setup();
+
+        act(() => result.current.edit.space('dm', { m: 8 }));
+        act(() => result.current.edit.style('dm', { bg: 60 }));
+        act(() => result.current.edit.lock('dm', true));
+
+        expect(result.current.draft.blocks.dm).toMatchObject({
+            m: 8,
+            s: { bg: 60 },
+            lock: true,
+        });
+        expect(result.current.view.resolved?.placed.dm?.style).toEqual({
+            bg: 60,
+        });
+
+        act(() => result.current.edit.undo());
+
+        expect(result.current.draft.blocks.dm).not.toHaveProperty('lock');
+    });
+
+    it('does not turn the grid on for a default style', () => {
+        const { result } = setup();
+
+        act(() => result.current.edit.style('dm', { scale: 100 }));
+        act(() => result.current.edit.lock('dm', false));
+
+        expect(result.current.draft.standard).toBe(true);
+    });
+
     it('resolves the screen for the chosen viewer and size', () => {
         const { result } = setup();
 
@@ -165,6 +262,59 @@ describe('useLayoutEditor', () => {
         expect(result.current.view.resolved?.placed.dm).toBeUndefined();
         expect(result.current.view.resolved?.placed.audio).toBeTruthy();
         expect(result.current.view.screen).toEqual({ w: 1366, h: 768 });
+    });
+
+    const portrait = (result: Hook, avatar: 100 | 150) =>
+        act(() => result.current.edit.style('hero', { avatar }));
+
+    it('grows the hero for a larger portrait in one undo step', () => {
+        const { result } = setup();
+
+        act(() => result.current.edit.toggle('call', false));
+        portrait(result, 150);
+
+        expect(result.current.draft.blocks.hero).toMatchObject({
+            h: 5,
+            s: { avatar: 150 },
+        });
+        expect(result.current.view.portraitShort('hero')).toBeNull();
+
+        act(() => result.current.edit.undo());
+
+        expect(result.current.draft.blocks.hero).toEqual(
+            HUD_DEFAULT_BLOCKS.hero
+        );
+    });
+
+    it('keeps the grown block when the portrait goes back to 100%', () => {
+        const { result } = setup();
+
+        act(() => result.current.edit.toggle('call', false));
+        portrait(result, 150);
+        portrait(result, 100);
+
+        expect(result.current.draft.blocks.hero?.h).toBe(5);
+    });
+
+    it('says what holds the portrait back when a neighbour stops the growth', () => {
+        const { result } = setup();
+
+        // the call block stands right above the hero
+        portrait(result, 150);
+
+        expect(result.current.draft.blocks.hero?.h).toBe(4);
+        expect(result.current.view.portraitShort('hero')).toBe('h');
+    });
+
+    it('does not resize a locked block for its portrait', () => {
+        const { result } = setup();
+
+        act(() => result.current.edit.toggle('call', false));
+        act(() => result.current.edit.lock('hero', true));
+        portrait(result, 150);
+
+        expect(result.current.draft.blocks.hero?.h).toBe(4);
+        expect(result.current.view.portraitShort('hero')).toBe('h');
     });
 
     it('stores nothing after «standard»', async () => {

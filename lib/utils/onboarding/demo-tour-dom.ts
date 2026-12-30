@@ -174,11 +174,25 @@ export async function prepareTourStep(
 
     const find = () => (arrived() ? document.querySelector(item.target) : null);
 
+    // a part the layout hides never comes: its container names it, nothing to wait for
+    const hiddenSelectors = [
+        item.target,
+        ...(item.clickFromTarget
+            ? [`[data-tour="${item.clickFromTarget}"]`]
+            : []),
+    ].map((selector) => selector.replace('[data-tour=', '[data-tour-hidden~='));
+
+    const hidden = () =>
+        arrived() &&
+        hiddenSelectors.some((selector) => document.querySelector(selector));
+
     if (item.clickFromTarget) {
         const sourceSelector = `[data-tour="${item.clickFromTarget}"]`;
 
         const source = await waitFor(
-            () => (arrived() ? document.querySelector(sourceSelector) : null),
+            () =>
+                hidden() ||
+                (arrived() ? document.querySelector(sourceSelector) : null),
             Math.min(deadline, Date.now() + CLICK_SOURCE_WAIT_MS)
         );
 
@@ -213,9 +227,9 @@ export async function prepareTourStep(
         }
     }
 
-    const target = await waitFor(find, deadline);
+    const target = await waitFor(() => hidden() || find(), deadline);
 
-    if (!target) return;
+    if (!(target instanceof Element)) return;
 
     await revealTarget(target);
 

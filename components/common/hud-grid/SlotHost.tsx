@@ -20,7 +20,8 @@ export function SlotHost({ bind }: { bind: (host: HudHost | null) => void }) {
         <div
             ref={setEl}
             data-hud-host=""
-            className="pointer-events-none flex size-full flex-col gap-1 data-[side=bottom]:justify-end data-[side=left]:items-start data-[side=right]:items-end data-[side=bottom]:items-center data-[side=top]:items-center"
+            // the zone's anchor, as for a block drawn straight in its slot
+            className="pointer-events-none flex size-full flex-col gap-1 [align-items:inherit] [justify-content:inherit]"
             data-side={value?.side}
         />
     );

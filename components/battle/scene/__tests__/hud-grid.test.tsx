@@ -244,4 +244,82 @@ describe('the battle screen with a layout', () => {
 
         expect(clear()).toBe('');
     });
+
+    describe('copies', () => {
+        const party = { z: 'li', w: 5, h: 8 } as const;
+
+        const copy = { z: 'ri', w: 5, h: 8 } as const;
+
+        const base: HudBlocks = {
+            ...HUD_DEFAULT_BLOCKS,
+            dm: null,
+            palette: null,
+            call: null,
+            audio: null,
+        };
+
+        const fold = (slot: HTMLElement | null) =>
+            slot?.querySelector<HTMLButtonElement>(
+                '[data-hud-block] > button[aria-expanded]'
+            );
+
+        it('keeps a DM copy off the player screen', () => {
+            const { slot } = mount(
+                layoutOf({
+                    ...base,
+                    party,
+                    'party~2': { ...copy, see: 'dm' },
+                })
+            );
+
+            expect(slot('party')).not.toBeNull();
+            expect(slot('party~2')).toBeNull();
+        });
+
+        it('draws the copy while the original is off', () => {
+            const { slot } = mount(
+                layoutOf({ ...base, party: null, 'party~2': copy })
+            );
+
+            expect(slot('party')).toBeNull();
+            expect(slot('party~2')).not.toBeNull();
+        });
+
+        it('folds the copy alone', () => {
+            const { slot } = mount(
+                layoutOf({ ...base, party, 'party~2': copy })
+            );
+
+            fireEvent.click(fold(slot('party~2')) as HTMLButtonElement);
+
+            expect(fold(slot('party~2'))?.getAttribute('aria-expanded')).toBe(
+                'false'
+            );
+            expect(fold(slot('party'))?.getAttribute('aria-expanded')).toBe(
+                'true'
+            );
+        });
+
+        it('neither reorders through the initiative copy nor doubles the tour anchor', () => {
+            const { slot, container } = mount(
+                layoutOf({
+                    ...base,
+                    'initiative~2': { z: 'l2', w: 2, h: 8 },
+                }),
+                { isDM: true }
+            );
+
+            const chips = slot('initiative~2')?.querySelectorAll(
+                '[data-initiative-chip]'
+            );
+
+            expect(chips?.length).toBeGreaterThan(0);
+            chips?.forEach((chip) =>
+                expect(chip.className).not.toContain('cursor-grab')
+            );
+            expect(
+                container.querySelectorAll('[data-tour="battle.initiative"]')
+            ).toHaveLength(1);
+        });
+    });
 });

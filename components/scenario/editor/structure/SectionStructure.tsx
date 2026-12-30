@@ -94,9 +94,11 @@ export const SectionStructure = memo(function SectionStructure({
 }) {
     const t = useTranslations('scenarioDesk');
 
+    const sortTexts = useTranslations('scenarioDesk.sections.sort');
+
     const ids = sections.map((s) => s.id);
 
-    const sort = useSectionSort(ids, on.move);
+    const sort = useSectionSort(ids, on.move, sortTexts);
 
     const root = useRef<HTMLElement>(null);
 

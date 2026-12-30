@@ -62,7 +62,10 @@ export function EditorHeroEyesMap({
                                 />
                             </InHudHost>
                         )}
-                        <InHudHost id="legend">
+                        <InHudHost
+                            id="legend"
+                            copy={<WorldMapLegend fog={v.fog} />}
+                        >
                             <WorldMapLegend fog={v.fog} />
                         </InHudHost>
                         <WorldMapView

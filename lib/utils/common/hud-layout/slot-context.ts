@@ -8,6 +8,8 @@ export interface HudSlotValue {
     side: 'left' | 'right' | 'top' | 'bottom';
     flow: 'row' | 'col';
     px: HudSize;
+    /** factor of the portraits; absent = their own size */
+    portrait?: number;
 }
 
 export const HudSlotContext = createContext<HudSlotValue | null>(null);

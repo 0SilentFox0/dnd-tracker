@@ -143,7 +143,7 @@ export const WORLD_SHOTS: ShotDef[] = [
         fixture: 'demo',
         role: 'dm',
         path: '/campaigns/{id}/dm/world/interface',
-        steps: [{ waitFor: 'h2:has-text("Blocks")' }],
+        steps: [{ waitFor: '[data-testid=hud-stage]' }],
         target: null,
     },
     {

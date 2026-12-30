@@ -28,6 +28,7 @@ import { WorldInterfaceEditor } from '../WorldInterfaceEditor';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { uiLayoutKeys } from '@/lib/hooks/battle-interface';
+import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 
 const fetched = vi.fn();
 
@@ -35,6 +36,7 @@ function renderEditor() {
     const client = new QueryClient();
 
     client.setQueryData(uiLayoutKeys.view('c1'), { version: 2, layout: null });
+    client.setQueryData(battleMapKeys.list('c1'), []);
 
     return render(
         <QueryClientProvider client={client}>
@@ -93,11 +95,18 @@ describe('WorldInterfaceEditor', () => {
         pick('places');
         click(/zones\.r1\..*swap/);
 
-        expect(screen.getByText(/zones\.r1/, { selector: 'p' })).toBeTruthy();
+        const here = (zone: string) =>
+            screen
+                .getByRole('button', {
+                    name: new RegExp(`zoneCurrent.*zones\\.${zone}"`),
+                })
+                .getAttribute('aria-pressed');
+
+        expect(here('r1')).toBe('true');
 
         pick('work');
 
-        expect(screen.getByText(/zones\.l1/, { selector: 'p' })).toBeTruthy();
+        expect(here('l1')).toBe('true');
     });
 
     it('stops a block at its neighbour', () => {
@@ -105,13 +114,15 @@ describe('WorldInterfaceEditor', () => {
 
         pick('tools');
 
-        const wider = () =>
-            screen.getByRole('button', { name: /editor\.width.*bigger/ });
+        const width = () =>
+            screen.getByRole<HTMLInputElement>('textbox', {
+                name: /editor\.width/,
+            });
 
-        for (let i = 0; i < 40 && !wider().hasAttribute('disabled'); i += 1)
-            fireEvent.click(wider());
+        fireEvent.change(width(), { target: { value: '5000' } });
+        fireEvent.blur(width());
 
-        expect(wider()).toBeDisabled();
+        expect(Number(width().value)).toBeLessThan(1848);
         expect(screen.getByTestId('stage-crumbs')).toBeTruthy();
     });
 
@@ -119,14 +130,16 @@ describe('WorldInterfaceEditor', () => {
         renderEditor();
 
         expect(
-            screen.getByTestId('row-crumbs').querySelector('[role="switch"]')
-        ).toBeNull();
+            within(screen.getByTestId('row-crumbs'))
+                .getAllByRole('button')[1]
+                .getAttribute('aria-disabled')
+        ).toBe('true');
     });
 
     it('shows the player neither the view nor the tools', () => {
         renderEditor();
 
-        click(/editor\.viewerPlayer/, 'radio');
+        click(/editor\.playerEyes/, 'switch');
 
         for (const id of ['view', 'tools']) {
             expect(screen.queryByTestId(`stage-${id}`)).toBeNull();
@@ -145,11 +158,33 @@ describe('WorldInterfaceEditor', () => {
         expect(preview('places')?.textContent).toContain(
             'worldInterface.preview.places.harbor'
         );
-        expect(preview('places')?.querySelector('img')).toBeNull();
+
+        const pictures = [...preview('places')!.querySelectorAll('img')];
+
+        expect(pictures.length).toBeGreaterThan(0);
+
+        // only the picture the app ships, none of the campaign's
+        for (const img of pictures)
+            expect(img.getAttribute('src')).toContain('citadel-960.webp');
         expect(preview('crumbs')?.textContent).toContain(
             'worldInterface.preview.region'
         );
+        expect(
+            preview('tools')?.querySelector('[data-slot="world-tools"]')
+        ).not.toBeNull();
+        expect(
+            preview('view')?.querySelector('[data-slot="world-mode-switch"]')
+        ).not.toBeNull();
         expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it('draws the work panel as a panel, not as a blank frame', () => {
+        renderEditor();
+
+        const work = screen.getByTestId('stage-work');
+
+        expect(work.querySelector('.world-ornate .world-panel-header')).toBeTruthy();
+        expect(work.textContent).toContain('preview.placeAbout');
     });
 
     it('only explains itself on a phone', () => {

@@ -145,29 +145,31 @@ html[data-palette] body,
 .hud-range::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 9999px; background: var(--palette-panel-2); border: 1px solid var(--hud-line); box-shadow: var(--hud-sh-btn); }
 .hud-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 9999px; background: var(--palette-panel-2); border: 1px solid var(--hud-line); box-shadow: var(--hud-sh-btn); }
 
-.game-shell-mobile-actions [data-slot="header-pill-link"] {
-  width: 44px;
-  height: 44px;
-  justify-content: center;
-  padding-inline: 0;
-  border-radius: .55rem;
-}
+@media (max-width: 639.98px) {
+  .game-shell-actions [data-slot="header-pill-link"] {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    padding-inline: 0;
+    border-radius: .55rem;
+  }
 
-html[data-palette="parchment"] .game-shell-mobile-actions [data-slot="header-pill-link"] {
-  border-color: var(--color-hud-rule);
-  background: var(--color-hud-field);
-  color: var(--color-hud-ink);
-}
+  html[data-palette="parchment"] .game-shell-actions [data-slot="header-pill-link"] {
+    border-color: var(--color-hud-rule);
+    background: var(--color-hud-field);
+    color: var(--color-hud-ink);
+  }
 
-html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pill-link"]:is(:hover, :active) {
-  border-color: var(--color-hud-ink);
-  background: var(--color-hud-panel-2);
-  filter: none;
-}
+  html[data-palette="parchment"] .game-shell-actions a[data-slot="header-pill-link"]:is(:hover, :active) {
+    border-color: var(--color-hud-ink);
+    background: var(--color-hud-panel-2);
+    filter: none;
+  }
 
-.game-shell-mobile-actions a[data-slot="header-pill-link"]:focus-visible {
-  outline: 2px solid var(--color-hud-accent-fg);
-  outline-offset: 2px;
+  .game-shell-actions a[data-slot="header-pill-link"]:focus-visible {
+    outline: 2px solid var(--color-hud-accent-fg);
+    outline-offset: 2px;
+  }
 }
 
 .shell-header-placeholder { height: var(--shell-header-h); border-bottom: 1px solid var(--hud-rule); background: color-mix(in srgb, var(--palette-page, #0d0a08) 80%, transparent); }

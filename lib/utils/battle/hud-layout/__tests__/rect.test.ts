@@ -56,8 +56,8 @@ describe('zoneRect', () => {
 
 describe('overlaps', () => {
     it('counts only blocks that can be on one screen', () => {
-        expect(sharesScreen('palette', 'audio')).toBe(false);
-        expect(sharesScreen('palette', 'log')).toBe(true);
+        expect(sharesScreen({}, 'palette', 'audio')).toBe(false);
+        expect(sharesScreen({}, 'palette', 'log')).toBe(true);
 
         const place = { z: 'r3' as const, w: 5, h: 5 };
 

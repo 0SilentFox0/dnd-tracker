@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Ellipsis } from 'lucide-react';
@@ -36,7 +36,43 @@ const flatten = (groups: RailProps['groups']): RailViewLeaf[] =>
         g.entries.flatMap((e) => (isViewFlyout(e) ? e.items : [e]))
     );
 
-export function BottomBar({ groups, activeKey, labels, help }: RailProps) {
+function PrimaryLink({
+    leaf,
+    active,
+    unreadLabel,
+}: {
+    leaf: RailViewLeaf;
+    active: boolean;
+    unreadLabel: RailProps['labels']['unread'];
+}) {
+    const Icon = leaf.icon;
+
+    return (
+        <Link
+            href={leaf.href}
+            aria-label={railAriaLabel(leaf, unreadLabel)}
+            aria-current={active ? 'page' : undefined}
+            className={cn(CELL, 'relative', active && ACTIVE)}
+        >
+            <Icon />
+            {leaf.unread && (
+                <UnreadDot className="top-1 left-[calc(50%+6px)]" />
+            )}
+            <span className="max-w-full truncate">{leaf.label}</span>
+        </Link>
+    );
+}
+
+export function BottomBar({
+    groups,
+    activeKey,
+    labels,
+    help,
+    extra,
+}: RailProps & {
+    /** one more entry of the sheet that is not a link */
+    extra?: ReactNode;
+}) {
     const [open, setOpen] = useState(false);
 
     const mounted = useSyncExternalStore(subscribe, () => true, () => false);
@@ -64,29 +100,14 @@ export function BottomBar({ groups, activeKey, labels, help }: RailProps) {
                 data-bottom-bar
                 className="fixed inset-x-0 bottom-0 z-40 flex h-[var(--rail-bottom-h)] items-stretch gap-1 border-t border-hud-rule bg-hud-page px-2 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
             >
-                {primary.map((leaf) => {
-                    const Icon = leaf.icon;
-
-                    const active = leaf.key === activeKey;
-
-                    return (
-                        <Link
-                            key={leaf.key}
-                            href={leaf.href}
-                            aria-label={railAriaLabel(leaf, labels.unread)}
-                            aria-current={active ? 'page' : undefined}
-                            className={cn(CELL, 'relative', active && ACTIVE)}
-                        >
-                            <Icon />
-                            {leaf.unread && (
-                                <UnreadDot className="top-1 left-[calc(50%+6px)]" />
-                            )}
-                            <span className="max-w-full truncate">
-                                {leaf.label}
-                            </span>
-                        </Link>
-                    );
-                })}
+                {primary.map((leaf) => (
+                    <PrimaryLink
+                        key={leaf.key}
+                        leaf={leaf}
+                        active={leaf.key === activeKey}
+                        unreadLabel={labels.unread}
+                    />
+                ))}
                 <button
                     type="button"
                     aria-label={labels.more}
@@ -134,6 +155,7 @@ export function BottomBar({ groups, activeKey, labels, help }: RailProps) {
                             </li>
                         );
                     })}
+                    {extra && <li className="empty:hidden">{extra}</li>}
                 </ul>
             </ResponsiveDialog>
         </>

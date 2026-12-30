@@ -26,18 +26,39 @@ const TIMER_PX = 30;
 
 const RIBBON_PX = 146;
 
-export function heroForm({ w, h }: HudSize, timerUnder: boolean) {
+/** Slot px in which the medallion is drawn `portrait` times its full size */
+export const heroPortraitNeed = (portrait: number, timerUnder: boolean) => ({
+    w: MEDAL_PX * portrait,
+    h: MEDAL_PX * portrait + MEDAL_TAIL_PX + (timerUnder ? TIMER_PX : 0),
+});
+
+/** `portrait` = the block's factor: a bigger medallion stays within the slot */
+export function heroForm(
+    { w, h }: HudSize,
+    timerUnder: boolean,
+    portrait = 1
+) {
     const room = h - MEDAL_TAIL_PX - (timerUnder ? TIMER_PX : 0);
 
     const byHeight = Math.floor((room / MEDAL_PX) * 100) / 100;
 
     const small = w < MEDAL_PX || byHeight < 0.75;
 
+    const own = clamp(byHeight, 0.32, small ? 0.56 : 1);
+
+    const zoom =
+        portrait > 1
+            ? clamp(Math.min(byHeight, w / MEDAL_PX), own, own * portrait)
+            : own * portrait;
+
+    /** width the ribbon loses to a bigger medallion */
+    const taken = Math.max(0, MEDAL_PX * (zoom - own));
+
     return {
         small,
         /** of the medallion */
-        zoom: clamp(byHeight, 0.32, small ? 0.56 : 1),
-        ribbon: !small && w >= 500 && h >= RIBBON_PX,
-        slotRow: w >= 700,
+        zoom,
+        ribbon: !small && w >= 500 + taken && h >= RIBBON_PX,
+        slotRow: w >= 700 + taken,
     };
 }

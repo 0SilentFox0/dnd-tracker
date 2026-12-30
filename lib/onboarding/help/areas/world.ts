@@ -145,9 +145,10 @@ export const WORLD_ARTICLES: HelpArticleDef[] = [
                 icon: 'tools', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-interface-editor' },
-                    { kind: 'list', count: 3 },
+                    { kind: 'list', count: 4 },
                 ],
             },
+            { icon: 'layers', blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { icon: 'world', blocks: [{ kind: 'p' }, { kind: 'p' }] },
         ],
     },

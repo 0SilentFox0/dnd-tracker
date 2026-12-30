@@ -168,6 +168,7 @@
     "undead": "Undead"
   },
   "abbreviations": {
+    "short": "Abbreviations",
     "title": "Abbreviations reference",
     "srOnly": "Abbreviations information",
     "description": "What the ability and stat abbreviations mean",

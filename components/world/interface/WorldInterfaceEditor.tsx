@@ -22,14 +22,19 @@ export function WorldInterfaceEditor({ campaignId }: { campaignId: string }) {
                 title: t('title'),
                 warnOff: t('warnOff'),
                 nameOf: (id) => t(`blocks.${id}`),
+                describe: (id) => t(`about.${id}`),
             }}
-            preview={(id, zone, size) => (
-                <WorldBlockPreview id={id} zone={zone} size={size} />
+            preview={(id, zone, size, look) => (
+                <WorldBlockPreview
+                    id={id}
+                    zone={zone}
+                    size={size}
+                    look={look}
+                    viewer={editor.view.viewer}
+                />
             )}
             extras={{
-                notice: (
-                    <OnboardingHint id="dm.world-interface" className="mb-3" />
-                ),
+                notice: <OnboardingHint id="dm.world-interface" />,
             }}
         />
     );

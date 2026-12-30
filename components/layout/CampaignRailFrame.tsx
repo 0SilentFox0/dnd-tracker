@@ -16,6 +16,7 @@ import {
     isRailHiddenRoute,
     shouldUseGameShell,
 } from '@/components/layout/game-shell-route';
+import { AbbreviationsInfoDialog } from '@/components/layout/header/AbbreviationsInfoDialog';
 import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/campaign/rail';
 import { RAIL_ICONS } from '@/lib/constants/campaign/rail-icons';
 import { NOTIFICATION_RAIL_TYPES } from '@/lib/constants/platform/notifications';
@@ -53,6 +54,17 @@ const toView = (
         ? { ...decorate(entry), items: entry.items.map(decorate) }
         : decorate(entry);
 };
+
+function SkipLink({ label }: { label: string }) {
+    return (
+        <a
+            href="#campaign-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-lg focus:border focus:border-hud-accent focus:bg-hud-panel focus:px-3 focus:py-2 focus:text-hud-accent-fg"
+        >
+            {label}
+        </a>
+    );
+}
 
 export function CampaignRailFrame({
     rail,
@@ -116,14 +128,7 @@ export function CampaignRailFrame({
             className="flex min-w-0"
             style={{ '--side-rail-w': expanded ? '14rem' : '4.5rem' } as CSSProperties}
         >
-            {!hidden && (
-                <a
-                    href="#campaign-content"
-                    className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-lg focus:border focus:border-hud-accent focus:bg-hud-panel focus:px-3 focus:py-2 focus:text-hud-accent-fg"
-                >
-                    {rail.labels.skip}
-                </a>
-            )}
+            {!hidden && <SkipLink label={rail.labels.skip} />}
             {!hidden && (
                 <aside
                     data-side-rail
@@ -168,7 +173,12 @@ export function CampaignRailFrame({
             >
                 {children}
             </div>
-            {!hidden && <BottomBar {...props} />}
+            {!hidden && (
+                <BottomBar
+                    {...props}
+                    extra={<AbbreviationsInfoDialog row />}
+                />
+            )}
         </div>
     );
 }

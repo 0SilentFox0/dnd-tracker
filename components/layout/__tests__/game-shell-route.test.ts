@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     isFullBleedRoute,
+    isInterfaceEditorRoute,
     isRailHiddenRoute,
     shouldUseGameShell,
 } from '../game-shell-route';
@@ -96,4 +97,24 @@ describe('isRailHiddenRoute', () => {
     ])('%s -> %s', (path, hidden) => {
         expect(isRailHiddenRoute(path)).toBe(hidden);
     });
+});
+
+describe('isInterfaceEditorRoute', () => {
+    it.each([
+        '/campaigns/x/dm/interface',
+        '/campaigns/x/dm/interface/',
+        '/campaigns/x/dm/world/interface',
+        '/campaigns/x/dm/world/interface/',
+    ])('%s hides the rail but keeps the demo banner', (path) => {
+        expect(isInterfaceEditorRoute(path)).toBe(true);
+        expect(isRailHiddenRoute(path)).toBe(true);
+        expect(isFullBleedRoute(path)).toBe(false);
+    });
+
+    it.each(['/campaigns/x/dm/world', '/campaigns/x/dm/interface/a', null])(
+        '%s is not the editor',
+        (path) => {
+            expect(isInterfaceEditorRoute(path)).toBe(false);
+        }
+    );
 });

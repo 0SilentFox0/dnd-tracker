@@ -15,11 +15,7 @@ import { Button } from '@/components/ui/button';
 import { useIsAdmin } from '@/lib/hooks/admin';
 import { useSessionUser } from '@/lib/hooks/auth';
 
-export function HeaderActions({
-    mode = 'all',
-}: {
-    mode?: 'all' | 'primary' | 'secondary';
-}) {
+export function HeaderActions() {
     const t = useTranslations('common.header');
 
     const sessionUser = useSessionUser();
@@ -28,13 +24,16 @@ export function HeaderActions({
 
     return (
         <>
-            {mode !== 'secondary' && <JoinBattleButton />}
-            {mode !== 'secondary' && <WatchShowButton />}
-            {mode !== 'secondary' && <HelpSearchButton />}
-            {mode !== 'secondary' && sessionUser?.email && <WhatsNewButton />}
-            {mode !== 'secondary' && sessionUser?.email && <NotificationBell />}
-            {mode !== 'primary' && <AbbreviationsInfoDialog />}
-            {mode !== 'secondary' && isAdmin && (
+            <JoinBattleButton />
+            <WatchShowButton />
+            <HelpSearchButton />
+            {sessionUser?.email && <WhatsNewButton />}
+            {sessionUser?.email && <NotificationBell />}
+            {/* on a phone the «More» sheet of the campaign bottom bar has it */}
+            <div className="max-sm:[html:has([data-rail-bar])_&]:hidden">
+                <AbbreviationsInfoDialog />
+            </div>
+            {isAdmin && (
                 <Button
                     asChild
                     variant="ghost"
@@ -47,19 +46,17 @@ export function HeaderActions({
                     </Link>
                 </Button>
             )}
-            {mode !== 'secondary' && (
-                <Button
-                    asChild
-                    variant="ghost"
-                    size="icon"
-                    className="w-9 text-hud-muted hover:bg-transparent hover:text-hud-ink"
-                >
-                    <Link href="/profile">
-                        <UserAvatar user={sessionUser} className="size-7" />
-                        <span className="sr-only">{t('profile')}</span>
-                    </Link>
-                </Button>
-            )}
+            <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="w-9 text-hud-muted hover:bg-transparent hover:text-hud-ink"
+            >
+                <Link href="/profile">
+                    <UserAvatar user={sessionUser} className="size-7" />
+                    <span className="sr-only">{t('profile')}</span>
+                </Link>
+            </Button>
         </>
     );
 }

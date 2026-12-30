@@ -13,13 +13,15 @@ const PICKER = '[role="menu"], [role="listbox"], [role="combobox"]';
 
 const suppressions = createExternalStore(0);
 
+export const underDialog = () => !!document.querySelector(DIALOG);
+
 /** Modifier chords (Ctrl/Cmd+key) are only blocked while typing or under an open dialog. */
 export function chordBlocked(e: KeyboardEvent): boolean {
     const target = e.target as HTMLElement | null;
 
     if (target?.closest?.(TYPING) || target?.isContentEditable) return true;
 
-    return !!document.querySelector(DIALOG);
+    return underDialog();
 }
 
 /** Single-key shortcuts must not fire while typing, with a modifier held, or under an open dialog, menu or select. */

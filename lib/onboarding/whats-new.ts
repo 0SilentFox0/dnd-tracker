@@ -7,6 +7,12 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-29-interface-editor',
+        date: '2026-12-29',
+        audience: 'dm',
+        href: '/help/dm-battle-interface',
+    },
+    {
         id: '2026-12-29-magic-payment-switch',
         date: '2026-12-29',
         audience: 'dm',

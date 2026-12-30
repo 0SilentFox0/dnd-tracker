@@ -42,6 +42,11 @@ const TOOLS = [
 
 const PINNABLE: readonly WorldTool[] = ['point', 'zone', 'entry', 'enemy'];
 
+type ToolbarDrawing = Pick<
+    ReturnType<typeof useMapDrawing>,
+    'tool' | 'setTool' | 'pinned' | 'draft' | 'undoVertex'
+>;
+
 export function WorldToolbar({
     drawing,
     mode = 'build',
@@ -51,7 +56,7 @@ export function WorldToolbar({
     onSettings,
     filters,
 }: {
-    drawing: ReturnType<typeof useMapDrawing>;
+    drawing: ToolbarDrawing;
     mode?: WorldMode;
     snap?: { enabled: boolean; setEnabled(v: boolean): void };
     readOnly?: boolean;

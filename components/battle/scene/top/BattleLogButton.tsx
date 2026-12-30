@@ -11,15 +11,8 @@ const TYPING = 'input, textarea, select, [contenteditable]';
 
 const LogIcon = actionIcon.railLog;
 
-export function BattleLogButton({
-    open,
-    onToggle,
-}: {
-    open: boolean;
-    onToggle: () => void;
-}) {
-    const t = useTranslations('battle.drawers');
-
+/** `L` toggles the log, whether the menu shows its button or not */
+export function useLogHotkey(onToggle: () => void) {
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.code !== 'KeyL' || e.repeat || e.defaultPrevented) return;
@@ -35,6 +28,16 @@ export function BattleLogButton({
 
         return () => window.removeEventListener('keydown', onKey);
     }, [onToggle]);
+}
+
+export function BattleLogButton({
+    open,
+    onToggle,
+}: {
+    open: boolean;
+    onToggle: () => void;
+}) {
+    const t = useTranslations('battle.drawers');
 
     return (
         <HudIconButton

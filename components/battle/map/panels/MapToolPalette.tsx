@@ -9,18 +9,14 @@ import {
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronUp } from 'lucide-react';
 
-import {
-    buildPaletteGroups,
-    type PaletteGroupId,
-    type PaletteItem,
-} from './palette/palette-groups';
+import type { PaletteGroupId, PaletteItem } from './palette/palette-groups';
 import { focusFirstItem, focusGroup, onPaletteKey } from './palette/palette-keys';
 import { PaletteFlyout } from './palette/PaletteFlyout';
 import { PaletteGroupButton } from './palette/PaletteGroupButton';
 import { PaletteItemButton } from './palette/PaletteItemButton';
-import { LOOK_NAME_KEYS, PLACE_ICON, STATE_EDGE_IDS } from './palette-tools';
+import { usePaletteGroups } from './palette/usePaletteGroups';
+import { PLACE_ICON } from './palette-tools';
 
-import { modeUiOf } from '@/components/battle/modes';
 import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
 import {
@@ -29,15 +25,8 @@ import {
     usePaletteFlyout,
 } from '@/lib/hooks/battle';
 import { useBindCallToolbarSlot } from '@/lib/hooks/call';
-import { useCoarsePointer } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
-import {
-    type DmToolId,
-    type DmToolsMode,
-    visibleTools,
-} from '@/lib/utils/battle/dm-tools';
-import { activeModeWithConfig } from '@/lib/utils/battle/modes';
+import type { DmToolId, DmToolsMode } from '@/lib/utils/battle/dm-tools';
 
 const HANDLE_AT = {
     phone: 'hud-tool-col-phone relative',
@@ -100,17 +89,7 @@ export function MapToolPalette({
 }: MapToolPaletteProps) {
     const t = useTranslations('battleDm.palette');
 
-    const tDm = useTranslations('battleDm');
-
-    const tSetup = useTranslations('battleSetup.map');
-
-    const tUpdate = useTranslations('battle.map.update');
-
-    const tMaps = useTranslator('maps');
-
     const { collapsed, allHidden, toggle } = useHudBlock('palette');
-
-    const touch = useCoarsePointer();
 
     const slot = useHudSlot();
 
@@ -136,40 +115,9 @@ export function MapToolPalette({
         viaKey.current = false;
     }, [open]);
 
-    const edgesInMode = !!activeModeWithConfig(scene.map);
-
-    const edgeHint = (id: DmToolId) =>
-        edgesInMode
-            ? tSetup('edgesDisabledMode')
-            : scene.edgesLinked && !STATE_EDGE_IDS.includes(id)
-              ? tSetup('edgesLinked')
-              : undefined;
+    const groups = usePaletteGroups(scene, { mode, inUse, phone });
 
     if (!scene.placement || !scene.terrainTool || allHidden) return null;
-
-    const groups = buildPaletteGroups(scene, {
-        shown: new Set(visibleTools('map', mode, inUse).map((x) => x.id)),
-        phone,
-        touch,
-        ui: modeUiOf(scene.map),
-        labels: {
-            place: tDm('tools.place.name'),
-            draw: tSetup('groups.draw'),
-            edges: tSetup('panels.edges'),
-            environment: tSetup('groups.environment'),
-            look: tSetup('panels.look'),
-            map: tSetup('groups.map'),
-            mode: tSetup('panels.mode'),
-        },
-        hints: {
-            edge: edgeHint,
-            upToDate: tUpdate('upToDate'),
-            look: {
-                lookPaint: tMaps(LOOK_NAME_KEYS.lookPaint),
-                lookLamps: tMaps(LOOK_NAME_KEYS.lookLamps),
-            },
-        },
-    });
 
     if (collapsed)
         return (

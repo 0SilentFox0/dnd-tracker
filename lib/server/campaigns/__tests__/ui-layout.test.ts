@@ -121,6 +121,11 @@ describe('campaign interface route', () => {
         ],
         ['a required block switched off', { dock: null }],
         ['an unknown zone', { dock: { z: 'xx', w: 11, h: 3 } }],
+        ['a copy of the hero', { 'hero~2': { z: 'bl', w: 9, h: 4 } }],
+        [
+            'an audience without a copy',
+            { party: { z: 'li', w: 5, h: 8, see: 'dm' } },
+        ],
     ])('rejects %s with 400', async (_, blocks) => {
         const res = await put(save({ layout: { blocks } }));
 
@@ -140,11 +145,56 @@ describe('campaign interface route', () => {
         ],
         ['a battle block on the world screen', 'world', { dock: null }],
         ['a world block on the battle screen', 'battle', { crumbs: null }],
+        [
+            'an audience on the map path itself',
+            'world',
+            {
+                crumbs: { z: 'tc', w: 10, h: 1, see: 'dm' },
+                'crumbs~2': { z: 'b2', w: 10, h: 1 },
+            },
+        ],
     ])('rejects %s with 400', async (_, screen, blocks) => {
         const res = await put(save({ screen, layout: { blocks } }));
 
         expect(res.status).toBe(400);
         expect(m.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('saves a copy with its audience', async () => {
+        const blocks = {
+            party: { z: 'li', w: 5, h: 8 },
+            'party~2': { z: 'ri', w: 5, h: 8, see: 'dm' },
+        };
+
+        expect((await put(save({ layout: { blocks } }))).status).toBe(200);
+    });
+
+    it('reads a broken copy without failing', async () => {
+        stored({
+            v: 1,
+            battle: {
+                blocks: {
+                    party: { z: 'li', w: 5, h: 8, see: 'dm' },
+                    'hero~2': { z: 'bl', w: 9, h: 4 },
+                    'log~2': 'junk',
+                },
+            },
+            world: {
+                blocks: {
+                    crumbs: { z: 'tc', w: 10, h: 1, see: 'player' },
+                },
+            },
+        });
+
+        const res = await GET(new Request('http://x'), params);
+
+        const { layout: read } = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(read.battle.blocks.party).not.toHaveProperty('see');
+        expect(read.battle.blocks).not.toHaveProperty('hero~2');
+        expect(read.battle.blocks).not.toHaveProperty('log~2');
+        expect(read.world.blocks.crumbs).not.toHaveProperty('see');
     });
 
     it('a battle save carries the world part over as it is', async () => {
