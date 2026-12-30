@@ -46,6 +46,8 @@ export function BookSheets({
         ) : null;
     };
 
+    const numberOf = (at: number) => `${at + 1} / ${pages.length}`;
+
     return (
         <BookSpread
             bookRef={bookRef}
@@ -61,8 +63,9 @@ export function BookSheets({
                 )
             }
             numbers={{
-                left: page + 1,
-                right: page + 1 < pages.length ? page + 2 : undefined,
+                left: numberOf(page),
+                right:
+                    page + 1 < pages.length ? numberOf(page + 1) : undefined,
             }}
             turning={{
                 ...turns,

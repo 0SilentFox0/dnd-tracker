@@ -47,6 +47,12 @@ describe('RuleBook', () => {
         expect(screen.queryByText(/card\.example/)).toBeNull();
     });
 
+    it('tells the place of a page in its section', () => {
+        open();
+
+        expect(screen.getAllByText('1 / 1').length).toBeGreaterThan(0);
+    });
+
     it('goes to the next section after the last page', () => {
         open();
         fireEvent.keyDown(window, { key: 'ArrowRight' });
