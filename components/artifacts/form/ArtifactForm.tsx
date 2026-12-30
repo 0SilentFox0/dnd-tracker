@@ -29,6 +29,7 @@ import { systemUiOf } from '@/components/systems';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
+import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
 import {
     ARTIFACT_RARITY_VALUES,
     ARTIFACT_SLOT_VALUES,
@@ -38,6 +39,7 @@ import {
     useArtifactPreview,
 } from '@/lib/hooks/artifacts/form';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { useSystemLimits } from '@/lib/hooks/systems';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
@@ -45,6 +47,7 @@ import type { ArtifactFormSubmitPayload } from '@/lib/utils/artifacts/artifact-f
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
+import { limitOf } from '@/lib/utils/rules/systems/limits';
 import type { IdName } from '@/types/common';
 import type { ArtifactSetOption } from '@/types/content/artifacts';
 
@@ -194,6 +197,8 @@ const gearTabs = (
         : []),
 ];
 
+const ITEM_DC = { min: ITEM_LIMITS.dc[0], max: ITEM_LIMITS.dc[1] };
+
 export function ArtifactForm({
     campaignId,
     artifactSets,
@@ -216,6 +221,8 @@ export function ArtifactForm({
     const preview = useArtifactPreview(data, artifactSets, data.setId);
 
     const rules = useCampaignRules(campaignId).data;
+
+    const systemLimits = useSystemLimits(campaignId);
 
     const ui = rules
         ? systemUiOf(rules.system.key, rules.system.modules)
@@ -283,6 +290,10 @@ export function ArtifactForm({
                     onChange={(item) => set('item', item)}
                     itemsEnabled={itemsEnabled}
                     withProperty={!!parts?.artifactProperty}
+                    limits={{
+                        rank: systemLimits.spellRank.max,
+                        dc: limitOf(rules, 'dc', ITEM_DC),
+                    }}
                 />
             ),
         },

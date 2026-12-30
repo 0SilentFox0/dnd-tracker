@@ -8,6 +8,7 @@ import { SPELL_FLAG_SCHEMAS } from './spell';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import { ScaleIdSchema } from '@/lib/utils/abilities/schema/common';
 import { AnyConditionSchema } from '@/lib/utils/abilities/schema/effects/condition';
 import {
@@ -150,7 +151,7 @@ export const FlagSchema = z.discriminatedUnion('flag', [
             .optional(),
         school: z.string().min(1).optional(),
         maxTargets: z.number().int().min(2).optional(),
-        maxLevel: z.number().int().min(1).max(9).optional(),
+        maxLevel: z.number().int().min(1).max(SPELL_RANK_CAP).optional(),
     }),
     z.object({ ...flagBase, flag: z.literal('attackHitsAllEnemies') }),
     z.object({ ...flagBase, flag: z.literal('seeEnemyHp') }),

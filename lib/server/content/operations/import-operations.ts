@@ -8,6 +8,10 @@ import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { importContent } from '@/lib/server/content/import/import-content';
 import { translateImportReport } from '@/lib/server/content/import/translate-report';
 import {
+    assertValuesWithinLimits,
+    unitLimitValues,
+} from '@/lib/server/content/system-limits';
+import {
     assertEffectsInComposition,
     dropForeignConditions,
     foreignPartsOf,
@@ -57,6 +61,8 @@ export async function importUnits(ctx: OperationContext) {
         rules.system,
         units.flatMap((unit) => unit.abilities ?? [])
     );
+
+    assertValuesWithinLimits(rules.system, units.flatMap(unitLimitValues));
 
     await assertCampaignRefs(actor.campaignId, {
         spell: [

@@ -1,8 +1,9 @@
 import { DEFAULT_PRICES, MANA_PRICES, MANA_SCALE } from './defaults';
 import type { MagicLayersRules, MagicPayment } from './schema';
 
-const same = (a: readonly number[], b: readonly number[]) =>
-    a.every((n, i) => n === b[i]);
+/** Against a default table, which ends at the ninth level */
+const same = (a: readonly number[], table: readonly number[]) =>
+    table.every((n, i) => n === a[i]);
 
 interface SwitchOptions {
     scaleId?: string;

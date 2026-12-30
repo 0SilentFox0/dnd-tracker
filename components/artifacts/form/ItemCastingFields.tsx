@@ -6,6 +6,7 @@ import { CastingParameterFields } from '@/components/artifacts/casting/CastingPa
 import {
     type ItemSpell,
     ItemSpellFields,
+    type ItemSpellLimits,
 } from '@/components/artifacts/casting/ItemSpellFields';
 import { Button } from '@/components/ui/button';
 import { useSpellRefs } from '@/lib/hooks/spells';
@@ -15,10 +16,12 @@ export function ItemCastingFields({
     campaignId,
     value,
     onChange,
+    limits,
 }: {
     campaignId: string;
     value: ItemStats;
     onChange: (patch: Partial<ItemStats>) => void;
+    limits?: ItemSpellLimits;
 }) {
     const t = useTranslations('artifacts.casting');
 
@@ -62,6 +65,7 @@ export function ItemCastingFields({
                     key={spell.spellId}
                     spell={spell}
                     library={library}
+                    limits={limits}
                     onPatch={(patch) => patchSpell(index, patch)}
                     onRemove={() =>
                         onChange({

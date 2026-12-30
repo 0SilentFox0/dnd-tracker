@@ -11,8 +11,10 @@ import {
     addedIds,
     assertCampaignRefs,
 } from '@/lib/server/campaigns/campaign-refs';
+import { assertCampaignLimits } from '@/lib/server/content/campaign-limits';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { ContentError } from '@/lib/server/content/errors';
+import { nestedLimitValues } from '@/lib/server/content/system-limits';
 import {
     assertCampaignEffects,
     storedEffectOwners,
@@ -59,8 +61,15 @@ export const featsResource = defineResource<FeatRow, CreateInput, UpdateInput>({
     editView: toFeatEditData,
     find: (actor, id) =>
         prisma.feat.findFirst({ where: { id, campaignId: actor.campaignId } }),
+    checkLimits: (actor, value, stored) =>
+        assertCampaignLimits(
+            actor,
+            nestedLimitValues(value.choices),
+            nestedLimitValues(stored?.choices)
+        ),
     async create(actor, data) {
         await assertCampaignEffects(actor, data.abilities);
+        await assertCampaignLimits(actor, nestedLimitValues(data.choices));
         await assertNameFree(actor.campaignId, data.name);
         await assertCampaignRefs(actor.campaignId, {
             spell: columns.choiceSpellIds(data.choices),
@@ -87,6 +96,11 @@ export const featsResource = defineResource<FeatRow, CreateInput, UpdateInput>({
             actor,
             data.abilities,
             storedEffectOwners(existing.abilities)
+        );
+        await assertCampaignLimits(
+            actor,
+            nestedLimitValues(data.choices),
+            nestedLimitValues(existing.choices)
         );
         await assertCampaignRefs(actor.campaignId, {
             spell: addedIds(

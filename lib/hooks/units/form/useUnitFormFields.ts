@@ -12,6 +12,7 @@ import { byName } from '@/lib/utils/common/format/text';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { rebaseForm } from '@/lib/utils/content/rebase-form';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
+import { limitOf } from '@/lib/utils/rules/systems/limits';
 import type { Unit } from '@/types/content/units';
 
 export function useUnitFormFields(
@@ -64,6 +65,11 @@ export function useUnitFormFields(
             modules: rules?.system.modules,
             systemDef,
             scales: rules?.scales?.list ?? [],
+            limits: {
+                unitLevel: limitOf(rules, 'unitLevel'),
+                spellRank: limitOf(rules, 'spellRank'),
+                dc: limitOf(rules, 'dc', { min: 5, max: 30 }),
+            },
         },
         abilities,
     };

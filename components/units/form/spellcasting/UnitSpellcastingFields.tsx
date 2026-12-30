@@ -11,14 +11,21 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { DEFAULT_LIMITS } from '@/lib/utils/rules/systems/limits';
 import type { Spell } from '@/types/content/spells';
 import type { Unit, UnitSpellcasting } from '@/types/content/units';
 
-const DC_BOUNDS = [5, 30] as const;
+interface SpellcastingLimits {
+    spellRank: { min: number; max: number };
+    dc: { min: number; max: number };
+}
+
+const DEFAULT_SPELLCASTING_LIMITS: SpellcastingLimits = {
+    spellRank: DEFAULT_LIMITS.spellRank,
+    dc: DEFAULT_LIMITS.dc,
+};
 
 const ATTACK_BOUNDS = [-5, 20] as const;
-
-const CAST_LEVEL_BOUNDS = [1, 9] as const;
 
 function SpellGrantCard({
     grant,
@@ -26,7 +33,9 @@ function SpellGrantCard({
     name,
     onPatch,
     onRemove,
+    limits,
 }: {
+    limits: SpellcastingLimits;
     grant: SpellGrant;
     index: number;
     name: string;
@@ -62,14 +71,14 @@ function SpellGrantCard({
                     id={`grant-level-${index}`}
                     label={t('castLevel', { name })}
                     value={grant.castLevel}
-                    bounds={CAST_LEVEL_BOUNDS}
+                    bounds={[1, limits.spellRank.max]}
                     onChange={(castLevel) => onPatch({ castLevel })}
                 />
                 <BoundedField
                     id={`grant-dc-${index}`}
                     label={t('grantDc', { name })}
                     value={grant.dc}
-                    bounds={DC_BOUNDS}
+                    bounds={[limits.dc.min, limits.dc.max]}
                     onChange={(dc) => onPatch({ dc })}
                 />
                 <BoundedField
@@ -97,7 +106,9 @@ export function UnitSpellcastingFields({
     formData,
     spells,
     onChange,
+    limits = DEFAULT_SPELLCASTING_LIMITS,
 }: {
+    limits?: SpellcastingLimits;
     formData: Partial<Unit>;
     spells: Pick<Spell, 'id' | 'name' | 'level'>[];
     onChange: (data: Partial<Unit>) => void;
@@ -147,7 +158,7 @@ export function UnitSpellcastingFields({
                     id="spellcasting-dc"
                     label={t('dc')}
                     value={block.dc}
-                    bounds={DC_BOUNDS}
+                    bounds={[limits.dc.min, limits.dc.max]}
                     onChange={(dc) => set({ dc })}
                 />
                 <BoundedField
@@ -172,6 +183,7 @@ export function UnitSpellcastingFields({
             />
             {block.spells.map((grant, i) => (
                 <SpellGrantCard
+                    limits={limits}
                     key={grant.spellId}
                     grant={grant}
                     index={i}

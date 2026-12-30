@@ -101,14 +101,15 @@ function splitOf(res: SpellResolution): SpellFlowModel['split'] {
 
 function upcastOf(
     def: SpellDefinition,
-    level: number
+    level: number,
+    maxRank: number
 ): SpellFlowModel['upcast'] {
     if (level < 1 || !def.upcastDice || def.dice <= 0) return null;
 
     const per = def.upcastDice;
 
     const levels = Array.from(
-        { length: Math.min(UPCAST_COLUMNS, MAX_SPELL_LEVEL - level + 1) },
+        { length: Math.min(UPCAST_COLUMNS, maxRank - level + 1) },
         (_, i) => level + i
     );
 
@@ -120,7 +121,10 @@ function upcastOf(
     };
 }
 
-export function spellFlowModel(spell: Spell): SpellFlowModel {
+export function spellFlowModel(
+    spell: Spell,
+    maxRank: number = MAX_SPELL_LEVEL
+): SpellFlowModel {
     const def = readSpellDefinition(spell);
 
     const kinds = def.effects.map((e) => e.kind as string);
@@ -162,6 +166,6 @@ export function spellFlowModel(spell: Spell): SpellFlowModel {
         empty: (Object.keys(CATEGORY_KINDS) as SpellFlowCategory[]).filter(
             (c) => !kinds.some((k) => CATEGORY_KINDS[c].includes(k))
         ),
-        upcast: upcastOf(def, spell.level),
+        upcast: upcastOf(def, spell.level, maxRank),
     };
 }

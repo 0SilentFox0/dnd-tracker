@@ -13,6 +13,7 @@ import { chargePoolOf } from '@/lib/utils/battle/spell/pay/use-pool';
 import { shortageLine, spellPriceTag } from '@/lib/utils/battle/view/magic';
 import { outOfBattle } from '@/lib/utils/characters/resources/magic';
 import type { Ruleset } from '@/lib/utils/rules';
+import { byRank } from '@/lib/utils/rules/magic-layers/ranks';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
 import type { BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
@@ -88,7 +89,12 @@ function usesOf(
     return spells.flatMap((spell) => {
         if (spell.level <= 0) return [];
 
-        const pool = chargePoolOf(p, rules.magicLayers, spell.id, spell.level);
+        const pool = chargePoolOf(
+            p,
+            byRank(rules, rules.magicLayers),
+            spell.id,
+            spell.level
+        );
 
         const used = usedOf(p, spellUseKey(spell.id));
 

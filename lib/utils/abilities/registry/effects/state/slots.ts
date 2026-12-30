@@ -1,3 +1,4 @@
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import {
@@ -97,7 +98,7 @@ export function applyRestoreSpellSlot(
 
     if (
         effect.level === 'cast' &&
-        (!castLevel || castLevel > (effect.maxSlotLevel ?? 9))
+        (!castLevel || castLevel > (effect.maxSlotLevel ?? SPELL_RANK_CAP))
     )
         return { participants: input.participants, messages: [] };
 

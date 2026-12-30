@@ -7,6 +7,7 @@ import { paysWithoutSlots, spellUnits } from '@/lib/utils/battle/spell/pay/units
 import { currentHp, withHp } from '@/lib/utils/characters/resources/hp';
 import type { Rng } from '@/lib/utils/common/rng';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
+import { byRank } from '@/lib/utils/rules/magic-layers/ranks';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
@@ -188,7 +189,10 @@ function grantSlot(
               current,
               target.participant,
               effect.count,
-              input.rules.magicLayers ?? MAGIC_LAYERS_DEFAULTS
+              byRank(
+                  input.rules,
+                  input.rules.magicLayers ?? MAGIC_LAYERS_DEFAULTS
+              )
           )
         : restoreOneSlot(current, effect.count);
 

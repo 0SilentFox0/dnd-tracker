@@ -16,6 +16,7 @@ import { readResources } from '@/lib/utils/characters/resources/schema';
 import { clamp } from '@/lib/utils/common/clamp';
 import { MAX_MANA } from '@/lib/utils/rules/magic-layers/defaults';
 import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
+import { byRank } from '@/lib/utils/rules/magic-layers/ranks';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -113,7 +114,10 @@ function manaPool(
     input: MagicLayerInput,
     shortKeys: readonly string[]
 ): AbilityPool | undefined {
-    const { mana, prices, recovery } = input.rules.magicLayers;
+    const { mana, prices, recovery } = byRank(
+        input.rules,
+        input.rules.magicLayers
+    );
 
     const rows = slotRows(p.spellcasting.spellSlots);
 
@@ -221,7 +225,7 @@ function chargePools(input: MagicLayerInput): Record<string, AbilityPool> {
             const level = input.levels?.[id] ?? 0;
 
             return level > 0
-                ? [[spellUseKey(id), freshPool(input.rules.magicLayers, level)]]
+                ? [[spellUseKey(id), freshPool(byRank(input.rules, input.rules.magicLayers), level)]]
                 : [];
         })
     );

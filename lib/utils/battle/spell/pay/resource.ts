@@ -8,6 +8,7 @@ import { scaleResource } from './scale';
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
+import { byRank } from '@/lib/utils/rules/magic-layers/ranks';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { RuleSystemMagicResource } from '@/lib/utils/rules/systems/types';
@@ -51,7 +52,7 @@ function layerResource(
         case 'copies':
             return copiesResource(layer);
         case 'charges':
-            return chargesResource(layer, layers);
+            return chargesResource(layer, byRank(rules, layers));
         case 'health':
             return healthResource(layer);
         case 'scale':

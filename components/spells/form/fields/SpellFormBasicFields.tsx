@@ -1,9 +1,9 @@
 'use client';
 
 import {
-    SPELL_LEVELS,
     spellCostKeysOf,
     type SpellFormData,
+    spellLevelsUpTo,
 } from '../spell-form-defaults';
 import { SpellLimitsFields } from './SpellLimitsFields';
 
@@ -15,6 +15,8 @@ import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import { SPELL_NAME_MAX } from '@/lib/constants/spells/spells';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { SystemLimits } from '@/lib/utils/rules/systems/limits';
+import { DEFAULT_LIMITS } from '@/lib/utils/rules/systems/limits';
 import type { SpellReactionOn } from '@/lib/utils/spells/model/schema';
 import type { IdName } from '@/types/common';
 import type { SpellCost } from '@/types/content/spells';
@@ -29,7 +31,12 @@ function SpellCostFields({
     setFormData,
     magic,
     priced,
-}: SpellFormFieldsProps & { magic: boolean; priced: boolean }) {
+    maxAmount,
+}: SpellFormFieldsProps & {
+    magic: boolean;
+    priced: boolean;
+    maxAmount: number;
+}) {
     const t = useTranslator();
 
     return (
@@ -73,7 +80,7 @@ function SpellCostFields({
                     <NumberInput
                         id="action-amount"
                         min={1}
-                        max={9}
+                        max={maxAmount}
                         value={formData.casting?.actionAmount}
                         onChange={(actionAmount) =>
                             setFormData({
@@ -141,10 +148,12 @@ export function SpellFormBasicFields({
     spellGroups,
     magic = false,
     priced = false,
+    limits = DEFAULT_LIMITS,
 }: SpellFormFieldsProps & {
     spellGroups: IdName[];
     magic?: boolean;
     priced?: boolean;
+    limits?: Required<SystemLimits>;
 }) {
     const t = useTranslator();
 
@@ -174,7 +183,10 @@ export function SpellFormBasicFields({
                             setFormData({ ...formData, level: parseInt(value) })
                         }
                         placeholder={t('spellEditor.basic.levelPlaceholder')}
-                        options={SPELL_LEVELS.map((n) => ({
+                        options={spellLevelsUpTo(
+                            limits.spellRank.max,
+                            formData.level
+                        ).map((n) => ({
                             value: String(n),
                             label: t(`gameTerms.spellLevels.${n}`),
                         }))}
@@ -186,6 +198,7 @@ export function SpellFormBasicFields({
                 setFormData={setFormData}
                 magic={magic}
                 priced={priced}
+                maxAmount={limits.actionAmount.max}
             />
             <SpellLimitsFields
                 casting={formData.casting}

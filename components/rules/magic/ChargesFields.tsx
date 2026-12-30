@@ -12,7 +12,9 @@ type Charges = MagicLayersRules['charges'];
 export function ChargesFields({
     charges,
     onChange,
+    ranks,
 }: {
+    ranks: number;
     charges: Charges;
     onChange: (charges: Charges) => void;
 }) {
@@ -23,6 +25,7 @@ export function ChargesFields({
             <PriceTable
                 title={t('chargesUses')}
                 values={charges.uses}
+                ranks={ranks}
                 range={[0, 20]}
                 onChange={(uses) => onChange({ ...charges, uses })}
             />

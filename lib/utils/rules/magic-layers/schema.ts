@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { MAX_MANA } from './defaults';
 
 import { WORLD_SESSION_COLORS } from '@/lib/constants/campaign/world';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import { FormulaSchema } from '@/lib/utils/abilities/schema/common';
 import { NonRandomEffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
@@ -19,9 +20,9 @@ export const MAGIC_PAYMENTS = [
 
 export { MAX_MANA };
 
-/** One entry per spell level 1-9 */
+/** One entry per spell level from 1, up to 9 or the tenth */
 const byLevel = (min: number, max: number) =>
-    z.array(z.number().int().min(min).max(max)).length(9);
+    z.array(z.number().int().min(min).max(max)).min(9).max(SPELL_RANK_CAP);
 
 const weightRate = (max: number) => z.number().min(0.25).max(max);
 
@@ -35,7 +36,7 @@ const RollSchema = z.object({
     bonusHidden: z.boolean().optional(),
     atLeast: z.number().int().min(1).max(60),
     perLevel: z.number().int().min(0).max(10),
-    fromLevel: z.number().int().min(1).max(9),
+    fromLevel: z.number().int().min(1).max(SPELL_RANK_CAP),
     rolls: z.enum(['player', 'auto']),
     onFail: z
         .object({

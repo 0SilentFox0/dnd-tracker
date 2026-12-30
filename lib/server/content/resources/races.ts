@@ -13,9 +13,11 @@ import {
     addedIds,
     assertCampaignRefs,
 } from '@/lib/server/campaigns/campaign-refs';
+import { assertCampaignLimits } from '@/lib/server/content/campaign-limits';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { detachRefs } from '@/lib/server/content/detach-refs';
 import { ContentError } from '@/lib/server/content/errors';
+import { nestedLimitValues } from '@/lib/server/content/system-limits';
 import {
     assertCampaignEffects,
     storedEffectOwners,
@@ -65,8 +67,15 @@ export const racesResource = defineResource<
 
         return toRace(row, { abilities, abilityIssues: issues });
     },
+    checkLimits: (actor, value, stored) =>
+        assertCampaignLimits(
+            actor,
+            nestedLimitValues(value.choices),
+            nestedLimitValues(stored?.choices)
+        ),
     async create(actor, data) {
         await assertCampaignEffects(actor, data.abilities);
+        await assertCampaignLimits(actor, nestedLimitValues(data.choices));
         await assertNameFree(actor.campaignId, data.name);
         await assertCampaignRefs(actor.campaignId, {
             mainSkill: data.availableSkills,
@@ -110,6 +119,11 @@ export const racesResource = defineResource<
             actor,
             data.abilities,
             storedEffectOwners(existing.abilities)
+        );
+        await assertCampaignLimits(
+            actor,
+            nestedLimitValues(data.choices),
+            nestedLimitValues(existing.choices)
         );
 
         if (data.name !== undefined)

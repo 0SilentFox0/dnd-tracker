@@ -42,6 +42,7 @@ import {
 import { rngOf } from '@/lib/utils/common/rng';
 import { LAYER_ROLL_SIDES } from '@/lib/utils/rules/magic-layers/defaults';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { assertCastRank } from '@/lib/utils/rules/systems/limits';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface CastPlanOptions {
@@ -288,6 +289,8 @@ async function castTerms(
             'action_rejected',
             API_ERRORS.BATTLE_VERBAL_CAST_BLOCKED
         );
+
+    assertCastRank(ctx.meta.rules, data, spell.level);
 
     const chosen = chooseSlot(ctx, data, caster, spell, source);
 

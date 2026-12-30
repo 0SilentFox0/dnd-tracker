@@ -59,6 +59,12 @@ export interface ContentResource<
     ): readonly { effects: readonly { kind: string }[] }[] | undefined;
     /** side-effect-free validation run for dry-run import rows */
     checkImport?(actor: Actor, input: Create | Update): Promise<void>;
+    /** Ranges of the rule system outside abilities; `stored` values pass as they are */
+    checkLimits?(
+        actor: Actor,
+        input: Create | Update,
+        stored: Row | null
+    ): Promise<void>;
     create(actor: Actor, input: Create): Promise<Row>;
     update(actor: Actor, existing: Row, input: Update): Promise<Row>;
     /** `assertUnreferenced` (from the service) throws 409 while module data still references the row */

@@ -33,6 +33,7 @@ import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { outOfBattle } from '@/lib/utils/characters/resources/magic';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { assertCastRank } from '@/lib/utils/rules/systems/limits';
 import type { CastShortage } from '@/lib/utils/rules/systems/types';
 import {
     asksDm,
@@ -183,6 +184,8 @@ function payForCast(
     { castLevel, ritual, slotKey: asked }: UtilityCastInput,
     rules: Ruleset
 ): CastPayment {
+    assertCastRank(rules, { castLevel, slotKey: asked }, spell.level);
+
     const participant = outOfBattle(built, rules);
 
     const level = castLevel ?? spell.level;

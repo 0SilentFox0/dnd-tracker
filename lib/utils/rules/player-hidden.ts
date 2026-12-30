@@ -118,7 +118,12 @@ function veilMagic(magic: Node, hidden: Hidden): Node {
     return {
         ...magic,
         ...(secret && { scale: null }),
-        ...(secret && payment === 'scale' && { prices: Array(9).fill(0) }),
+        ...(secret &&
+            payment === 'scale' && {
+                prices: Array.isArray(magic.prices)
+                    ? magic.prices.map(() => 0)
+                    : Array(9).fill(0),
+            }),
         ...(isRecord(mana) &&
             mentions(mana.max, hidden) && {
                 mana: { ...mana, max: 'slots' },

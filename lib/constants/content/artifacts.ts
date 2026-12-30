@@ -1,3 +1,5 @@
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
+
 export enum ArtifactRarity {
     COMMON = 'common',
     UNCOMMON = 'uncommon',
@@ -107,10 +109,10 @@ export const ITEM_LIMITS = {
     specialName: 100,
     specialDescription: 1000,
     cost: [0, 50],
-    castLevel: [0, 9],
+    castLevel: [0, SPELL_RANK_CAP],
     dc: [1, 40],
     attackBonus: [-10, 30],
-    upcastMaxLevel: [1, 9],
+    upcastMaxLevel: [1, SPELL_RANK_CAP],
     upcastExtraCost: [1, 50],
     options: 50,
     label: 60,

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useSpellProfile } from './useSpellProfile';
 import { useMoveSpellToGroup, useSpell, useSpellGroups } from './useSpells';
 
+import { useSystemLimits } from '@/lib/hooks/systems/useSystemLimits';
 // deep import: the units barrel imports the spells barrel (cycle)
 import { useUnitsKnowingSpell } from '@/lib/hooks/units/useUnitsKnowingSpell';
 import { spellCardModel } from '@/lib/utils/spells/card-model';
@@ -28,7 +29,12 @@ export function useSpellPage(campaignId: string, spellId: string) {
 
     const card = useMemo(() => (spell ? spellCardModel(spell) : null), [spell]);
 
-    const flow = useMemo(() => (spell ? spellFlowModel(spell) : null), [spell]);
+    const maxRank = useSystemLimits(campaignId).spellRank.max;
+
+    const flow = useMemo(
+        () => (spell ? spellFlowModel(spell, maxRank) : null),
+        [spell, maxRank]
+    );
 
     const moveToGroup = useCallback(
         (id: string, groupId: string | null) =>

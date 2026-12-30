@@ -44,9 +44,11 @@ export {
     orThrow,
 } from '@/lib/server/characters/operation-runner';
 export { assertSamePayment } from '@/lib/server/characters/payment-guard';
+export { assertCampaignLimits } from '@/lib/server/content/campaign-limits';
 export { defineResource } from '@/lib/server/content/define-resource';
 export { ContentError, parseInput } from '@/lib/server/content/errors';
 export { nameTaken } from '@/lib/server/content/name-taken';
+export { nestedLimitValues } from '@/lib/server/content/system-limits';
 export {
     assertCampaignEffects,
     storedEffectOwners,

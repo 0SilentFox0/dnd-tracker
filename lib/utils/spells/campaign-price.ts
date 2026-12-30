@@ -55,7 +55,7 @@ export function campaignPriceTag(
             return textRef('spells.price.health', { cost: tag.cost });
         case 'counted':
             return textRef('spells.price.charges', {
-                uses: rules.magicLayers.charges.uses[spell.level - 1] ?? 0,
+                uses: layersInForce(rules).charges.uses[spell.level - 1] ?? 0,
             });
         default:
             return undefined;

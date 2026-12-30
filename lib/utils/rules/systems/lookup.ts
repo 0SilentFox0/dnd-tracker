@@ -36,6 +36,8 @@ let levelResets: readonly LevelResetPart[] | undefined;
 
 let conditionKeys: readonly string[] | undefined;
 
+let limitsDeclared: boolean | undefined;
+
 type Restack = NonNullable<ResolvedRuleSystem['conditionSet']['restack']>;
 
 let conditionRestacks: readonly Restack[] | undefined;
@@ -53,6 +55,7 @@ export function installModules(entries: Entries): void {
     levelResets = undefined;
     conditionKeys = undefined;
     conditionRestacks = undefined;
+    limitsDeclared = undefined;
 }
 
 export function isInstalled(system: SystemSelection): boolean {
@@ -127,6 +130,27 @@ export function allLevelResets(): readonly LevelResetPart[] {
     ];
 
     return levelResets;
+}
+
+/** Whether some installed base or module moves a limit; without one the default ranges hold in every campaign */
+export function anyLimitsDeclared(): boolean {
+    const entries = installed ?? {};
+
+    limitsDeclared ??= Object.entries(PRESETS)
+        .filter(([key, p]) => !p.modules.length && isInstalled({ key }))
+        .some(([key, { base }]) => {
+            const modules = moduleCatalog()
+                .addons.filter(
+                    (a) =>
+                        a.requires.includes(base) &&
+                        Object.hasOwn(entries, a.id)
+                )
+                .map((a) => a.id);
+
+            return !!resolve({ key, modules }).limits;
+        });
+
+    return limitsDeclared;
 }
 
 /** Standard conditions of every installed base: for places with no campaign (template editor, labels). Throws before any install; a partial install yields only the installed bases' keys */

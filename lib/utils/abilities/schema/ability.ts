@@ -9,6 +9,7 @@ import { type Trigger, TriggerSchema } from './triggers';
 
 import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/characters/classes';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { DC_CAP } from '@/lib/constants/system-limits';
 import { type Condition } from '@/lib/utils/abilities/schema/conditions';
 import { allowsOnlyAutoCheck } from '@/lib/utils/abilities/schema/effects/check-triggers';
 import { effectIssues } from '@/lib/utils/abilities/schema/effects/effect-issues';
@@ -146,7 +147,7 @@ export const AbilitySchema = z
         save: z
             .object({
                 ability: AbilityKeySchema,
-                dc: z.number().int().min(1).max(30),
+                dc: z.number().int().min(1).max(DC_CAP),
             })
             .strict()
             .optional(),

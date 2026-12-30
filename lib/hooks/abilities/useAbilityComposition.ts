@@ -45,6 +45,7 @@ import {
     composition,
     moduleMetaOf,
 } from '@/lib/utils/rules/systems/catalog';
+import { limitOf } from '@/lib/utils/rules/systems/limits';
 import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 
 const NO_LIMITS: ReadonlySet<string> = new Set();
@@ -92,6 +93,8 @@ export function useAbilityComposition(campaignId: string) {
             composition: c,
             tempHp,
             degrees,
+            /** The range of the DC of an ability's own save */
+            saveDc: limitOf(system && { system }, 'dc', { min: 1, max: 30 }),
             /** Whether the word (a field, trigger, condition or option) means anything in these rules */
             offers,
             offersKind: (kind: string) => inside({ kind }),

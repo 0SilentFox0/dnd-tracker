@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SPELL_GROUP_ICON_KEYS } from '@/lib/constants/spells/groups';
-import { SPELL_NAME_MAX } from '@/lib/constants/spells/spells';
+import {
+    SPELL_NAME_MAX,
+    SPELL_RANK_CAP,
+} from '@/lib/constants/spells/spells';
 import { hexColorSchema, imageLinkField } from '@/lib/schemas/common';
 import {
     ComponentFlagsSchema,
@@ -31,7 +34,7 @@ import {
 const spellFields = {
     executionMode: z.enum(SPELL_EXECUTION_MODES).optional(),
     name: z.string().min(1).max(SPELL_NAME_MAX),
-    level: z.number().int().min(0).max(9),
+    level: z.number().int().min(0).max(SPELL_RANK_CAP),
     groupId: z.string().nullable(),
     icon: imageLinkField(),
     description: z.string().nullable(),
@@ -71,7 +74,7 @@ const ingredientsIssue = {
 export const createSpellSchema = z
     .object({
         ...spellFields,
-        level: z.number().int().min(0).max(9).default(1),
+        level: z.number().int().min(0).max(SPELL_RANK_CAP).default(1),
         groupId: spellFields.groupId.optional(),
         description: spellFields.description.optional(),
         appearanceDescription: spellFields.appearanceDescription.optional(),
@@ -136,7 +139,7 @@ export const updateSpellGroupSchema = z.object({
 });
 
 export const deleteSpellsByLevelSchema = z.object({
-    level: z.number().int().min(0).max(9),
+    level: z.number().int().min(0).max(SPELL_RANK_CAP),
     spellIds: z.array(z.string().min(1).max(200)).min(1).max(5000),
 });
 

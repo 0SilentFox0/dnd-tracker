@@ -5,6 +5,7 @@ import { LinkedToConditionSchema } from './state';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import {
     FlatSchema,
     ScaleIdSchema,
@@ -55,7 +56,7 @@ export const ModifyStatSchema = z
         checkAbility: z.enum(ABILITY_KEYS).optional(),
         roll: DiceBonusSchema.optional(),
         spellLevels: z
-            .array(z.number().int().min(1).max(9))
+            .array(z.number().int().min(1).max(SPELL_RANK_CAP))
             .max(LIST_LIMITS.parts)
             .min(1)
             .optional(),

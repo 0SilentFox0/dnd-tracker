@@ -159,7 +159,9 @@ export function RollFields({
     campaignId,
     roll,
     onChange,
+    ranks,
 }: {
+    ranks: number;
     campaignId: string;
     roll: Roll | null;
     onChange: (roll: Roll | null) => void;
@@ -195,7 +197,7 @@ export function RollFields({
                     <NumberField
                         label={t('fromLevel')}
                         value={roll.fromLevel}
-                        range={[1, 9]}
+                        range={[1, ranks]}
                         onCommit={(fromLevel) => set({ fromLevel })}
                     />
                     <div className="space-y-1">

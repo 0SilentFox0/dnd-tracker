@@ -163,6 +163,21 @@ async function checkEffects(
     );
 }
 
+async function checkLimits(
+    resource: AnyContentResource,
+    actor: Actor,
+    plan: Plan
+) {
+    if (!resource.checkLimits) return;
+
+    const stored =
+        plan.op === 'update'
+            ? await resource.find(actor, plan.existingId as string, 'write')
+            : null;
+
+    await resource.checkLimits(actor, plan.body, stored ?? null);
+}
+
 export async function checkPlan(
     resource: AnyContentResource,
     actor: Actor,
@@ -173,6 +188,9 @@ export async function checkPlan(
 
     try {
         await checkEffects(resource, actor, plan, deps.checkEffects);
+
+        if (deps.checkEffects) await checkLimits(resource, actor, plan);
+
         await resource.checkImport?.(actor, plan.body);
 
         return toResult(plan);

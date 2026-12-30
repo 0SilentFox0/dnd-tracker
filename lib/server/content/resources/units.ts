@@ -11,9 +11,11 @@ import {
     addedIds,
     assertCampaignRefs,
 } from '@/lib/server/campaigns/campaign-refs';
+import { assertCampaignLimits } from '@/lib/server/content/campaign-limits';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { detachRefs } from '@/lib/server/content/detach-refs';
 import { ContentError, toJsonInput } from '@/lib/server/content/errors';
+import { assertValuesWithinLimits, unitLimitValues } from '@/lib/server/content/system-limits';
 import {
     assertAbilitiesFit,
     storedEffectOwners,
@@ -89,6 +91,12 @@ export const unitsResource = defineResource<
     find: (actor, id) =>
         prisma.unit.findFirst({ where: { id, campaignId: actor.campaignId } }),
     toItem: (row) => withAbilityIssues('unit', row, toUnit(row)),
+    checkLimits: (actor, value, stored) =>
+        assertCampaignLimits(
+            actor,
+            unitLimitValues(value),
+            stored ? unitLimitValues(stored) : []
+        ),
     async create(actor, data) {
         await assertCampaignRefs(actor.campaignId, {
             race: data.raceId,
@@ -102,6 +110,7 @@ export const unitsResource = defineResource<
         const loaded = await loadCampaignSystem(actor.campaignId);
 
         assertAbilitiesFit(loaded.rules.system, data.abilities);
+        assertValuesWithinLimits(loaded.rules.system, unitLimitValues(data));
 
         const unit = await prisma.unit.create({
             data: unitCreateData(
@@ -135,6 +144,11 @@ export const unitsResource = defineResource<
             loaded.rules.system,
             data.abilities,
             storedEffectOwners(existing.abilities)
+        );
+        assertValuesWithinLimits(
+            loaded.rules.system,
+            unitLimitValues(data),
+            unitLimitValues(existing)
         );
 
         const current = await prisma.unit.findUnique({

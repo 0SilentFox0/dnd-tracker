@@ -26,7 +26,9 @@ export function SaveSection({
 
     const errors = useErrorsUnder(`${path}.save`);
 
-    const { offers } = useAbilityComposition(useAbilityEditor().campaignId);
+    const { offers, saveDc = { min: 1, max: 30 } } = useAbilityComposition(
+        useAbilityEditor().campaignId
+    );
 
     const current = ability.save;
 
@@ -66,8 +68,8 @@ export function SaveSection({
                 />
                 {current && (
                     <NumberInput
-                        min={1}
-                        max={30}
+                        min={saveDc.min}
+                        max={saveDc.max}
                         emptyValue={DEFAULT_DC}
                         className="w-20"
                         aria-label={t('dcAria')}

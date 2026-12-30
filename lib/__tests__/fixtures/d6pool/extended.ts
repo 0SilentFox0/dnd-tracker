@@ -9,6 +9,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { budgetRow } from '@/lib/utils/rules/action-budgets/defaults';
 import type { ResolvedRuleSystem } from '@/lib/utils/rules/systems';
 import type { RuleSystemCombat } from '@/lib/utils/rules/systems/types/combat';
+import type { SystemLimits } from '@/lib/utils/rules/systems/types/limits';
 import type { RuleSystemMagic } from '@/lib/utils/rules/systems/types/magic';
 
 export const d6Degree: NonNullable<RuleSystemCombat['degree']> = ({
@@ -77,14 +78,22 @@ export const D6POOL_SAVES: RuleSystemSaves = {
 export const d6poolWith = (patch: {
     combat?: Partial<RuleSystemCombat>;
     magic?: Partial<RuleSystemMagic>;
+    limits?: SystemLimits;
 }): ResolvedRuleSystem => ({
     ...D6POOL_RESOLVED,
+    ...(patch.limits && { limits: patch.limits }),
     combat: { ...D6POOL_RESOLVED.combat, ...patch.combat },
     magic: { ...D6POOL_RESOLVED.magic, ...patch.magic },
 });
 
 /** Every optional hook at once; grows with the core's seams */
 export const D6POOL_EXTENDED: ResolvedRuleSystem = d6poolWith({
+    limits: {
+        spellRank: { min: 0, max: 3 },
+        dc: { min: 1, max: 12 },
+        unitLevel: { min: 0, max: 10 },
+        actionAmount: { max: 2 },
+    },
     combat: {
         degree: d6Degree,
         saves: D6POOL_SAVES,

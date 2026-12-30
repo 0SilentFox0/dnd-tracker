@@ -12,6 +12,7 @@ import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { testFailPrice } from '@/lib/utils/battle/spell/pay/share';
 import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
+import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { CastShortage } from '@/lib/utils/rules/systems/types';
@@ -43,7 +44,7 @@ function spellCount(
 
     if (layer.pay !== 'charges') return null;
 
-    const uses = rules.magicLayers.charges.uses[spell.level - 1] ?? 0;
+    const uses = layersInForce(rules).charges.uses[spell.level - 1] ?? 0;
 
     const key = spellUseKey(spell.id);
 

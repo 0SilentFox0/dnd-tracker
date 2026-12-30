@@ -24,9 +24,11 @@ import {
 import { systemStatsOrThrow } from '@/lib/server/artifacts/system-stats';
 import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
 import { loadRules } from '@/lib/server/campaigns/rules/rules';
+import { assertCampaignLimits } from '@/lib/server/content/campaign-limits';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { embedRows } from '@/lib/server/content/embeds';
 import { ContentError } from '@/lib/server/content/errors';
+import { itemLimitValues } from '@/lib/server/content/system-limits';
 import {
     assertCampaignEffects,
     storedEffectOwners,
@@ -41,6 +43,7 @@ import {
     type WeaponStats,
     weaponStatsColumns,
 } from '@/lib/utils/artifacts/weapon-stats';
+import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import { type ItemStats, itemStatsColumns } from '@/lib/utils/items/item-stats';
 
 const ARMOR_TYPES = new Set<string>(Object.values(ArmorModifierType));
@@ -172,8 +175,15 @@ export const artifactsResource = defineResource<
                   ),
               };
     },
+    checkLimits: (actor, value, stored) =>
+        assertCampaignLimits(
+            actor,
+            itemLimitValues(value.item),
+            stored ? itemLimitValues(itemStatsFromRow(stored)) : []
+        ),
     async create(actor, data) {
         await assertCampaignEffects(actor, data.abilities);
+        await assertCampaignLimits(actor, itemLimitValues(data.item));
         await assertCampaignRefs(actor.campaignId, {
             artifactSet: data.setId,
             spell: data.item?.spells?.map(({ spellId }) => spellId),
@@ -225,6 +235,11 @@ export const artifactsResource = defineResource<
             actor,
             data.abilities,
             storedEffectOwners(existing.abilities)
+        );
+        await assertCampaignLimits(
+            actor,
+            itemLimitValues(data.item),
+            itemLimitValues(itemStatsFromRow(existing))
         );
         await assertCampaignRefs(actor.campaignId, {
             artifactSet: data.setId,

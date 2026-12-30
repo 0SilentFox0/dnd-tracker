@@ -10,11 +10,14 @@ export function PriceTable({
     title,
     values,
     range,
+    ranks,
     onChange,
 }: {
     title: string;
-    /** One per spell level 1-9 */
+    /** One per spell level from 1 */
     values: readonly number[];
+    /** Rows shown; the values past them are kept */
+    ranks: number;
     range: [min: number, max: number];
     onChange: (values: number[]) => void;
 }) {
@@ -26,7 +29,7 @@ export function PriceTable({
         <fieldset className="space-y-2">
             <legend className="hud-sc text-sm text-hud-soft">{title}</legend>
             <div className="grid grid-cols-3 gap-2 @lg:grid-cols-5 @3xl:grid-cols-9">
-                {values.map((value, i) => (
+                {values.slice(0, ranks).map((value, i) => (
                     <div key={i} className="min-w-0 space-y-1">
                         <Label htmlFor={`${id}-${i}`}>
                             {t('priceLevel', { level: i + 1 })}

@@ -17,7 +17,18 @@ export type ItemSpell = NonNullable<ItemStats['spells']>[number];
 
 const SPELL_NUMBER_FIELDS = ['cost', 'castLevel', 'dc', 'attackBonus'] as const;
 
+export interface ItemSpellLimits {
+    rank: number;
+    dc: { min: number; max: number };
+}
+
+const DEFAULT_ITEM_LIMITS: ItemSpellLimits = {
+    rank: MAX_SPELL_LEVEL,
+    dc: { min: ITEM_LIMITS.dc[0], max: ITEM_LIMITS.dc[1] },
+};
+
 interface ItemSpellFieldsProps {
+    limits?: ItemSpellLimits;
     spell: ItemSpell;
     library: readonly { id: string; name: string; level: number }[];
     onPatch: (patch: Partial<ItemSpell>) => void;
@@ -27,7 +38,9 @@ interface ItemSpellFieldsProps {
 function UpcastFields({
     upcast,
     onChange,
+    rank,
 }: {
+    rank: number;
     upcast: NonNullable<ItemSpell['upcast']>;
     onChange: (upcast: NonNullable<ItemSpell['upcast']>) => void;
 }) {
@@ -40,8 +53,8 @@ function UpcastFields({
                 <NumberInput
                     aria-label={t('maxLevelAria')}
                     min={ITEM_LIMITS.upcastMaxLevel[0]}
-                    max={ITEM_LIMITS.upcastMaxLevel[1]}
-                    emptyValue={MAX_SPELL_LEVEL}
+                    max={Math.max(rank, upcast.maxLevel)}
+                    emptyValue={rank}
                     value={upcast.maxLevel}
                     onChange={(maxLevel) =>
                         onChange({
@@ -61,7 +74,7 @@ function UpcastFields({
                     value={upcast.extraCost}
                     onChange={(extraCost) =>
                         onChange({
-                            maxLevel: upcast.maxLevel ?? MAX_SPELL_LEVEL,
+                            maxLevel: upcast.maxLevel ?? rank,
                             extraCost,
                         })
                     }
@@ -76,6 +89,7 @@ export function ItemSpellFields({
     library,
     onPatch,
     onRemove,
+    limits = DEFAULT_ITEM_LIMITS,
 }: ItemSpellFieldsProps) {
     const t = useTranslations('artifacts.casting');
 
@@ -100,7 +114,12 @@ export function ItemSpellFields({
             />
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {SPELL_NUMBER_FIELDS.map((key) => {
-                    const [min, max] = ITEM_LIMITS[key];
+                    const [min, max] =
+                        key === 'dc'
+                            ? [limits.dc.min, limits.dc.max]
+                            : key === 'castLevel'
+                              ? [ITEM_LIMITS.castLevel[0], limits.rank]
+                              : ITEM_LIMITS[key];
 
                     const label = t(key);
 
@@ -135,7 +154,7 @@ export function ItemSpellFields({
                                 v === true
                                     ? {
                                           maxLevel: Math.min(
-                                              MAX_SPELL_LEVEL,
+                                              limits.rank,
                                               (spell.castLevel ?? 0) + 1
                                           ),
                                           extraCost: 1,
@@ -148,6 +167,7 @@ export function ItemSpellFields({
             </Label>
             {spell.upcast && (
                 <UpcastFields
+                    rank={limits.rank}
                     upcast={spell.upcast}
                     onChange={(upcast) => onPatch({ upcast })}
                 />

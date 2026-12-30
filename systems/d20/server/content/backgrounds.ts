@@ -4,10 +4,12 @@ import type { z } from 'zod';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
+    assertCampaignLimits,
     ContentError,
     defineResource,
     getCachedBackgrounds,
     nameTaken,
+    nestedLimitValues,
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
@@ -90,7 +92,14 @@ export const backgroundsResource = defineResource<
         prisma.background.findFirst({
             where: { id, campaignId: actor.campaignId },
         }),
+    checkLimits: (actor, value, stored) =>
+        assertCampaignLimits(
+            actor,
+            nestedLimitValues(value.choices),
+            nestedLimitValues(stored?.choices)
+        ),
     async create(actor, data) {
+        await assertCampaignLimits(actor, nestedLimitValues(data.choices));
         await assertName(actor.campaignId, data.name);
         await validateRefs(actor.campaignId, data.originFeatId, data.choices);
 
@@ -108,6 +117,11 @@ export const backgroundsResource = defineResource<
         if (data.name !== undefined)
             await assertName(actor.campaignId, data.name, existing.id);
 
+        await assertCampaignLimits(
+            actor,
+            nestedLimitValues(data.choices),
+            nestedLimitValues(existing.choices)
+        );
         await validateRefs(actor.campaignId, data.originFeatId, data.choices);
 
         if (

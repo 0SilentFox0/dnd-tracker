@@ -8,6 +8,7 @@ import {
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import { BATTLE_SETUP_LIMITS } from '@/lib/constants/battle/units';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import { systemInputSchema } from '@/lib/schemas/battle/attack-body';
 import {
     setupParticipantSchema,
@@ -213,7 +214,7 @@ const castSpellShape = {
     legendaryKey: z.string().min(1).optional(),
     spellId: z.string(),
     grantKey: z.string().min(1).max(300).optional(),
-    castLevel: z.number().int().min(0).max(9).optional(),
+    castLevel: z.number().int().min(0).max(SPELL_RANK_CAP).optional(),
     targetIds: z.array(z.string()).max(LIST_LIMITS.targets).default([]),
     targetCell: mapCellSchema.optional(),
     passengerId: z.string().min(1).max(64).optional(),
@@ -250,7 +251,7 @@ const castSpellShape = {
     inputCount: z.number().int().min(0).max(40).optional(),
     slotKey: z
         .string()
-        .regex(/^([1-9]|pact|(pay|hp):[0-9])$/)
+        .regex(/^([1-9]|10|pact|(pay|hp):([0-9]|10))$/)
         .optional(),
     castRoll: z.number().int().min(1).max(100).optional(),
     serverRoll: z.literal(true).optional(),
@@ -272,7 +273,7 @@ export const counterWindowSchema = z.discriminatedUnion('action', [
         action: z.literal('counter'),
         windowId: counterWindowIdSchema,
         reactorId: z.string().min(1),
-        slotLevel: z.number().int().min(0).max(9).optional(),
+        slotLevel: z.number().int().min(0).max(SPELL_RANK_CAP).optional(),
     }),
     z.object({
         action: z.literal('react'),
@@ -284,7 +285,7 @@ export const counterWindowSchema = z.discriminatedUnion('action', [
         windowId: counterWindowIdSchema,
         reactorId: z.string().min(1),
         optionId: z.string().min(1).max(200),
-        slotLevel: z.number().int().min(0).max(9).optional(),
+        slotLevel: z.number().int().min(0).max(SPELL_RANK_CAP).optional(),
     }),
     z.object({
         action: z.literal('pass'),

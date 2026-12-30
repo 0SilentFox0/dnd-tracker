@@ -25,6 +25,7 @@ import {
 } from '@/lib/utils/battle/spell/pay/pool-use';
 import { priceOf } from '@/lib/utils/battle/spell/pay/price';
 import { type SpellUnit, spellUnits } from '@/lib/utils/battle/spell/pay/units';
+import { byRank } from '@/lib/utils/rules/magic-layers/ranks';
 import type { BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
 import type { LogLine, TextArg } from '@/types/text';
@@ -127,7 +128,7 @@ export function restoreReserve(
     const messages: LogLine[] = [];
 
     for (let i = 0; i < effect.count; i++) {
-        const unit = spellUnits(next, ctx.rules.magicLayers)
+        const unit = spellUnits(next, byRank(ctx.rules, ctx.rules.magicLayers))
             .filter(
                 (u) =>
                     usedOf(next, u.key) > 0 &&
@@ -174,7 +175,7 @@ export function drainReserve(
     const messages: LogLine[] = [];
 
     for (let i = 0; i < effect.count; i++) {
-        const unit = spellUnits(next, ctx.rules.magicLayers)
+        const unit = spellUnits(next, byRank(ctx.rules, ctx.rules.magicLayers))
             .filter(
                 (u) =>
                     u.pool.max > usedOf(next, u.key)

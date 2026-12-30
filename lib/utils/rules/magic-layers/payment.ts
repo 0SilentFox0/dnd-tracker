@@ -1,3 +1,4 @@
+import { byRank } from './ranks';
 import type { MagicLayersRules, MagicPayment } from './schema';
 
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -25,7 +26,10 @@ export function layersInForce(
 
     const weighed = !!ruleSystemOf(rules).magic.spellWeight;
 
-    return payCardsOf(weighed).includes(layers.payment)
-        ? layers
-        : { ...layers, payment: 'system' };
+    return byRank(
+        rules,
+        payCardsOf(weighed).includes(layers.payment)
+            ? layers
+            : { ...layers, payment: 'system' }
+    );
 }

@@ -40,6 +40,10 @@ import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { actionAmountShown } from '@/lib/utils/rules/action-budgets/amount-shown';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
+import {
+    type LimitRules,
+    systemLimitsOf,
+} from '@/lib/utils/rules/systems/limits';
 import { spellCastErrors } from '@/lib/utils/spells/editor/effect-errors';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import type { IdName } from '@/types/common';
@@ -85,7 +89,7 @@ function SpellBasicTab({
     magic,
     rules,
 }: ComponentProps<typeof SpellFormBasicFields> & {
-    rules: Parameters<typeof actionAmountShown>[0];
+    rules: Parameters<typeof actionAmountShown>[0] & LimitRules;
 }) {
     const t = useTranslations();
 
@@ -105,6 +109,7 @@ function SpellBasicTab({
                 setFormData={setFormData}
                 spellGroups={spellGroups}
                 magic={magic}
+                limits={systemLimitsOf(rules)}
                 priced={actionAmountShown(
                     rules,
                     formData.casting?.actionAmount

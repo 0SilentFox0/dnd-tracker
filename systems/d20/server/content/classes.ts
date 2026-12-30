@@ -6,10 +6,12 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     addedIds,
     assertCampaignEffects,
+    assertCampaignLimits,
     assertCampaignRefs,
     ContentError,
     defineResource,
     getCachedClasses,
+    nestedLimitValues,
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
@@ -121,7 +123,17 @@ export const classesResource = defineResource<
         prisma.gameClass.findFirst({
             where: { id, campaignId: actor.campaignId },
         }),
+    checkLimits: (actor, value, stored) =>
+        assertCampaignLimits(
+            actor,
+            nestedLimitValues([value.features, value.subclasses]),
+            nestedLimitValues([stored?.features, stored?.subclasses])
+        ),
     async create(actor, data) {
+        await assertCampaignLimits(
+            actor,
+            nestedLimitValues([data.features, data.subclasses])
+        );
         await assertCampaignEffects(
             actor,
             featureAbilities(data.features, data.subclasses)
@@ -156,6 +168,11 @@ export const classesResource = defineResource<
     async update(actor, existing, data) {
         const stored = toGameClassData(existing);
 
+        await assertCampaignLimits(
+            actor,
+            nestedLimitValues([data.features, data.subclasses]),
+            nestedLimitValues([stored.features, stored.subclasses])
+        );
         await assertCampaignEffects(
             actor,
             featureAbilities(data.features, data.subclasses),

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import type { ItemSpellLimits } from '@/components/artifacts/casting/ItemSpellFields';
 import { PropertyFields } from '@/components/artifacts/form/ArtifactPropertyFields';
 import { ItemCastingFields } from '@/components/artifacts/form/ItemCastingFields';
 import { ItemChargesFields } from '@/components/artifacts/form/ItemChargesFields';
@@ -29,6 +30,7 @@ interface ArtifactItemFieldsProps {
     onChange: (next: ItemStats | null) => void;
     itemsEnabled: boolean;
     withProperty: boolean;
+    limits?: ItemSpellLimits;
 }
 
 export function ArtifactItemFields({
@@ -39,6 +41,7 @@ export function ArtifactItemFields({
     onChange,
     itemsEnabled,
     withProperty,
+    limits,
 }: ArtifactItemFieldsProps) {
     const t = useTranslations('artifacts.item');
 
@@ -90,6 +93,7 @@ export function ArtifactItemFields({
                         campaignId={campaignId}
                         value={stats}
                         onChange={set}
+                        limits={limits}
                     />
                     <SwitchField
                         id="item-attunement"
