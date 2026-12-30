@@ -15,7 +15,6 @@ export {
     attackDiceOf,
 } from '@/lib/utils/battle/attack/bonus-math';
 export { autoCritsAdjacent } from '@/lib/utils/battle/attack/crit/adjacent-crit';
-export { critNameRef } from '@/lib/utils/battle/attack/crit/critical';
 export { cancelCritIfImmune } from '@/lib/utils/battle/attack/crit/immunity';
 export {
     critCatalogOf,

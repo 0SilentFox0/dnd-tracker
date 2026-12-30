@@ -1,3 +1,5 @@
+import { critKey, critNameRef, type CritTable } from './name-ref';
+
 import { EffectMarker } from '@/lib/constants/battle';
 import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
@@ -12,7 +14,6 @@ import { addActiveEffect } from '@/lib/utils/battle/turn/effects';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { CriticalEffect, CriticalEffectType } from '@/types/battle/crits';
-import type { TextRef } from '@/types/text';
 
 type EffectSpec = {
     idPart: string;
@@ -160,17 +161,7 @@ function specFor(effect: CriticalEffect): EffectSpec | null {
     return typeof spec === 'function' ? spec(effect) : spec;
 }
 
-type CritTable = 'attack' | 'save';
-
-const critKey = (
-    effect: Pick<CriticalEffect, 'id' | 'type'>,
-    table: CritTable
-) => `battleTerms.crits.${table}.${effect.type}.${effect.id}`;
-
-export const critNameRef = (
-    effect: Pick<CriticalEffect, 'id' | 'type'>,
-    table: CritTable = 'attack'
-): TextRef => dynamicTextRef(`${critKey(effect, table)}.name`);
+export { critNameRef };
 
 export const critEffectId = (
     effect: Pick<CriticalEffect, 'id' | 'type'>,

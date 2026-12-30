@@ -1,3 +1,4 @@
+import { CORE_BOOKS } from './core-books';
 import { type BookSection, sectionOf } from './types';
 
 import { isRecord } from '@/lib/utils/common/records/is-record';
@@ -24,7 +25,9 @@ function cardOf(
 
     const values = isRecord(stored) ? stored : {};
 
-    const card = section.book?.(t, values, rules) ?? null;
+    const book = CORE_BOOKS[name] ?? section.book;
+
+    const card = book?.(t, values, rules) ?? null;
 
     const lines = Object.entries(section.items).flatMap(
         ([item, { bookLine }]) => bookLine?.(t, values[item], rules) ?? []

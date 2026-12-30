@@ -2,7 +2,7 @@ import { d20CritCatalog } from './crit/catalog';
 import { proficiencyForLevel } from './proficiency/level';
 
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import { critNameRef } from '@/lib/utils/systems-kit/battle';
+import { critNameRef } from '@/lib/utils/systems-kit/crit-names';
 import type { SectionBook } from '@/lib/utils/systems-kit/rules';
 import { formatText } from '@/lib/utils/systems-kit/text';
 import type { CritKind } from '@/types/battle/crits';

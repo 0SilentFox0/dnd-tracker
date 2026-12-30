@@ -5,7 +5,7 @@ import { restKindsOf } from '@/lib/utils/rules/rest-kinds';
 import type { SectionBook } from '@/lib/utils/rules/sections';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
-export const defaultAttacksBook: SectionBook = (t, _values, rules) => {
+const defaultAttacksBook: SectionBook = (t, _values, rules) => {
     const names = translateDefaultAttacks(rules.defaultAttacks, (key) =>
         t(`rules.${key}`)
     );
@@ -22,7 +22,7 @@ export const defaultAttacksBook: SectionBook = (t, _values, rules) => {
     };
 };
 
-export const actionBudgetsBook: SectionBook = (t, _values, rules) => {
+const actionBudgetsBook: SectionBook = (t, _values, rules) => {
     const own = rules.actionBudgets;
 
     // a base whose turn cannot be changed ignores the section
@@ -86,7 +86,7 @@ export const actionBudgetsBook: SectionBook = (t, _values, rules) => {
     };
 };
 
-export const spellIngredientsBook: SectionBook = (t, _values, rules) => {
+const spellIngredientsBook: SectionBook = (t, _values, rules) => {
     const { enabled, autoPay } = rules.spellIngredients;
 
     if (!enabled) return null;
@@ -105,7 +105,7 @@ export const spellIngredientsBook: SectionBook = (t, _values, rules) => {
     };
 };
 
-export const outOfCombatBook: SectionBook = (t, _values, rules) => {
+const outOfCombatBook: SectionBook = (t, _values, rules) => {
     if (!rules.outOfCombat.persistResources) return null;
 
     const { kinds, shared } = restKindsOf(rules);
@@ -127,4 +127,15 @@ export const outOfCombatBook: SectionBook = (t, _values, rules) => {
                 steps: [t('ruleBook.core.rest.session')],
             }),
     };
+};
+
+/**
+ * Cards of the core sections. Not in `CORE_SECTIONS`: they ask the rule system, and the sections
+ * are read by the schema, which everything imports.
+ */
+export const CORE_BOOKS: Readonly<Record<string, SectionBook>> = {
+    defaultAttacks: defaultAttacksBook,
+    actionBudgets: actionBudgetsBook,
+    spellIngredients: spellIngredientsBook,
+    outOfCombat: outOfCombatBook,
 };
