@@ -186,3 +186,84 @@ describe('RichTextEditor typing', () => {
         expect(editor.getText()).toBe('mine!');
     });
 });
+
+describe('RichTextEditor opening a doc', () => {
+    const listDoc: RichDoc = {
+        type: 'doc',
+        content: [
+            {
+                type: 'bulletList',
+                content: [
+                    {
+                        type: 'listItem',
+                        content: [
+                            {
+                                type: 'paragraph',
+                                content: [{ type: 'text', text: 'rumour' }],
+                            },
+                        ],
+                    },
+                ],
+            },
+        ],
+    };
+
+    const open = async () => {
+        const seen: { editor: Editor | null } = { editor: null };
+
+        const onChange = vi.fn<(doc: RichDoc) => void>();
+
+        render(
+            <RichTextEditor
+                doc={listDoc}
+                onChange={onChange}
+                onReady={(e) => {
+                    seen.editor = e;
+                }}
+                mentions={{ search: async () => [], autoIndex: null }}
+                label="story"
+            />
+        );
+
+        await waitFor(() => expect(seen.editor?.isInitialized).toBe(true));
+
+        return { editor: seen.editor as unknown as Editor, onChange };
+    };
+
+    it('reports nothing for the paragraph added after a closing list', async () => {
+        const { editor, onChange } = await open();
+
+        await act(async () => void editor.commands.focus('start'));
+        await act(async () => void editor.commands.setTextSelection(4));
+        await act(async () => void editor.commands.undo());
+
+        expect(editor.state.doc.lastChild?.type.name).toBe('paragraph');
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('reports the first real edit and its undo', async () => {
+        const { editor, onChange } = await open();
+
+        await act(async () => void editor.commands.insertContentAt(3, 'a '));
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(onChange.mock.lastCall?.[0]).toEqual(editor.getJSON());
+
+        await act(async () => void editor.commands.undo());
+        expect(onChange).toHaveBeenCalledTimes(2);
+    });
+
+    it('reports a picture put in and a toolbar command', async () => {
+        const { editor, onChange } = await open();
+
+        await act(
+            async () =>
+                void editor.commands.insertContent({
+                    type: 'image',
+                    attrs: { src: '/a.webp', alt: 'a', caption: null },
+                })
+        );
+        await act(async () => void editor.commands.toggleOrderedList());
+
+        expect(onChange.mock.calls.length).toBeGreaterThanOrEqual(2);
+    });
+});
