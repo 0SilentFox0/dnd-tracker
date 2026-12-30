@@ -10,13 +10,14 @@ beforeEach(() => mockMatchMedia(false));
 
 afterEach(cleanup);
 
-const show = (overwrites: boolean) => {
+const show = (overwrites: boolean, removed: string[] = []) => {
     const onConfirm = vi.fn();
 
     render(
         <PresetConfirm
             title="Three actions"
             sections={['Actions']}
+            removed={removed}
             overwrites={overwrites}
             onConfirm={onConfirm}
             onCancel={vi.fn()}
@@ -38,6 +39,13 @@ describe('PresetConfirm', () => {
         );
 
         expect(onConfirm).toHaveBeenCalled();
+    });
+
+    it('names what leaves the rules', () => {
+        show(false, ['Fatigue']);
+
+        expect(screen.getByText('rulePresets.confirm.removed')).toBeDefined();
+        expect(screen.getByText('Fatigue')).toBeDefined();
     });
 
     it('warns about unsaved edits', () => {

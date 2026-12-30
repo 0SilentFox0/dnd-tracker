@@ -9,12 +9,14 @@ import { useTranslator } from '@/lib/i18n/react/use-translator';
 export function PresetConfirm({
     title,
     sections,
+    removed,
     overwrites,
     onConfirm,
     onCancel,
 }: {
     title: string;
     sections: string[];
+    removed: string[];
     /** Unsaved edits of the DM sit in some of the sections */
     overwrites: boolean;
     onConfirm: () => void;
@@ -49,6 +51,16 @@ export function PresetConfirm({
                         <li key={section}>{section}</li>
                     ))}
                 </ul>
+                {removed.length > 0 && (
+                    <>
+                        <p>{t('confirm.removed')}</p>
+                        <ul className="list-disc pl-5">
+                            {removed.map((name, i) => (
+                                <li key={i}>{name}</li>
+                            ))}
+                        </ul>
+                    </>
+                )}
                 {overwrites && (
                     <p role="alert" className="text-hud-accent-fg">
                         {t('confirm.unsaved')}

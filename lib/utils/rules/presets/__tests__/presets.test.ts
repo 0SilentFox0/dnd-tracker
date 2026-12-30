@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyPreset } from '../apply';
+import { applyPreset, leftovers } from '../apply';
 import {
     offeredPresets,
+    type PresetSections,
     type PresetText,
     type RulePresetId,
 } from '../catalog';
@@ -148,6 +149,85 @@ describe('one preset after another', () => {
         );
     });
 
+    it('keeps a ready mechanic the DM added by hand', () => {
+        const spirit = apply(rulesOf('dnd5e'), 'fightingSpirit').rules;
+
+        const byHand: Ruleset = {
+            ...rulesOf('dnd5e'),
+            customMechanics: {
+                ...spirit.customMechanics,
+                list: spirit.customMechanics.list.filter(
+                    (m) => m.ready === 'counterBlow'
+                ),
+            },
+        };
+
+        const next = apply(byHand, 'threeActions');
+
+        expect(next.rules.customMechanics.list.map((m) => m.ready)).toEqual([
+            'counterBlow',
+        ]);
+        expect(next.removed).toEqual({ scales: [], mechanics: [] });
+    });
+
+    it.each([
+        ['renamed', { name: 'mine now' }],
+        ['disabled', { enabled: false }],
+        ['edited', { appliesTo: 'all' as const }],
+    ])('keeps a %s entry of the preset before, drops the rest', (_, patch) => {
+        const dark = apply(rulesOf('dnd5e'), 'darkRoad').rules;
+
+        const changed: Ruleset = {
+            ...dark,
+            customMechanics: {
+                ...dark.customMechanics,
+                list: dark.customMechanics.list.map((m) =>
+                    m.id === 'dark-road-psyche' ? { ...m, ...patch } : m
+                ),
+            },
+        };
+
+        const { rules } = apply(changed, 'threeActions');
+
+        expect(rules.customMechanics.list.map((m) => m.id)).toEqual([
+            'opportunity',
+            'dark-road-psyche',
+        ]);
+        // the kept mechanic still reads its scale
+        expect(rules.scales.list.map((s) => s.id)).toEqual(['psyche']);
+    });
+
+    it('removes nothing of a preset with an entry missing', () => {
+        const dark = apply(rulesOf('dnd5e'), 'darkRoad').rules;
+
+        const partial: Ruleset = {
+            ...dark,
+            customMechanics: {
+                ...dark.customMechanics,
+                list: dark.customMechanics.list.filter(
+                    (m) => m.id !== 'dark-road-fatigue'
+                ),
+            },
+        };
+
+        expect(apply(partial, 'threeActions').removed).toEqual({
+            scales: [],
+            mechanics: [],
+        });
+    });
+
+    it('names what leaves the rules', () => {
+        const dark = apply(rulesOf('dnd5e'), 'darkRoad').rules;
+
+        const { removed } = apply(dark, 'threeActions');
+
+        expect(removed.scales.map((s) => s.id)).toEqual(['fatigue', 'psyche']);
+        expect(removed.mechanics.map((m) => m.id)).toEqual([
+            'dark-road-fatigue',
+            'dark-road-psyche',
+        ]);
+    });
+
     it('takes a free id where a scale of the DM holds one', () => {
         const base = rulesOf('dnd5e');
 
@@ -170,6 +250,37 @@ describe('one preset after another', () => {
                 )
             )
         ).toContain('"scale":"fatigue_2"');
+    });
+});
+
+describe('leftovers', () => {
+    const [first, second] = ['first', 'second'].map(ownMechanic);
+
+    const rules = withMechanics(rulesOf('dnd5e'), ['first']);
+
+    const built = (...list: (typeof first)[]): Partial<PresetSections> => ({
+        actionBudgets: rules.actionBudgets,
+        magicLayers: rules.magicLayers,
+        customMechanics: { list },
+    });
+
+    const ids = (...others: Partial<PresetSections>[]) =>
+        leftovers(rules, others).mechanics.map((m) => m.id);
+
+    it('takes a lone entry only where the sections of its preset are in force', () => {
+        expect(ids(built(first))).toEqual(['first']);
+
+        const elsewhere = {
+            ...built(first),
+            magicLayers: { ...rules.magicLayers, shortfall: 'health' as const },
+        };
+
+        expect(ids(elsewhere)).toEqual([]);
+    });
+
+    it('takes an entry two presets share if either is wholly there', () => {
+        expect(ids(built(first, second))).toEqual([]);
+        expect(ids(built(first, second), built(first))).toEqual(['first']);
     });
 });
 

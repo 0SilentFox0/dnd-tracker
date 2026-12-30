@@ -10,6 +10,26 @@ import type { Scale } from '@/lib/utils/rules/scales/schema';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import { withStoredConditions } from '@/lib/utils/rules/stored-conditions';
 
+export interface RemovedEntries {
+    scales: Scale[];
+    mechanics: CustomMechanic[];
+}
+
+export function removedEntries(before: Ruleset, after: Ruleset): RemovedEntries {
+    const gone = <T extends { id: string }>(
+        was: readonly T[],
+        is: readonly T[]
+    ) => was.filter((e) => !is.some((x) => x.id === e.id));
+
+    return {
+        scales: gone(before.scales.list, after.scales.list),
+        mechanics: gone(
+            before.customMechanics.list,
+            after.customMechanics.list
+        ),
+    };
+}
+
 /** The DM's own entries stay switched off; ready ones come back as `standard` has them */
 function restored<T extends { id: string; ready?: string; enabled: boolean }>(
     current: readonly T[],
@@ -109,6 +129,7 @@ function withStandardEntries(
 export function applyStandard(rules: Ruleset): {
     rules: Ruleset;
     changed: (keyof Ruleset)[];
+    removed: RemovedEntries;
 } {
     const standard = parseRules(initialRules(rules.system));
 
@@ -124,6 +145,7 @@ export function applyStandard(rules: Ruleset): {
 
     return {
         rules: next,
+        removed: removedEntries(rules, next),
         changed: (Object.keys(next) as (keyof Ruleset)[]).filter(
             (s) => !jsonEqual(rules[s], next[s])
         ),

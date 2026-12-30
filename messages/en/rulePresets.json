@@ -1,7 +1,7 @@
 {
   "standard": {
     "name": "Standard",
-    "description": "The rules of our template. Your mechanics and scales are switched off, not deleted."
+    "description": "The rules of our template. Your own mechanics and scales are switched off but kept; ready-made ones become as in the template."
   },
   "presets": {
     "threeActions": {
@@ -35,6 +35,7 @@
     "tooManyScales": "Too many scales of your own: the preset does not fit. Remove a few."
   },
   "confirm": {
+    "removed": "Will be removed:",
     "sections": "These sections change:",
     "unsaved": "Your unsaved changes in them will be replaced.",
     "apply": "Apply"

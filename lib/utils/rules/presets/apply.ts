@@ -5,6 +5,7 @@ import {
     RULE_PRESETS,
     type RulePresetId,
 } from './catalog';
+import { type RemovedEntries, removedEntries } from './standard';
 
 import {
     jsonEqual,
@@ -26,7 +27,12 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { mapScaleRefs } from '@/lib/utils/rules/share/rename-scale';
 
 export type ApplyPresetResult =
-    | { ok: true; rules: Ruleset; changed: (keyof PresetSections)[] }
+    | {
+          ok: true;
+          rules: Ruleset;
+          changed: (keyof PresetSections)[];
+          removed: RemovedEntries;
+      }
     | { ok: false; reason: 'tooManyMechanics' | 'tooManyScales' };
 
 const SECTIONS = [
@@ -39,7 +45,7 @@ const SECTIONS = [
 /** A scale a preset added under a taken id is still its scale */
 const baseScaleId = (id: string) => id.replace(/_\d+$/, '');
 
-/** Names are translated, so they never tell an entry of a preset from a changed one */
+/** The names, translated on build, are compared apart from the shape */
 const scaleShape = ({
     id: _id,
     name: _name,
@@ -72,17 +78,78 @@ const isSameMechanic = (current: CustomMechanic, own: CustomMechanic) =>
         ? current.ready === own.ready
         : !current.ready && current.id === own.id;
 
-const isAddedMechanic = (current: CustomMechanic, other: CustomMechanic) =>
-    (other.ready
+/** The entry a preset puts in this place, edited or not */
+const holdsMechanic = (current: CustomMechanic, other: CustomMechanic) =>
+    other.ready
         ? current.ready === other.ready
-        : !current.ready && current.id.replace(/-\d+$/, '') === other.id) &&
+        : !current.ready && current.id.replace(/-\d+$/, '') === other.id;
+
+const holdsScale = (current: Scale, other: Scale) =>
+    other.ready
+        ? current.ready === other.ready
+        : !current.ready && baseScaleId(current.id) === other.id;
+
+/** As the preset added it: not renamed, switched off or edited */
+const isUntouchedMechanic = (current: CustomMechanic, other: CustomMechanic) =>
+    holdsMechanic(current, other) &&
+    current.enabled &&
+    current.name === other.name &&
     mechanicShape(current) === mechanicShape(other);
 
-const isAddedScale = (current: Scale, other: Scale) =>
-    (other.ready
-        ? current.ready === other.ready
-        : !current.ready && baseScaleId(current.id) === other.id) &&
+const isUntouchedScale = (current: Scale, other: Scale) =>
+    holdsScale(current, other) &&
+    current.enabled &&
+    current.name === other.name &&
     scaleShape(current) === scaleShape(other);
+
+/** Applied: all its entries are there. A lone one could be the DM's, so the preset's sections must match too */
+function isApplied(rules: Ruleset, built: Partial<PresetSections>) {
+    const scales = built.scales?.list ?? [];
+
+    const mechanics = built.customMechanics?.list ?? [];
+
+    const present =
+        scales.every((own) =>
+            rules.scales.list.some((s) => holdsScale(s, own))
+        ) &&
+        mechanics.every((own) =>
+            rules.customMechanics.list.some((m) => holdsMechanic(m, own))
+        );
+
+    return (
+        present &&
+        (scales.length + mechanics.length !== 1 ||
+            (jsonEqual(
+                built.actionBudgets ?? ACTION_BUDGETS_DEFAULTS,
+                rules.actionBudgets
+            ) &&
+                jsonEqual(
+                    built.magicLayers ?? MAGIC_LAYERS_DEFAULTS,
+                    rules.magicLayers
+                )))
+    );
+}
+
+/** The scales and mechanics of the rules that an applied preset of `others` added and nobody changed */
+export function leftovers(
+    rules: Ruleset,
+    others: Partial<PresetSections>[]
+): RemovedEntries {
+    const applied = others.filter((built) => isApplied(rules, built));
+
+    const scales = applied.flatMap((o) => o.scales?.list ?? []);
+
+    const mechanics = applied.flatMap((o) => o.customMechanics?.list ?? []);
+
+    return {
+        scales: rules.scales.list.filter((s) =>
+            scales.some((other) => isUntouchedScale(s, other))
+        ),
+        mechanics: rules.customMechanics.list.filter((m) =>
+            mechanics.some((other) => isUntouchedMechanic(m, other))
+        ),
+    };
+}
 
 const withMarks = <S extends { seeded?: T[] }, T>(
     section: S,
@@ -108,9 +175,12 @@ function withEntries(
 
     const ownScales = built.scales?.list ?? [];
 
-    const others = offeredPresets(rules)
-        .filter((p) => p.id !== id)
-        .map((p) => p.build(rules, t));
+    const left = leftovers(
+        rules,
+        offeredPresets(rules)
+            .filter((p) => p.id !== id)
+            .map((p) => p.build(rules, t))
+    );
 
     const present = ownList.map((own) =>
         rules.customMechanics.list.find((m) => isSameMechanic(m, own))
@@ -127,22 +197,16 @@ function withEntries(
         )
     );
 
-    const otherMechanics = others.flatMap((o) => o.customMechanics?.list ?? []);
-
     const mechanics = rules.customMechanics.list.filter(
-        (m) =>
-            present.includes(m) ||
-            !otherMechanics.some((other) => isAddedMechanic(m, other))
+        (m) => present.includes(m) || !left.mechanics.includes(m)
     );
-
-    const otherScales = others.flatMap((o) => o.scales?.list ?? []);
 
     const scales = rules.scales.list.filter(
         (s) =>
             presentScales.includes(s) ||
             // a scale a remaining mechanic reads stays with it
             mechanics.some((m) => scaleIdsOf(m.ability).has(s.id)) ||
-            !otherScales.some((other) => isAddedScale(s, other))
+            !left.scales.includes(s)
     );
 
     const taken = new Set(scales.map((s) => s.id));
@@ -217,6 +281,7 @@ export function applyPreset(
     return {
         ok: true,
         rules: next,
+        removed: removedEntries(rules, next),
         changed: SECTIONS.filter((s) => !jsonEqual(rules[s], next[s])),
     };
 }

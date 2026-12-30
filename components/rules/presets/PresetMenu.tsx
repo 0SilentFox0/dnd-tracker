@@ -55,6 +55,7 @@ export function PresetMenu() {
                 <PresetConfirm
                     title={textOf(pending.choice, 'name')}
                     sections={pending.changed.map(labelOf)}
+                    removed={pending.removed}
                     overwrites={pending.changed.some((key) =>
                         rules.dirtyKeys.includes(key)
                     )}
