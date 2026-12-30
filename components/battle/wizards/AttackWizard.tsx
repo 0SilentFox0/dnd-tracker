@@ -133,7 +133,7 @@ export function AttackWizard({ wizard }: { wizard: AttackWizardModel }) {
                 <SummaryStep wizard={wizard} />
             )}
             {state.error && PICKED_STEPS.has(state.step) && (
-                <p role="alert" className="mt-2 text-sm text-[#e9a08f]">
+                <p role="alert" className="mt-2 text-sm text-hud-bad">
                     {text(state.error)}
                 </p>
             )}

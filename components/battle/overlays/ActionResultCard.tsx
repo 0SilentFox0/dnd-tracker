@@ -20,9 +20,9 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ActionResultFx } from '@/types/battle/scene';
 
 const TONE = {
-    hit: 'text-[#e9705a]',
-    crit: 'text-[#ffd36a]',
-    miss: 'text-[#8f8f96]',
+    hit: 'text-hud-bad',
+    crit: 'text-hud-accent-fg',
+    miss: 'text-hud-muted',
 } as const;
 
 // desktop always renders the card in CornerStack, so "fixed" only applies on phones before the stack appears
@@ -75,7 +75,7 @@ function AttackBody({ fx }: { fx: AttackFx }) {
             <div
                 className={cn(
                     'hud-sc text-lg font-extrabold tracking-[.08em]',
-                    critFail ? 'text-[#c0564a]' : TONE[fx.kind]
+                    critFail ? 'text-hud-bad' : TONE[fx.kind]
                 )}
             >
                 {critFail ? t('critFail') : t(`title.${fx.kind}`)}
@@ -142,7 +142,7 @@ function AttackBody({ fx }: { fx: AttackFx }) {
                 </div>
             )}
             {fx.retaliation && (
-                <div className="mt-1 text-sm text-[#e9a08f]">
+                <div className="mt-1 text-sm text-hud-bad">
                     {text(
                         dynamicTextRef(fx.retaliation.resultKey, {
                             name: fx.retaliation.name,
@@ -180,8 +180,8 @@ function SpellBody({ fx }: { fx: Extract<ActionResultFx, { kind: 'spell' }> }) {
                                 className={cn(
                                     'shrink-0',
                                     c.change > 0
-                                        ? 'text-[#e9705a]'
-                                        : 'text-[#8fd18f]'
+                                        ? 'text-hud-bad'
+                                        : 'text-hud-good'
                                 )}
                             >
                                 {c.change > 0
@@ -235,7 +235,7 @@ export function ActionResultCard() {
             onClick={close}
             className={cn(
                 HUD_SURFACE,
-                'relative animate-[hud-fade_.2s] cursor-pointer border border-white/25 bg-hud-surface/95 py-2 pr-9 pl-3 text-[var(--ink)]',
+                'relative animate-[hud-fade_.2s] cursor-pointer border border-hud-line bg-hud-surface/95 py-2 pr-9 pl-3 text-[var(--ink)]',
                 PLACEMENT[placement]
             )}
         >

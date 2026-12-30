@@ -28,7 +28,7 @@ export function ToastHost({
             {toasts.map((toast) => (
                 <div
                     key={toast.id}
-                    className="hud-surface pointer-events-auto flex items-center gap-3 rounded-lg bg-[rgba(20,16,12,.95)] p-3 shadow-[inset_0_0_0_1px_rgba(230,194,90,.45),0_6px_20px_rgba(0,0,0,.5)]"
+                    className="hud-surface pointer-events-auto flex items-center gap-3 rounded-lg border border-hud-line bg-hud-panel p-3 text-hud-ink shadow-[var(--hud-sh)]"
                 >
                     {toast.icon && (
                         <span className="shrink-0 text-hud-muted">
