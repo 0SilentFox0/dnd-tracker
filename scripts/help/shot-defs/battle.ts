@@ -298,7 +298,7 @@ export const BATTLE_SHOTS: ShotDef[] = [
         path: '/campaigns/{id}/dm/interface',
         steps: [
             { click: '[data-key=dock]' },
-            { click: "button[role=radio]:has-text('Actions')" },
+            { click: "button[role=radio]:has-text('Content')" },
             { waitFor: "h2:has-text('Action order')" },
         ],
         target: "section:has(> h2:has-text('Action order'))",
