@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ActionOrder } from './ActionOrder';
+import { BlockContent } from './BlockContent';
 import { BlockPreview } from './BlockPreview';
 import { BATTLE_SCREEN } from './screen';
 
@@ -12,7 +13,10 @@ import { HudSlotTargetsContext } from '@/components/battle/scene/layout/grid/hud
 import { LayoutEditorPage } from '@/components/interface-editor/LayoutEditorPage';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { usePreviewScene } from '@/lib/hooks/battle';
-import { useLayoutEditor } from '@/lib/hooks/battle-interface';
+import {
+    HudPartsContext,
+    useLayoutEditor,
+} from '@/lib/hooks/battle-interface';
 import { listedPanels } from '@/lib/utils/battle/hud-layout';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
@@ -49,6 +53,7 @@ export function InterfaceEditor({
 
     return (
         <BattleSceneProvider value={scene}>
+            <HudPartsContext value={editor.draft.parts}>
             <HudSlotTargetsContext value={targets}>
                 <LayoutEditorPage
                     campaignId={campaignId}
@@ -75,11 +80,19 @@ export function InterfaceEditor({
                                 id="dm.battle-interface"
                             />
                         ),
-                        blocks: { dock: actionOrder },
+                        blocks: {
+                            dock: actionOrder,
+                            dm: <BlockContent editor={editor} block="dm" />,
+                            menu: <BlockContent editor={editor} block="menu" />,
+                            palette: (
+                                <BlockContent editor={editor} block="palette" />
+                            ),
+                        },
                         compact: actionOrder,
                     }}
                 />
             </HudSlotTargetsContext>
+            </HudPartsContext>
         </BattleSceneProvider>
     );
 }

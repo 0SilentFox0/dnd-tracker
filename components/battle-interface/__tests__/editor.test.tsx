@@ -64,7 +64,7 @@ const pick = (id: string) => fireEvent.click(row(id)[0]);
 const eye = (id: string) => row(id)[1] as HTMLButtonElement;
 
 const openTab = (
-    tab: 'general' | 'style' | 'actionsTab' | 'audienceTab'
+    tab: 'general' | 'style' | 'contentTab' | 'audienceTab'
 ) =>
     click(new RegExp(`editor\\.${tab}$`), 'radio');
 
@@ -151,7 +151,7 @@ describe('InterfaceEditor', () => {
         pick('dock');
         expect(order()).toBeNull();
 
-        openTab('actionsTab');
+        openTab('contentTab');
         expect(order()).toBeTruthy();
 
         pick('hero');
@@ -818,7 +818,7 @@ describe('InterfaceEditor action order', () => {
     it('lists a grip per action and offers the default order', () => {
         renderEditor();
         pick('dock');
-        openTab('actionsTab');
+        openTab('contentTab');
 
         const list = screen.getByRole('region', {
             name: /editor\.actionOrder/,
@@ -826,9 +826,9 @@ describe('InterfaceEditor action order', () => {
 
         expect(
             within(list).getAllByRole('button', { name: /editor\.reorder/ })
-        ).toHaveLength(list.querySelectorAll('[data-action]').length);
+        ).toHaveLength(list.querySelectorAll('[data-part]').length);
         expect(
-            within(list).getByRole('button', { name: /editor\.defaultOrder/ })
+            within(list).getByRole('button', { name: /editor\.defaultContent/ })
         ).toBeDisabled();
     });
 });
@@ -859,5 +859,138 @@ describe('InterfaceEditor reset and leaving', () => {
         expect(
             screen.getByRole('button', { name: /confirm\.saveAndLeave/ })
         ).toBeTruthy();
+    });
+});
+
+describe('InterfaceEditor block content', () => {
+    const open = (id: string) => {
+        renderEditor();
+        pick(id);
+        openTab('contentTab');
+
+        return screen.getByRole('region', { name: /editor\.contentTab/ });
+    };
+
+    const partsOf = (list: HTMLElement) =>
+        [...list.querySelectorAll('[data-part]')].map((el) =>
+            el.getAttribute('data-part')
+        );
+
+    const eyeOf = (list: HTMLElement, id: string) =>
+        within(
+            list.querySelector<HTMLElement>(`[data-part="${id}"]`)!
+        ).getByRole('button', { name: /editor\.showPart/ });
+
+    it('hides a part by its eye and brings the default back', () => {
+        const list = open('dm');
+
+        expect(partsOf(list)).toEqual([
+            'battle',
+            'party',
+            'atmosphere',
+            'music',
+            'soundboard',
+        ]);
+
+        fireEvent.click(eyeOf(list, 'party'));
+
+        expect(eyeOf(list, 'party')).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.queryByRole('tab', { name: /blocks\.party/ })).toBeNull();
+
+        fireEvent.click(
+            within(list).getByRole('button', {
+                name: /editor\.defaultContent/,
+            })
+        );
+
+        expect(eyeOf(list, 'party')).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    /** the reason is in the tooltip the eye opens on focus */
+    const tipOf = (el: HTMLElement) => {
+        act(() => el.focus());
+
+        return screen.getByRole('tooltip').textContent;
+    };
+
+    it('does not close the last visible part', () => {
+        const list = open('dm');
+
+        for (const id of ['battle', 'party', 'atmosphere', 'music'])
+            fireEvent.click(eyeOf(list, id));
+
+        const last = eyeOf(list, 'soundboard');
+
+        expect(last).toHaveAttribute('aria-disabled', 'true');
+        expect(tipOf(last)).toContain('editor.partLast');
+
+        fireEvent.click(last);
+
+        expect(last).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('does not close the settings of the menu', () => {
+        const list = open('menu');
+
+        expect(tipOf(eyeOf(list, 'settings'))).toContain('editor.partFixed');
+    });
+
+    it('reorders parts from the keyboard', async () => {
+        const list = open('dm');
+
+        const grip = within(
+            list.querySelector<HTMLElement>('[data-part="battle"]')!
+        ).getByRole('button', { name: /editor\.reorder/ });
+
+        const press = async (code: string) => {
+            await act(async () => {
+                fireEvent.keyDown(grip, { code, key: code });
+                await new Promise((done) => setTimeout(done, 0));
+            });
+        };
+
+        // happy-dom lays nothing out: the rows get their places here
+        const spy = vi
+            .spyOn(Element.prototype, 'getBoundingClientRect')
+            .mockImplementation(function (this: Element) {
+                const row = this.closest('[data-part]');
+
+                const at = row ? partsOf(list).indexOf(row.getAttribute('data-part')) : 0;
+
+                return new DOMRect(0, at * 40, 200, 36);
+            });
+
+        await press('Space');
+        await press('ArrowDown');
+        await press('Space');
+        spy.mockRestore();
+
+        expect(partsOf(list).slice(0, 2)).toEqual(['party', 'battle']);
+    });
+});
+
+describe('InterfaceEditor size controls', () => {
+    const groups = () =>
+        screen
+            .queryAllByRole('radiogroup', {
+                name: /editor\.(scale|scaleWhole|avatar|avatarOnly)$/,
+            })
+            .map((group) => group.getAttribute('aria-label'));
+
+    const styleOf = (id: string) => {
+        pick(id);
+        openTab('style');
+
+        return groups().join();
+    };
+
+    it('gives the initiative the portrait size alone and the hero both', () => {
+        renderEditor();
+
+        expect(styleOf('initiative')).toMatch(/^[^,]*editor\.avatar$/);
+        expect(styleOf('hero')).toMatch(
+            /editor\.scaleWhole,[^,]*editor\.avatarOnly$/
+        );
+        expect(styleOf('dock')).toMatch(/^[^,]*editor\.scale$/);
     });
 });

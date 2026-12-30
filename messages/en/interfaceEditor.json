@@ -92,7 +92,7 @@
     "marginSide": "Margin: {side}",
     "zoneCurrent": "{name}. The block is here",
     "style": "Style",
-    "actionsTab": "Actions",
+    "contentTab": "Content",
     "audienceTab": "Audience",
     "frame": "Frame",
     "frames": {
@@ -142,14 +142,14 @@
     "unlockElement": "Unlock block",
     "lockHint": "Prevent changes",
     "reorder": "Move: {name}",
-    "defaultOrder": "Default order",
-    "orderIsDefault": "The order is the default one",
+    "defaultContent": "Default content",
+    "contentIsDefault": "The content is the default",
     "sort": {
-      "pickedUp": "Picked up action {index} of {count}",
-      "moved": "Action is at position {index} of {count}",
-      "dropped": "Action dropped at position {index} of {count}",
-      "cancelled": "Move cancelled, position {index} of {count}",
-      "instructions": "Space picks an action up, arrows move it, Space drops it, Escape cancels"
+      "pickedUp": "Item {index} of {count} picked up",
+      "moved": "Item in place {index} of {count}",
+      "dropped": "Item dropped in place {index} of {count}",
+      "cancelled": "Move cancelled, place {index} of {count}",
+      "instructions": "Space to pick the item up, arrows to move, Space to drop, Escape to cancel"
     },
     "resetDone": "The layout was reset",
     "undoReset": "Undo",
@@ -176,7 +176,12 @@
     "avatarShort": {
       "h": "The block height limits the portrait",
       "w": "The block width limits the portrait"
-    }
+    },
+    "showPart": "Show “{name}”",
+    "partFixed": "Settings cannot be hidden: the rest of the menu opens from them",
+    "partLast": "At least one part has to stay visible",
+    "scaleWhole": "Whole block size",
+    "avatarOnly": "Portrait only"
   },
   "zones": {
     "tl": "Top left",

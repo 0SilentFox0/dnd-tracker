@@ -80,9 +80,11 @@ function Percents({
 function PortraitField<Id extends string>({
     editor,
     id,
+    portrait,
 }: {
     editor: LayoutEditorOf<Id>;
     id: HudKey<Id>;
+    portrait: 'whole' | 'across';
 }) {
     const t = useTranslations('interfaceEditor.editor');
 
@@ -92,12 +94,14 @@ function PortraitField<Id extends string>({
         <div className="space-y-1">
             <Percents
                 id="ie-avatar"
-                label={t('avatar')}
+                label={t(portrait === 'whole' ? 'avatarOnly' : 'avatar')}
                 values={HUD_AVATARS}
                 value={editor.draft.blocks[id]?.s?.avatar ?? 100}
                 onChange={(avatar) =>
                     editor.edit.style(id, {
                         avatar: avatar as HudStyle['avatar'],
+                        // the portrait is the one size control here, an old whole-block size goes
+                        ...(portrait === 'across' && { scale: undefined }),
                     })
                 }
             />
@@ -298,14 +302,24 @@ export function StyleTab<Id extends string>({
                     edit.style(id, { bg: value }, merge)
                 }
             />
-            <Percents
-                id="ie-scale"
-                label={t('scale')}
-                values={HUD_SCALES}
-                value={style.scale ?? 100}
-                onChange={(scale) => set({ scale: scale as HudStyle['scale'] })}
-            />
-            {spec.portrait && <PortraitField editor={editor} id={id} />}
+            {spec.portrait !== 'across' && (
+                <Percents
+                    id="ie-scale"
+                    label={t(spec.portrait ? 'scaleWhole' : 'scale')}
+                    values={HUD_SCALES}
+                    value={style.scale ?? 100}
+                    onChange={(scale) =>
+                        set({ scale: scale as HudStyle['scale'] })
+                    }
+                />
+            )}
+            {spec.portrait && (
+                <PortraitField
+                    editor={editor}
+                    id={id}
+                    portrait={spec.portrait}
+                />
+            )}
             <div className="border-t border-hud-faint-deco" />
             <FontField
                 value={style.font ?? 'book'}

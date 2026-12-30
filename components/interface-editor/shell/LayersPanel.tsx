@@ -5,8 +5,6 @@ import { useTranslations } from 'next-intl';
 import {
     ChevronDown,
     Copy,
-    Eye,
-    EyeOff,
     Layers,
     Lock,
     LockOpen,
@@ -16,6 +14,7 @@ import {
 } from 'lucide-react';
 
 import { atElement } from '../at-element';
+import { EyeToggle, ROW_BUTTON } from './EyeToggle';
 import { PanelHeading } from './PanelHeading';
 
 import { HudButton, HudIconButton } from '@/components/hud';
@@ -39,9 +38,6 @@ import {
 
 const reveal = (row: HTMLLIElement | null) =>
     row?.scrollIntoView?.({ block: 'nearest' });
-
-const ROW_BUTTON =
-    'ie-row-action shrink-0 text-hud-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
 
 /** The eye and the lock of a row */
 function RowActions<Id extends string>({
@@ -90,20 +86,13 @@ function RowActions<Id extends string>({
 
     return (
         <>
-            <HudIconButton
-                aria-label={eyeLabel}
-                aria-pressed={on}
-                aria-disabled={!!eyeReason || undefined}
-                title={eyeReason || eyeLabel}
-                className={ROW_BUTTON}
+            <EyeToggle
+                shown={on || !!mustStay}
+                pressed={on}
+                label={eyeLabel}
+                reason={eyeReason}
                 onClick={toggle}
-            >
-                {on || mustStay ? (
-                    <Eye className="size-5" aria-hidden />
-                ) : (
-                    <EyeOff className="size-5" aria-hidden />
-                )}
-            </HudIconButton>
+            />
             <HudIconButton
                 aria-label={t('lockBlock', { name })}
                 aria-pressed={locked}

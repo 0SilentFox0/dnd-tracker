@@ -92,7 +92,7 @@
     "marginSide": "Зовнішній відступ: {side}",
     "zoneCurrent": "{name}. Блок тут",
     "style": "Стиль",
-    "actionsTab": "Дії",
+    "contentTab": "Вміст",
     "audienceTab": "Глядачі",
     "frame": "Рамка",
     "frames": {
@@ -142,14 +142,14 @@
     "unlockElement": "Відімкнути блок",
     "lockHint": "Заборонити зміни",
     "reorder": "Перемістити: {name}",
-    "defaultOrder": "Типовий порядок",
-    "orderIsDefault": "Порядок типовий",
+    "defaultContent": "Типовий вміст",
+    "contentIsDefault": "Вміст типовий",
     "sort": {
-      "pickedUp": "Дію {index} з {count} піднято",
-      "moved": "Дія на місці {index} з {count}",
-      "dropped": "Дію опущено на місце {index} з {count}",
+      "pickedUp": "Пункт {index} з {count} піднято",
+      "moved": "Пункт на місці {index} з {count}",
+      "dropped": "Пункт опущено на місце {index} з {count}",
       "cancelled": "Перенесення скасовано, місце {index} з {count}",
-      "instructions": "Пробіл — підняти дію, стрілки — перемістити, пробіл — опустити, Escape — скасувати"
+      "instructions": "Пробіл — підняти пункт, стрілки — перемістити, пробіл — опустити, Escape — скасувати"
     },
     "resetDone": "Розкладку скинуто",
     "undoReset": "Скасувати",
@@ -176,7 +176,12 @@
     "avatarShort": {
       "h": "Портрет обмежено висотою блока",
       "w": "Портрет обмежено шириною блока"
-    }
+    },
+    "showPart": "Показувати «{name}»",
+    "partFixed": "Налаштування не сховати: через них відкривається решта меню",
+    "partLast": "Хоча б одна частина має лишитися видимою",
+    "scaleWhole": "Розмір усього блока",
+    "avatarOnly": "Лише портрет"
   },
   "zones": {
     "tl": "Згори ліворуч",

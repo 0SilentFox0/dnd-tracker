@@ -79,7 +79,7 @@ export function PropertiesPanel<Id extends string>({
             (!!draft.blocks[copyOf(baseOf<Id>(id))] &&
                 !def.hud.registry.blocks[baseOf<Id>(id)].required));
 
-    const third = more ? t('actionsTab') : paired && t('audienceTab');
+    const third = more ? t('contentTab') : paired && t('audienceTab');
 
     const shown: Tab = tab === 'extra' && !third ? 'general' : tab;
 
@@ -142,7 +142,8 @@ export function PropertiesPanel<Id extends string>({
                             variant="outline"
                             className="w-full"
                             disabled={
-                                !draft.blocks[id] || draft.blocks[id]?.lock
+                                draft.blocks[id]?.lock ||
+                                (!draft.blocks[id] && !edit.contentChanged(id))
                             }
                             onClick={() => edit.resetBlock(id)}
                         >
