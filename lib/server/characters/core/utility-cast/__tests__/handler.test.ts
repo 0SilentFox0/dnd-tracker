@@ -1234,6 +1234,44 @@ describe('castUtilityFor', () => {
             ).toBe(180);
         });
 
+        it('a rest is logged on every rested hero, not on a caster who only cast', async () => {
+            spellFindFirst.mockResolvedValue(
+                sheetRow({
+                    targeting: { kind: 'area', side: 'ally', maxTargets: 2 },
+                    spellEffects: [
+                        {
+                            kind: 'sheetEffect',
+                            duration: { amount: 1, unit: 'hour' },
+                            restBenefit: 'short',
+                        },
+                    ],
+                })
+            );
+            targetFindMany.mockResolvedValue([{ id: 'd', name: 'Ally' }]);
+            lockCharacters.mockResolvedValue(
+                new Map([
+                    ['c', { resources: {}, sheetEffects: [] }],
+                    ['d', { resources: {}, sheetEffects: [] }],
+                ])
+            );
+
+            await castUtilityFor(gate(), {
+                spellId: 's1',
+                targetCharacterIds: ['d'],
+            });
+
+            const rests = writeCharacterLog.mock.calls[0][1].filter(
+                (e: { kind: string }) => e.kind === CharacterLogKind.SHORT_REST
+            );
+
+            expect(rests).toEqual([
+                expect.objectContaining({
+                    characterId: 'd',
+                    data: { spell: 'Light' },
+                }),
+            ]);
+        });
+
         it('writes onto every chosen target', async () => {
             spellFindFirst.mockResolvedValue(
                 sheetRow({

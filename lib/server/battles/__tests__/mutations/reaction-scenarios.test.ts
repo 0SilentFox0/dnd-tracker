@@ -22,8 +22,8 @@ import {
 } from './reaction-fixtures';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import { reactionAbility } from '@/lib/utils/battle/reaction/__tests__/helpers';
@@ -310,8 +310,8 @@ describe('reaction scenarios', () => {
 
             return createCritChoiceMutation({
                 attack: (c, b, r, replay) =>
-                    createAttackMutation(deps as never, replay)(c, b, r),
-                spell: (c, d, r) => createSpellMutation(deps as never)(c, d, r),
+                    serverAttackMutation(deps as never, replay)(c, b, r),
+                spell: (c, d, r) => serverSpellMutation(deps as never)(c, d, r),
             })(advance(base, afterReaction), { choices });
         };
 
@@ -337,7 +337,10 @@ describe('reaction scenarios', () => {
                 p.basicInfo.id === 'foe'
                     ? {
                           ...p,
-                          actionFlags: { ...p.actionFlags, hasUsedAction: false },
+                          actionFlags: {
+                              ...p.actionFlags,
+                              hasUsedAction: false,
+                          },
                       }
                     : p
             ),
@@ -399,7 +402,9 @@ describe('reaction scenarios', () => {
             expect(logged(a.first.participants)).toBe(
                 logged(b.first.participants)
             );
-            expect(afterFirst).toBe(hits ? find(b.first, 'wiz').combatStats.currentHp : 20);
+            expect(afterFirst).toBe(
+                hits ? find(b.first, 'wiz').combatStats.currentHp : 20
+            );
             expect(find(a.done, 'wiz').combatStats.currentHp).toBe(afterFirst);
             expect(find(b.done, 'wiz').combatStats.currentHp).toBeLessThan(
                 afterFirst

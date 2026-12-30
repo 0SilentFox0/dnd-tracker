@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { composition } from '@/lib/utils/rules/systems/catalog';
+import { moduleIdsOf } from '@/lib/utils/rules/systems/composition/module-ids';
 
 const fresh = async () => {
     vi.resetModules();
@@ -154,11 +155,9 @@ describe('loadSystems', () => {
         expect(install.LOADERS.wfrp.rules).toHaveBeenCalledTimes(2);
     });
 
-    it('moduleIdsOf lists the base, addons and their requires', async () => {
-        const { install } = await fresh();
-
-        expect(
-            install.moduleIdsOf({ key: 'dnd5e', modules: ['lair'] }).sort()
-        ).toEqual(['d20', 'lair']);
+    it('moduleIdsOf lists the base, addons and their requires', () => {
+        expect(moduleIdsOf({ key: 'dnd5e', modules: ['lair'] }).sort()).toEqual(
+            ['d20', 'lair']
+        );
     });
 });

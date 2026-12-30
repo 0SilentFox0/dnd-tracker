@@ -19,12 +19,9 @@ import {
     type MutationResult,
     runGuardedBattleOperationCore,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import {
-    diffParticipants,
-    type LoadedBattle,
-    splitParticipant,
-} from '@/lib/utils/battle/store';
+import { diffParticipants, type LoadedBattle } from '@/lib/utils/battle/store';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
+import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta, MapFogData } from '@/types/api';
 import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
@@ -194,7 +191,10 @@ describe.each([
 
     it('a door closed back to its stored state hides the enemy', async () => {
         expect(
-            await after({ doors: closed, state: { doors: open } }, toggle(false))
+            await after(
+                { doors: closed, state: { doors: open } },
+                toggle(false)
+            )
         ).toEqual(HIDDEN);
     });
 
@@ -203,9 +203,9 @@ describe.each([
     });
 
     it('a removed wall shows the enemy', async () => {
-        expect(
-            await after({ walls: [...WALLS, GAP] }, edges(false))
-        ).toEqual(SHOWN);
+        expect(await after({ walls: [...WALLS, GAP] }, edges(false))).toEqual(
+            SHOWN
+        );
     });
 
     it('a restored wall hides the enemy', async () => {
@@ -252,7 +252,10 @@ describe.each([
     it('a rollback that closes the door hides the enemy, also when it restores terrain', async () => {
         const stored = { doors: closed, state: { doors: open } };
 
-        for (const terrain of [undefined, { '0:4': { kind: 'difficult' } }] as const)
+        for (const terrain of [
+            undefined,
+            { '0:4': { kind: 'difficult' } },
+        ] as const)
             expect(
                 await after(stored, (ctx) => {
                     const rows = ctx.participants.map((p, orderIndex) =>
@@ -360,7 +363,11 @@ describe.each([
                 doors: { '9:3:e': { open: false } },
                 state: {
                     ...over,
-                    fog: { mode: 'reveal', revealed: [...run(4)], visionRadius: 6 },
+                    fog: {
+                        mode: 'reveal',
+                        revealed: [...run(4)],
+                        visionRadius: 6,
+                    },
                 },
             },
             linked

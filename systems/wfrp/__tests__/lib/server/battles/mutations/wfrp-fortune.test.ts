@@ -10,8 +10,8 @@ import {
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import {
     attackMutation,
-    createAttackMutation,
-} from '@/lib/server/battles/mutations/attack/attack-mutation';
+    serverAttackMutation,
+} from '@/lib/server/battles/mutations/attack/attack-default';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
@@ -223,7 +223,7 @@ describe('wfrp fortune in attacks', () => {
     });
 
     it('server rolls ignore the client second roll', async () => {
-        const out = await createAttackMutation(undefined, {
+        const out = await serverAttackMutation(undefined, {
             serverRolls: true,
         })(
             { ...wfrpCtx(2), rng: seq(0.895, 0.795, 0.01) },

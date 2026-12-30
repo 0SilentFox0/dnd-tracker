@@ -67,5 +67,13 @@ export function useTemplateSelection() {
         });
     };
 
-    return { selection, setSelection, name, isLoading: templates.isLoading };
+    const system = all.find((t) => t.id === selection.templateId)?.system;
+
+    return {
+        selection,
+        setSelection,
+        name,
+        system,
+        isLoading: templates.isLoading,
+    };
 }

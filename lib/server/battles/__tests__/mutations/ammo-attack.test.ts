@@ -7,7 +7,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { validateAttackPreview } from '@/lib/server/battles/dice';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';

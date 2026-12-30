@@ -18,7 +18,7 @@ let attackBodySchema: typeof import('@/lib/schemas/battle/battles').attackBodySc
 
 let context: typeof import('@/lib/server/battles/__tests__/mutations/fixtures').context;
 
-let attackMutation: typeof import('@/lib/server/battles/mutations/attack/attack-mutation').attackMutation;
+let attackMutation: typeof import('@/lib/server/battles/mutations/attack/attack-default').attackMutation;
 
 let nextTurnMutation: typeof import('@/lib/server/battles/mutations/next-turn/next-turn-mutation').nextTurnMutation;
 
@@ -39,7 +39,7 @@ beforeAll(async () => {
         '@/lib/server/battles/__tests__/mutations/fixtures'
     ));
     ({ attackMutation } = await import(
-        '@/lib/server/battles/mutations/attack/attack-mutation'
+        '@/lib/server/battles/mutations/attack/attack-default'
     ));
     ({ nextTurnMutation } = await import(
         '@/lib/server/battles/mutations/next-turn/next-turn-mutation'
@@ -239,11 +239,13 @@ describe('core actions of a base without them', () => {
 
 describe('5e tables of a base without them', () => {
     it('has no random critical effect and no encounter budget', async () => {
-        const { critCatalogOf } =
-            await import('@/lib/utils/battle/attack/crit/rules');
+        const { critCatalogOf } = await import(
+            '@/lib/utils/battle/attack/crit/rules'
+        );
 
-        const { encounterBudgetOf } =
-            await import('@/lib/utils/battle/balance/xp-budget');
+        const { encounterBudgetOf } = await import(
+            '@/lib/utils/battle/balance/xp-budget'
+        );
 
         expect(critCatalogOf(DEFAULT_RULES)).toBeUndefined();
         expect(
@@ -328,10 +330,14 @@ describe('battle plan triggers on a d6pool base', () => {
 
         const hurt = {
             ...hero,
-            combatStats: { ...hero.combatStats, currentHp: 0, status: 'dead' as const },
+            combatStats: {
+                ...hero.combatStats,
+                currentHp: 0,
+                status: 'dead' as const,
+            },
         };
 
-        const frame = (participants: typeof hero[]) => ({
+        const frame = (participants: (typeof hero)[]) => ({
             participants,
             round: 1,
             turnIndex: 0,

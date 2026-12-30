@@ -553,4 +553,4 @@ export async function casesOf(way: Way, base: Base): Promise<Case[]> {
 export const struck = (f: MapFight, id: string): number =>
     f.steps
         .flatMap((s) => s.events)
-        .filter((e) => e.type === 'retaliation' && e.actorId === id).length;
+        .filter((e) => e.type === 'opportunity' && e.actorId === id).length;

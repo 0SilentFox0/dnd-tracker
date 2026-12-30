@@ -1,15 +1,21 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { History } from 'lucide-react';
 
-import { HistoryBody } from './HistoryBody';
 import type { SectionLabel } from './useVersionLabels';
 
+import { SlotLoading } from '@/components/common/states/SlotLoading';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useRulesHistory } from '@/lib/hooks/campaigns';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
+
+const HistoryBody = dynamic(
+    () => import('./HistoryBody').then((m) => m.HistoryBody),
+    { loading: SlotLoading }
+);
 
 export function RulesHistoryDialog({
     campaignId,

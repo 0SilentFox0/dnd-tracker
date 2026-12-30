@@ -3,10 +3,10 @@ import type { Spell } from '@prisma/client';
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-default';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type {
@@ -222,9 +222,9 @@ export const attackBody = (over: Record<string, unknown> = {}): AttackBody =>
         ...over,
     });
 
-export const attack = createAttackMutation(deps as never);
+export const attack = serverAttackMutation(deps as never);
 
-export const cast = createSpellMutation(deps as never);
+export const cast = serverSpellMutation(deps as never);
 
 export const windowOf = (out: MutationResult) =>
     reactionPendingOf(out.scene?.pendingChoice);
@@ -242,10 +242,10 @@ export const advance = (
 });
 
 export const machine = (now?: () => number) =>
-    createCounterWindowMutation({
+    serverCounterWindowMutation({
         attack: (c, b, r, replay) =>
-            createAttackMutation(deps as never, replay)(c, b, r),
-        spell: (o) => createSpellMutation(deps as never, o),
+            serverAttackMutation(deps as never, replay)(c, b, r),
+        spell: (o) => serverSpellMutation(deps as never, o),
         now,
     });
 

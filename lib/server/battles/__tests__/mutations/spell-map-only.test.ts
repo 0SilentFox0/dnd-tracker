@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 
 const row = (spellEffects: unknown[], over: Record<string, unknown> = {}) =>
     ({
@@ -32,7 +32,7 @@ const run = (spell: Spell, body: Record<string, unknown> = {}) => {
         { spellcasting: { spellSlots: {}, knownSpells: ['s1'] } }
     );
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: vi.fn(async () => spell),
         loadPool: async () => ({
             units: [],
@@ -46,10 +46,10 @@ const run = (spell: Spell, body: Record<string, unknown> = {}) => {
                 ...base,
                 meta: {
                     ...base.meta,
-                rules: {
-                    ...base.meta.rules,
-                    concentration: { enabled: true, dcCap: null },
-                },
+                    rules: {
+                        ...base.meta.rules,
+                        concentration: { enabled: true, dcCap: null },
+                    },
                     map: { cols: 10, rows: 10, background: null, opacity: 1 },
                 },
             };
@@ -75,7 +75,9 @@ const hasConcentration = (out: Awaited<ReturnType<typeof run>>) =>
 describe('map-only spells in battle', () => {
     it('a carried map effect keeps its concentration', async () => {
         const out = await run(
-            row([{ kind: 'revealFog', radiusFeet: 30, rounds: 10, at: 'caster' }])
+            row([
+                { kind: 'revealFog', radiusFeet: 30, rounds: 10, at: 'caster' },
+            ])
         );
 
         expect(hasConcentration(out)).toBe(true);
@@ -101,7 +103,9 @@ describe('map-only spells in battle', () => {
 
     it('a travel spell without battle effects says out-of-battle only; with teleportSelf it does not', async () => {
         const only = await run(
-            row([{ kind: 'worldTravel', companions: 1 }], { concentration: false })
+            row([{ kind: 'worldTravel', companions: 1 }], {
+                concentration: false,
+            })
         );
 
         expect(logText(only)).toContain('outOfBattleOnly');

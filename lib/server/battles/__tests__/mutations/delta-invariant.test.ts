@@ -8,13 +8,13 @@ import {
     attackBodySchema,
     castSpellSchema,
 } from '@/lib/schemas/battle/battles';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import {
     createRollbackMutation,
     rollbackSchema,
 } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { prepareSave } from '@/lib/server/battles/store/prepare-save';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
@@ -35,9 +35,11 @@ import type {
 import {
     buildSnapshotState,
     eventToBattleAction,
+} from '@/lib/utils/battle/store';
+import {
     joinParticipant,
     splitParticipant,
-} from '@/lib/utils/battle/store';
+} from '@/lib/utils/battle/store/split-participant';
 import {
     KNOWLEDGE_EVENT_TYPES,
     summarizeKnowledge,
@@ -406,7 +408,7 @@ describe('інваріант: GET(до) + дельта = GET(після)', () =>
             },
         };
 
-        const mutate = createSpellMutation({
+        const mutate = serverSpellMutation({
             loadSpell: vi.fn(async () => spell),
             loadPool: async () => ({ units: [], races: [] }),
         });

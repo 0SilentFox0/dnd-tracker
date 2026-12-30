@@ -36,12 +36,15 @@ export interface AbilityRunContext {
 }
 
 export type FreeStrikeRequest = Omit<StrikeBackRequest, 'ability'> & {
-    ability: Pick<ResolvedAbility, 'key' | 'limits'>;
+    ability: Pick<ResolvedAbility, 'key' | 'name' | 'label' | 'limits'>;
 };
 
 export interface StrikeBackRequest {
     ownerId: string;
-    ability: Pick<ResolvedAbility, 'key' | 'name' | 'label' | 'limits' | 'rolls'>;
+    ability: Pick<
+        ResolvedAbility,
+        'key' | 'name' | 'label' | 'limits' | 'rolls'
+    >;
     usesReaction: boolean;
     /** Striking back is all the ability does, so an unused one costs nothing */
     refundable: boolean;

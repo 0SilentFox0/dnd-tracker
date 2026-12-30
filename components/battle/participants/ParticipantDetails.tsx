@@ -35,6 +35,7 @@ import { effectName } from '@/lib/utils/battle/common/terms';
 import {
     canSeeExactStats,
     effectLines,
+    effectSourceText,
     resolveObservedTraits,
     statblockOf,
 } from '@/lib/utils/battle/view';
@@ -70,6 +71,8 @@ function EffectRow({
 
     const abilityT = useTranslator('abilityRegistry');
 
+    const from = effectSourceText(e);
+
     return (
         <div className="flex gap-3 border-b border-white/[.08] py-2.5">
             <span
@@ -100,13 +103,9 @@ function EffectRow({
                             {line}
                         </p>
                     ))}
-                {e.source && (
+                {from && (
                     <p className="text-sm leading-[18px] text-hud-soft">
-                        {t('from', {
-                            source: e.source.abilityName
-                                ? `${e.source.abilityName} (${e.source.name})`
-                                : e.source.name,
-                        })}
+                        {t('from', { source: from })}
                     </p>
                 )}
             </div>

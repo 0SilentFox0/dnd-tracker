@@ -5,6 +5,7 @@ import {
     CampaignVisibility,
 } from '@/lib/constants/campaign/campaigns';
 import { normalizeInviteCode } from '@/lib/utils/campaigns/invite-link';
+import { RULE_PRESET_IDS } from '@/lib/utils/rules/presets/ids';
 import { MODULE_ID_RE } from '@/lib/utils/rules/systems/catalog';
 import { TEMPLATE_CONTENT_LOCALES } from '@/lib/utils/templates/manifest';
 
@@ -17,6 +18,7 @@ export const createCampaignSchema = z
         critChoiceByDm: z.boolean().default(false),
         templateId: z.string().min(1).optional(),
         contentLocale: z.enum(TEMPLATE_CONTENT_LOCALES).optional(),
+        rulesPreset: z.enum(RULE_PRESET_IDS).optional(),
         system: z
             .strictObject({
                 key: z.string().min(1),

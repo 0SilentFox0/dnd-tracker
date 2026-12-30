@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { lightAt, type LightEmitter } from '../light';
 
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { diffTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
@@ -108,6 +109,7 @@ describe('zone light painting', () => {
         light: 'bright' | 'darkness'
     ) =>
         spellZoneHazard({
+            zoneKey: opaqueZoneKey,
             map,
             spell: spell(level, { light, rounds: 10 }),
             cells: ['3:3', '4:3'],
@@ -139,6 +141,7 @@ describe('zone light painting', () => {
     it('tier is the cast slot level when upcast', () => {
         const map =
             spellZoneHazard({
+                zoneKey: opaqueZoneKey,
                 map: blank,
                 spell: spell(2, { light: 'darkness', rounds: 10 }),
                 cells: ['3:3'],

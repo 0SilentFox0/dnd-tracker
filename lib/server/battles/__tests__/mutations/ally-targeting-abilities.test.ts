@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { context, participant } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
+import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-default';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { type Ruleset } from '@/lib/utils/rules';
@@ -76,7 +76,10 @@ const unit = (id: string, hp: number, maxHp: number) => {
     return { ...p, combatStats: { ...p.combatStats, maxHp, currentHp: hp } };
 };
 
-const typed = (p: BattleParticipant, creatureType: string): BattleParticipant => ({
+const typed = (
+    p: BattleParticipant,
+    creatureType: string
+): BattleParticipant => ({
     ...p,
     abilities: { ...p.abilities, creatureType },
 });
@@ -119,14 +122,12 @@ describe('Blood Sacrifice (allyOrSelf, stackable, self or ally pays)', () => {
             actionFlags: { ...p.actionFlags, hasUsedBonusAction: false },
         }));
 
-        const second = await use(
-            reset,
-            sacrifice,
-            ['hero']
-        );
+        const second = await use(reset, sacrifice, ['hero']);
 
         expect(stacksOf(second.participants)).toHaveLength(2);
-        expect(byId(second.participants, 'hero').combatStats.currentHp).toBe(90);
+        expect(byId(second.participants, 'hero').combatStats.currentHp).toBe(
+            90
+        );
     });
 
     it('a character paying down to 0 HP goes to death saves, not dead', async () => {
@@ -246,9 +247,9 @@ describe('Blood Sacrifice (allyOrSelf, stackable, self or ally pays)', () => {
     it('a bloodless hero cannot pay himself either', async () => {
         const undeadHero = typed(heroOf(), 'undead');
 
-        await expect(use([undeadHero, foe], sacrifice, ['hero'])).rejects.toThrow(
-            expect.objectContaining({ code: 'invalid_target' })
-        );
+        await expect(
+            use([undeadHero, foe], sacrifice, ['hero'])
+        ).rejects.toThrow(expect.objectContaining({ code: 'invalid_target' }));
     });
 
     it('a plain ally-side ability still excludes the hero himself', async () => {

@@ -9,10 +9,14 @@ import {
 } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { invalidateCampaignLayer } from '@/lib/db/content-layer';
-import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
+import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n/config';
 import { getTranslator } from '@/lib/i18n/translate/translator';
 import { getUserPlan } from '@/lib/server/billing/entitlements';
 import { assertCampaignQuotaLocked } from '@/lib/server/campaigns/lifecycle/campaign-limit';
+import {
+    type RulesPresetChoice,
+    withRulesPreset,
+} from '@/lib/server/campaigns/lifecycle/rules-preset';
 import { assertValidSystem } from '@/lib/server/campaigns/rules/modules';
 import { ContentError } from '@/lib/server/content/errors';
 import { type Bundle, TemplateLeakError } from '@/lib/server/templates/bundle';
@@ -35,6 +39,7 @@ import {
 } from '@/lib/utils/campaigns/invite-code';
 import { localizedDefaultAttacks } from '@/lib/utils/rules/defaults';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
+import type { RulePresetId } from '@/lib/utils/rules/presets/ids';
 import {
     parseRules,
     type Ruleset,
@@ -66,6 +71,7 @@ interface CreateFromBundleInput {
     critChoiceByDm?: boolean;
     defaultAttacks?: Ruleset['defaultAttacks'];
     system?: SystemSelection;
+    preset?: RulesPresetChoice;
     fields?: Partial<Prisma.CampaignUncheckedCreateInput>;
     enforceCampaignLimit?: boolean;
 }
@@ -73,7 +79,7 @@ interface CreateFromBundleInput {
 const defined = <T extends object>(obj: T) =>
     Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));
 
-function rulesOf(input: CreateFromBundleInput): Prisma.InputJsonObject {
+function baseRulesOf(input: CreateFromBundleInput): Prisma.InputJsonObject {
     const defaultAttacks = input.defaultAttacks && {
         defaultAttacks: input.defaultAttacks,
     };
@@ -89,6 +95,12 @@ function rulesOf(input: CreateFromBundleInput): Prisma.InputJsonObject {
     return initialRules(input.system, {
         ...defaultAttacks,
     }) as Prisma.InputJsonObject;
+}
+
+function rulesOf(input: CreateFromBundleInput): Prisma.InputJsonObject {
+    const rules = baseRulesOf(input);
+
+    return input.preset ? withRulesPreset(rules, input.preset) : rules;
 }
 
 function campaignData(
@@ -242,6 +254,7 @@ type CreateCampaignData = {
     allowPlayerEdit?: boolean;
     critChoiceByDm?: boolean;
     system?: SystemSelection;
+    rulesPreset?: RulePresetId;
 };
 
 type CampaignSource = PreparedCampaignSource;
@@ -284,6 +297,16 @@ export async function createCampaignForUser(
     if (!source && data.contentLocale !== undefined)
         throw new ContentError(API_ERRORS.TEMPLATE_CONTENT_LOCALE, 400);
 
+    const preset = data.rulesPreset && {
+        id: data.rulesPreset,
+        // the names a preset stores are written in the language of the content
+        text: await getTranslator(
+            isLocale(source?.contentLocale)
+                ? source.contentLocale
+                : (options.locale ?? DEFAULT_LOCALE)
+        ),
+    };
+
     const created = await createCampaignFromBundle({
         userId,
         name: data.name,
@@ -299,6 +322,7 @@ export async function createCampaignForUser(
         },
         critChoiceByDm: data.critChoiceByDm,
         system: data.system,
+        preset,
         enforceCampaignLimit: options.enforceCampaignLimit,
         defaultAttacks: localizedDefaultAttacks(
             await getTranslator(options.locale ?? DEFAULT_LOCALE, 'rules')

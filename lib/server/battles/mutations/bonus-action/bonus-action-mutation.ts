@@ -7,7 +7,5 @@ import type { SummonDeps } from '@/lib/utils/battle/summon/ability-summons';
 
 export type BonusActionBody = z.infer<typeof bonusActionSchema>;
 
-export const createBonusActionMutation = (deps?: SummonDeps) =>
+export const createBonusActionMutation = (deps: SummonDeps) =>
     createAbilityUseMutation<BonusActionBody>('bonusAction', deps);
-
-export const bonusActionMutation = createBonusActionMutation();

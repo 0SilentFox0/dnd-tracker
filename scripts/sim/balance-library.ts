@@ -1,5 +1,5 @@
 #!/usr/bin/env tsx
-import type { Prisma } from '@prisma/client';
+import type { Prisma, Spell } from '@prisma/client';
 
 import {
     actionSection,
@@ -9,7 +9,6 @@ import {
     storeActions,
     withActions,
 } from './balance-actions';
-import { hp, pickSpell, type SpellRow } from './balance-pick';
 import { FAIR_WEAPONS, SIM_PLAYER, SIM_USER } from './simulate-battle-scenario';
 import { checkRollAction, openCheckRolls } from './start-check';
 
@@ -29,10 +28,10 @@ import {
 import { loadCharacterBalanceStats } from '@/lib/server/battles/balance/character-stats';
 import { loadUnitLibraryStats } from '@/lib/server/battles/balance/unit-library';
 import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
@@ -58,13 +57,16 @@ import type {
     PipelineDeps,
     RunBattleMutationOptions,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
-import { loadRecentEvents } from '@/lib/utils/battle/store';
 import {
-    bonusTargetCandidates,
-    needsBonusTarget,
-    usableAbilities,
-} from '@/lib/utils/battle/view';
+    abilityTargets,
+    damageSpell,
+    hp,
+    isStanding as alive,
+} from '@/lib/utils/battle/simulation/tactics';
+import type { SimMove } from '@/lib/utils/battle/simulation/types';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
+import { loadRecentEvents } from '@/lib/utils/battle/store/history';
+import { usableAbilities } from '@/lib/utils/battle/view';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import { byName } from '@/lib/utils/common/format/text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -78,7 +80,6 @@ import {
     racialNodeId,
     type TreeNodes,
 } from '@/scripts/templates/systems/skilltrees/tree';
-import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleMutationResponse, BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -328,7 +329,7 @@ const ATTACK = {
     access: 'member' as const,
     requireStatus: 'active' as const,
     schema: attackBodySchema,
-    mutate: createAttackMutation({
+    mutate: serverAttackMutation({
         ...summonDeps,
         loadSpells: loadSpellsFromDb,
     }),
@@ -353,44 +354,14 @@ const SPELL = {
     requireStatus: 'active' as const,
     schema: castSpellSchema,
     dryRun: (b: { preview?: boolean }) => b.preview === true,
-    mutate: createSpellMutation({
+    mutate: serverSpellMutation({
         loadSpell: (id, campaignId) =>
             prisma.spell.findFirst({ where: { id, campaignId } }),
         ...summonDeps,
     }),
 };
 
-let spellById = new Map<string, SpellRow>();
-
-const alive = (p: BattleParticipant) =>
-    p.combatStats.status === 'active' && hp(p) > 0;
-
-function abilityTargets(
-    actor: BattleParticipant,
-    ability: ResolvedAbility,
-    foes: BattleParticipant[]
-): string[] | null {
-    if (!needsBonusTarget(ability)) return [];
-
-    const side = (p: BattleParticipant) =>
-        p.basicInfo.side === actor.basicInfo.side;
-
-    const ratio = (p: BattleParticipant) =>
-        hp(p) / Math.max(1, p.combatStats.maxHp);
-
-    const candidates = bonusTargetCandidates(
-        ability,
-        state.initiativeOrder.filter(side),
-        foes,
-        actor
-    ).sort((a, b) => ratio(a) - ratio(b));
-
-    const picked = candidates
-        .slice(0, ability.maxTargets ?? 1)
-        .map((p) => p.basicInfo.id);
-
-    return picked.length ? picked : null;
-}
+let spellById = new Map<string, Spell>();
 
 async function playUnitAbilities(
     actor: BattleParticipant,
@@ -401,7 +372,12 @@ async function playUnitAbilities(
         'bonusAction',
         state.currentRound
     )) {
-        const targets = abilityTargets(actor, ability, foes);
+        const targets = abilityTargets(
+            actor,
+            ability,
+            state.initiativeOrder,
+            foes
+        );
 
         if (targets)
             await call('bonus-action', BONUS, {
@@ -416,7 +392,12 @@ async function playUnitAbilities(
         'action',
         state.currentRound
     ).filter((a) => a.limits?.perBattle)) {
-        const targets = abilityTargets(actor, ability, foes.filter(alive));
+        const targets = abilityTargets(
+            actor,
+            ability,
+            state.initiativeOrder,
+            foes.filter(alive)
+        );
 
         if (!targets) continue;
 
@@ -445,7 +426,7 @@ const known = () => ({
 
 async function cast(
     actor: BattleParticipant,
-    pick: NonNullable<ReturnType<typeof pickSpell>>
+    pick: NonNullable<ReturnType<typeof damageSpell>>
 ): Promise<number> {
     if (process.argv.includes('--debug'))
         console.info(
@@ -509,24 +490,41 @@ function strike(
     });
 }
 
+function sendMove({ kind, body }: SimMove, actor: BattleParticipant) {
+    if (kind === 'check') return call('check-roll', checkRollAction(), body);
+
+    if (kind === 'bonus') return call('bonus-action', BONUS, body);
+
+    if (kind === 'ability') return call('ability-action', ABILITY, body);
+
+    const foes = state.initiativeOrder.filter(
+        (p) => p.basicInfo.side !== actor.basicInfo.side && alive(p)
+    );
+
+    // the script rolls its own dice
+    if (kind === 'attack') return strike(actor, foes, false);
+
+    const { spellId, targetIds } = body as {
+        spellId: string;
+        targetIds: string[];
+    };
+
+    return cast(actor, {
+        spell: spellById.get(spellId) as Spell,
+        targets: foes.filter((f) => targetIds.includes(f.basicInfo.id)),
+    });
+}
+
 const actionTurn = (actorId: string) =>
     spendTurn(actorId, {
         rules: RULES,
         scene: () => state,
         alive,
-        abilityTargets,
-        bonus: (body) => call('bonus-action', BONUS, body),
-        ability: (body) => call('ability-action', ABILITY, body),
+        spells: spellById,
         abilityUsed: (name) => {
             abilityLog[name] = (abilityLog[name] ?? 0) + 1;
         },
-        spell: async (actor, foes, payable) => {
-            const pick = pickSpell(actor, foes, known(), payable);
-
-            return pick ? cast(actor, pick) : null;
-        },
-        attack: (actor, foes) => strike(actor, foes, false),
-        check: (body) => call('check-roll', checkRollAction(), body),
+        send: sendMove,
         end: () => call('next-turn', NEXT),
     });
 
@@ -577,7 +575,7 @@ async function playTurn(actor: BattleParticipant, foes: BattleParticipant[]) {
     }
 
     if (actor.spellcasting.knownSpells.length > 0) {
-        const pick = pickSpell(actor, foes, known());
+        const pick = damageSpell(actor, foes, known());
 
         if (pick && (await cast(actor, pick)) === 200) {
             await call('next-turn', NEXT);

@@ -9,7 +9,7 @@ import {
     goblin,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { RulesetSchema } from '@/lib/utils/battle/kit';
 import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
@@ -93,7 +93,11 @@ const hero = (): BattleParticipant => {
     return {
         ...p,
         abilities: { ...p.abilities, ...wfrpAbilitiesOf(characteristics) },
-        spellcasting: { ...p.spellcasting, spellSlots: {}, knownSpells: ['s1'] },
+        spellcasting: {
+            ...p.spellcasting,
+            spellSlots: {},
+            knownSpells: ['s1'],
+        },
     };
 };
 
@@ -105,7 +109,7 @@ const run = (
 ) => {
     const ctx = context({ participants: ps });
 
-    return createSpellMutation(
+    return serverSpellMutation(
         {
             loadSpell: vi.fn(async () => row),
             loadPool: async () => ({
@@ -115,7 +119,11 @@ const run = (
         },
         {}
     )(
-        { ...ctx, ...(rng && { rng }), meta: { ...ctx.meta, rules: WFRP_RULES } },
+        {
+            ...ctx,
+            ...(rng && { rng }),
+            meta: { ...ctx.meta, rules: WFRP_RULES },
+        },
         {
             casterId: 'hero',
             spellId: 's1',
@@ -131,7 +139,10 @@ const get = (ps: BattleParticipant[], id: string) =>
     ps.find((p) => p.basicInfo.id === id) as BattleParticipant;
 
 const grantedTo = (slug: string, target: BattleParticipant) => {
-    const bearer: BattleParticipant = { ...target, basicInfo: { ...target.basicInfo, side: ParticipantSide.ALLY } };
+    const bearer: BattleParticipant = {
+        ...target,
+        basicInfo: { ...target.basicInfo, side: ParticipantSide.ALLY },
+    };
 
     const c = wfrpCaster({ base: { int: 70, wp: 60 } });
 
@@ -169,7 +180,8 @@ const grantedTo = (slug: string, target: BattleParticipant) => {
         ...target,
         battleData: {
             ...target.battleData,
-            activeEffects: get(out, bearer.basicInfo.id).battleData.activeEffects,
+            activeEffects: get(out, bearer.basicInfo.id).battleData
+                .activeEffects,
         },
     } as BattleParticipant;
 };
@@ -249,16 +261,25 @@ describe('Shame Ward gate (p221)', () => {
     });
 
     it('a passed test lets the spell through and leaves no mark', async () => {
-        const out = await run(blast({ kind: 'enemy' }), [hero(), warded()], {}, () => 0);
+        const out = await run(
+            blast({ kind: 'enemy' }),
+            [hero(), warded()],
+            {},
+            () => 0
+        );
 
         expect(get(out.participants, 'gob').combatStats.currentHp).toBeLessThan(
             goblin.combatStats.currentHp
         );
-        expect(wfrpState(get(out.participants, 'hero')).gateFailed).toBeUndefined();
+        expect(
+            wfrpState(get(out.participants, 'hero')).gateFailed
+        ).toBeUndefined();
     });
 
     it('the mark is cleared at the end of the attacker turn', async () => {
-        const { wfrpEndTurnState } = await import('@/systems/wfrp/rules/state-parts');
+        const { wfrpEndTurnState } = await import(
+            '@/systems/wfrp/rules/state-parts'
+        );
 
         const marked = withWfrpState(hero(), { gateFailed: ['gob'] });
 
@@ -268,6 +289,8 @@ describe('Shame Ward gate (p221)', () => {
             rules: CANON,
         } as never) as { participants: BattleParticipant[] };
 
-        expect(wfrpState(get(res.participants, 'hero')).gateFailed).toBeUndefined();
+        expect(
+            wfrpState(get(res.participants, 'hero')).gateFailed
+        ).toBeUndefined();
     });
 });

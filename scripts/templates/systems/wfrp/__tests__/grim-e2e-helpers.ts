@@ -4,7 +4,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { createUnitSchema } from '@/lib/schemas/content/units';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { damageDiceSlots } from '@/lib/utils/battle/damage/attack-parts';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';

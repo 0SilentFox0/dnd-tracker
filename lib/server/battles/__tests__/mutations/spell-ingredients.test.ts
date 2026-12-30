@@ -5,7 +5,7 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 import type { IngredientStock } from '@/types/battle/participant-state';
@@ -104,7 +104,7 @@ const cast = (
 
     if (o.round) ctx.scene.round = o.round;
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: async () => o.spell ?? row(),
         loadPool: async () => ({ units: [], races: [] }),
     })(ctx, {
@@ -164,7 +164,7 @@ describe('spell ingredients on cast', () => {
 
         ctx.meta = { ...ctx.meta, rules: rules(true, false) };
         await expect(
-            createSpellMutation({
+            serverSpellMutation({
                 loadSpell: async () => row(),
                 loadPool: async () => ({ units: [], races: [] }),
             })(ctx, {

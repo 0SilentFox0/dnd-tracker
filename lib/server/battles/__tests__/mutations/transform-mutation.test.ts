@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { revertExpiredTransforms } from '@/lib/utils/battle/transform/revert';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
@@ -95,7 +95,7 @@ const run = (ps: BattleParticipant[] = [hero(), goblin]) => {
 
     ctx.scene.round = 1;
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: async () => hex,
         loadPool: async () => ({ units: [frog as never], races: [] }),
     })(ctx, {

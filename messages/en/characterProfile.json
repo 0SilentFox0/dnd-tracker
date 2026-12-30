@@ -28,14 +28,11 @@
       "initiative": "Init",
       "speed": "Speed",
       "toHit": "Hit",
-      "proficiency": "Prof",
       "wounds": "Wnd",
       "move": "Move",
       "fate": "Fate",
       "fortune": "Fort",
-      "sin": "Sin",
-      "hitDice": "Dice",
-      "passive": "Pass"
+      "sin": "Sin"
     },
     "wounds": "Wounds",
     "move": "Move (walk/run)",

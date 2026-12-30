@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { creature, DM, get, mutate, type State } from './helpers/secrets';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { mazeOf } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { zoneIdOf } from '@/lib/utils/battle/spell/zones/hazard';
 import { UNSEEN_CASTER } from '@/lib/utils/battle/view/redaction/player-zones';
@@ -182,8 +183,9 @@ describe('the zone of a caster nobody sees', () => {
                     expect(text).not.toContain('lich');
 
                     for (const key of cells)
-                        expect(JSON.stringify(scene.terrain?.set ?? [])).not
-                            .toContain(key);
+                        expect(
+                            JSON.stringify(scene.terrain?.set ?? [])
+                        ).not.toContain(key);
                 }
             }
         }
@@ -315,13 +317,11 @@ describe('the zone of a caster nobody sees', () => {
         (light) => {
             const before = stateOf(light, false);
 
-            const after = stateOf(
-                light,
-                false,
-                before.ps,
-                zone('lich', 16),
-                ['15:2', '16:2', '17:2']
-            );
+            const after = stateOf(light, false, before.ps, zone('lich', 16), [
+                '15:2',
+                '16:2',
+                '17:2',
+            ]);
 
             const sent = mutate(before, after);
 
@@ -351,11 +351,11 @@ describe('the key of a zone', () => {
         ['by the caster', undefined],
         ['by the cast', 'lich-7:fog@1#0'],
     ])('does not tell who cast it (%s)', (_, castKey) => {
-        const key = zoneIdOf('lich-7', spell, 1, castKey);
+        const key = zoneIdOf('lich-7', spell, 1, opaqueZoneKey, castKey);
 
         expect(key).not.toContain('lich-7');
-        expect(key).toBe(zoneIdOf('lich-7', spell, 1, castKey));
-        expect(key).not.toBe(zoneIdOf('lich-8', spell, 1));
+        expect(key).toBe(zoneIdOf('lich-7', spell, 1, opaqueZoneKey, castKey));
+        expect(key).not.toBe(zoneIdOf('lich-8', spell, 1, opaqueZoneKey));
         expect(key.endsWith('@1')).toBe(true);
     });
 });
@@ -439,7 +439,9 @@ describe('DCs and hidden numbers of others on a participant', () => {
             const cached = sent.merged(ME, sent.answer('u-me'));
 
             if (cached !== 'refetch' && to === lit)
-                expect(cached.initiativeOrder[1].battleData.activeEffects).toEqual(
+                expect(
+                    cached.initiativeOrder[1].battleData.activeEffects
+                ).toEqual(
                     sent.fresh(ME).initiativeOrder[1].battleData.activeEffects
                 );
         }

@@ -1,5 +1,5 @@
 import { currentLogKey } from '@/lib/i18n/translate/legacy-log-keys';
-import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { withoutExactNumbers } from '@/lib/utils/battle/log/legacy';
 import { moduleVocab, type VocabEntry } from '@/lib/utils/rules/systems/vocab';
 import type { BattleParticipant } from '@/types/battle';
@@ -38,6 +38,24 @@ const CORE_SECRETS: readonly LogSecret[] = [
         ...own('abilityText.log.changeScale', 'target', 'from', 'to'),
         as: 'abilityText.log.changeScaleHidden',
     },
+    {
+        ...own(
+            'abilityText.log.changeScaleBy',
+            'target',
+            'ability',
+            'from',
+            'to'
+        ),
+        as: 'abilityText.log.changeScaleHidden',
+    },
+    ...(['struckBy', 'freeStruckBy'] as const).map((key) => ({
+        ...own(`abilityText.log.${key}`, 'name', 'ability'),
+        as: `abilityText.log.${key}Hidden`,
+    })),
+    ...(['thresholdOn', 'thresholdOff'] as const).map((key) => ({
+        ...own(`abilityText.log.${key}`, 'target', 'threshold'),
+        as: 'abilityText.log.stateChanged',
+    })),
     own('battleLog.magic.paidMana', 'name', 'cost', 'current', 'max'),
     own('battleLog.magic.paidCopy', 'name', 'left'),
     own('battleLog.magic.paidCharge', 'name', 'left', 'uses'),
@@ -68,7 +86,14 @@ const CORE_SECRETS: readonly LogSecret[] = [
             ['', 'bonus'],
             ['Minus', 'penalty'],
         ].map(([suffix, term]) => ({
-            ...own(`abilityText.log.${key}${suffix}`, 'name', 'roll', term!, 'total', 'atLeast'),
+            ...own(
+                `abilityText.log.${key}${suffix}`,
+                'name',
+                'roll',
+                term!,
+                'total',
+                'atLeast'
+            ),
             as: `abilityText.log.${key}Hidden`,
         }))
     ),
@@ -93,6 +118,9 @@ export const LOG_SECRETS: ReadonlyMap<string, LogSecret> = new Map(
 const SCALE_LINES: ReadonlySet<string> = new Set([
     'battleLog.dm.scaleChanged',
     'abilityText.log.changeScale',
+    'abilityText.log.changeScaleBy',
+    'abilityText.log.thresholdOn',
+    'abilityText.log.thresholdOff',
     'battleLog.magic.paidScale',
 ]);
 
@@ -167,11 +195,7 @@ function isHidden(
 }
 
 /** `veil`: the visibility of the scale the numbers come from */
-function isVeiled(
-    secret: LogSecret,
-    params: Params,
-    reader: Reader
-): boolean {
+function isVeiled(secret: LogSecret, params: Params, reader: Reader): boolean {
     const { veil } = params;
 
     if (veil === 'all') return false;
@@ -215,7 +239,34 @@ function withoutSetter(params: Params, open: boolean): Params {
     return open ? { ...rest, dcOf: '' } : rest;
 }
 
-function redactRef(line: TextRef, reader: Reader, around: Params): TextRef {
+/**
+ * A scale of the DM is not even named, and a mechanic has a veil of its own (`byVeil`):
+ * a line may lose the mechanic and keep the numbers of an open scale
+ */
+function settled(line: TextRef, reader: Reader): TextRef {
+    const given = line.params;
+
+    if (line.message !== 'abilityText.log.changeScaleBy' || !given) return line;
+
+    const { byVeil, ability: _ability, ...plain } = given;
+
+    if (given.veil === 'dm')
+        return textRef('abilityText.log.stateChanged', {
+            target: given.target!,
+        });
+
+    const hidesMechanic = isVeiled(
+        LOG_SECRETS.get(line.message)!,
+        { ...given, veil: byVeil! },
+        reader
+    );
+
+    return hidesMechanic ? textRef('abilityText.log.changeScale', plain) : line;
+}
+
+function redactRef(stored: TextRef, reader: Reader, around: Params): TextRef {
+    const line = settled(stored, reader);
+
     const given = line.params;
 
     if (!given) return line;
@@ -231,9 +282,7 @@ function redactRef(line: TextRef, reader: Reader, around: Params): TextRef {
     const params = Object.fromEntries(
         Object.entries(withoutSetter(open, !hidden)).map(([key, value]) => [
             key,
-            typeof value === 'object'
-                ? redactRef(value, reader, scope)
-                : value,
+            typeof value === 'object' ? redactRef(value, reader, scope) : value,
         ])
     );
 

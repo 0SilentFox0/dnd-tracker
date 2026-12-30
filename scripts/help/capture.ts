@@ -206,7 +206,9 @@ async function runStep(page: Page, step: ShotStep) {
     if ('pause' in step) return page.waitForTimeout(step.pause);
 
     if ('waitFor' in step)
-        return locate(page, step.waitFor).waitFor({ timeout: TIMEOUT_MS });
+        return locate(page, step.waitFor).waitFor({
+            timeout: step.timeout ?? TIMEOUT_MS,
+        });
 
     if ('hover' in step)
         return locate(page, step.hover).hover({ timeout: TIMEOUT_MS });

@@ -273,9 +273,6 @@
     "createFailed": "Помилка створення",
     "updateFailed": "Помилка оновлення",
     "saveFailed": "Помилка збереження",
-    "preview": "Перегляд",
-    "previewTitle": "Як бачать гравці",
-    "more": "Ще дії",
     "playerView": "Як бачать гравці",
     "titleRequired": "Вкажіть заголовок",
     "noteRequired": "Додайте примітку",
@@ -323,9 +320,6 @@
       "badType": "Оберіть зображення JPEG, PNG, WebP або GIF",
       "tooLarge": "Зображення більше за 15 МБ",
       "failed": "Не вдалося оновити фото"
-    },
-    "sections": {
-      "account": "Обліковий запис"
     }
   },
   "notificationCenter": {

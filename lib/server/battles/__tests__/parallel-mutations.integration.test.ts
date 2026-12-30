@@ -1,5 +1,13 @@
 /** Writes to the DB: local Docker DB only (pnpm db:local); skipped on any other host. */
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
@@ -12,7 +20,7 @@ import { outsideWriteScope } from '@/lib/server/content/write-context';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { loadRecentEvents } from '@/lib/utils/battle/store';
+import { loadRecentEvents } from '@/lib/utils/battle/store/history';
 import type { ClientBattleDelta } from '@/types/api';
 
 const ids = {
@@ -222,171 +230,182 @@ async function cleanup() {
     });
 }
 
-describe.skipIf(!isLocalDevDatabaseEnv())('parallel battle mutations (local DB)', () => {
-    beforeAll(async () => {
-        await cleanup();
-        await prisma.user.createMany({
-            data: [
-                {
-                    id: ids.player,
-                    email: 'parallel-player@x.test',
-                    displayName: 'Player',
+describe.skipIf(!isLocalDevDatabaseEnv())(
+    'parallel battle mutations (local DB)',
+    () => {
+        beforeAll(async () => {
+            await cleanup();
+            await prisma.user.createMany({
+                data: [
+                    {
+                        id: ids.player,
+                        email: 'parallel-player@x.test',
+                        displayName: 'Player',
+                    },
+                    {
+                        id: ids.dm,
+                        email: 'parallel-dm@x.test',
+                        displayName: 'DM',
+                    },
+                ],
+            });
+            await prisma.campaign.create({
+                data: {
+                    id: ids.campaign,
+                    name: 'Parallel',
+                    inviteCode: 'parallel-code',
+                    dmUserId: ids.dm,
+                    rules: { system: { key: 'dnd5e' } },
+                    members: {
+                        create: [
+                            { userId: ids.player, role: 'player' },
+                            { userId: ids.dm, role: 'dm' },
+                        ],
+                    },
                 },
-                { id: ids.dm, email: 'parallel-dm@x.test', displayName: 'DM' },
-            ],
+            });
         });
-        await prisma.campaign.create({
-            data: {
-                id: ids.campaign,
-                name: 'Parallel',
-                inviteCode: 'parallel-code',
-                dmUserId: ids.dm,
-                rules: { system: { key: 'dnd5e' } },
-                members: {
-                    create: [
-                        { userId: ids.player, role: 'player' },
-                        { userId: ids.dm, role: 'dm' },
-                    ],
+
+        beforeEach(async () => {
+            await prisma.battleScene.deleteMany({ where: { id: ids.battle } });
+            await prisma.battleScene.create({
+                data: {
+                    id: ids.battle,
+                    campaignId: ids.campaign,
+                    name: 'Parallel',
+                    status: 'active',
                 },
-            },
-        });
-    });
-
-    beforeEach(async () => {
-        await prisma.battleScene.deleteMany({ where: { id: ids.battle } });
-        await prisma.battleScene.create({
-            data: {
-                id: ids.battle,
-                campaignId: ids.campaign,
-                name: 'Parallel',
-                status: 'active',
-            },
-        });
-        await saveBattle(prisma, await current(), {
-            participants: [hero, goblin],
-            pending: [],
-            events: [],
-        });
-    });
-
-    afterAll(async () => {
-        await cleanup();
-        await prisma.$disconnect();
-    });
-
-    it('queue on the campaign lock and both apply: consecutive versions, summed damage, both log entries', async () => {
-        const { version, eventSeq } = (await current()).scene;
-
-        const replies = await behindCampaignLock(2, () =>
-            Promise.all([attackAs(ids.player), attackAs(ids.dm)])
-        );
-
-        expect(replies.map((r) => r.status)).toEqual([200, 200]);
-        expect(
-            replies.map((r) => r.body.delta?.version).toSorted()
-        ).toEqual([version + 1, version + 2]);
-
-        const [strong, weak] = replies.map(damageIn);
-
-        expect(strong - weak).toBe(DAMAGE_ROLL[ids.player] - DAMAGE_ROLL[ids.dm]);
-
-        const after = await stored();
-
-        expect(after).toMatchObject({
-            version: version + 2,
-            goblinHp: GOBLIN_HP - strong - weak,
-            attacksLeft: 0,
-        });
-        expect(after.log.map((e) => e.actionIndex)).toEqual([
-            eventSeq + 1,
-            eventSeq + 2,
-        ]);
-
-        const [first, second] = after.log.map((e) =>
-            e.hpChanges.find((c) => c.participantId === 'gob')
-        );
-
-        expect(first?.oldHp).toBe(GOBLIN_HP);
-        expect(second?.oldHp).toBe(first?.newHp);
-    });
-
-    it('two requests made from one screen version: the later one is refused with the live version, then passes with it', async () => {
-        const { version } = (await current()).scene;
-
-        const users = [ids.player, ids.dm];
-
-        const replies = await behindCampaignLock(2, () =>
-            Promise.all(
-                users.map((id) => attackAs(id, { expectedVersion: version }))
-            )
-        );
-
-        expect(replies.map((r) => r.status).toSorted()).toEqual([200, 409]);
-
-        const applied = replies.find((r) => r.status === 200) as Reply;
-
-        const refusedIndex = replies.findIndex((r) => r.status === 409);
-
-        const refused = replies[refusedIndex].body;
-
-        expect(refused).toMatchObject({
-            code: 'conflict',
-            version: version + 1,
+            });
+            await saveBattle(prisma, await current(), {
+                participants: [hero, goblin],
+                pending: [],
+                events: [],
+            });
         });
 
-        const mid = await stored();
-
-        expect(mid).toMatchObject({
-            version: version + 1,
-            goblinHp: GOBLIN_HP - damageIn(applied),
-            attacksLeft: ATTACKS_LEFT - 1,
-        });
-        expect(mid.log).toHaveLength(1);
-
-        const retry = await attackAs(users[refusedIndex], {
-            expectedVersion: refused.version,
+        afterAll(async () => {
+            await cleanup();
+            await prisma.$disconnect();
         });
 
-        expect(retry.status).toBe(200);
-        expect(await stored()).toMatchObject({
-            version: version + 2,
-            goblinHp: GOBLIN_HP - damageIn(applied) - damageIn(retry),
-            attacksLeft: ATTACKS_LEFT - 2,
+        it('queue on the campaign lock and both apply: consecutive versions, summed damage, both log entries', async () => {
+            const { version, eventSeq } = (await current()).scene;
+
+            const replies = await behindCampaignLock(2, () =>
+                Promise.all([attackAs(ids.player), attackAs(ids.dm)])
+            );
+
+            expect(replies.map((r) => r.status)).toEqual([200, 200]);
+            expect(
+                replies.map((r) => r.body.delta?.version).toSorted()
+            ).toEqual([version + 1, version + 2]);
+
+            const [strong, weak] = replies.map(damageIn);
+
+            expect(strong - weak).toBe(
+                DAMAGE_ROLL[ids.player] - DAMAGE_ROLL[ids.dm]
+            );
+
+            const after = await stored();
+
+            expect(after).toMatchObject({
+                version: version + 2,
+                goblinHp: GOBLIN_HP - strong - weak,
+                attacksLeft: 0,
+            });
+            expect(after.log.map((e) => e.actionIndex)).toEqual([
+                eventSeq + 1,
+                eventSeq + 2,
+            ]);
+
+            const [first, second] = after.log.map((e) =>
+                e.hpChanges.find((c) => c.participantId === 'gob')
+            );
+
+            expect(first?.oldHp).toBe(GOBLIN_HP);
+            expect(second?.oldHp).toBe(first?.newHp);
         });
-    });
 
-    it('without the campaign lock two mutations loaded from one version cannot overwrite each other', async () => {
-        const { version } = (await current()).scene;
+        it('two requests made from one screen version: the later one is refused with the live version, then passes with it', async () => {
+            const { version } = (await current()).scene;
 
-        const bothLoaded = barrier(2);
+            const users = [ids.player, ids.dm];
 
-        const over: Partial<PipelineDeps> = {
-            withWrite: undefined,
-            loadBattle: async (args) => {
-                const loaded = await loadBattle(prisma, args);
+            const replies = await behindCampaignLock(2, () =>
+                Promise.all(
+                    users.map((id) =>
+                        attackAs(id, { expectedVersion: version })
+                    )
+                )
+            );
 
-                await bothLoaded();
+            expect(replies.map((r) => r.status).toSorted()).toEqual([200, 409]);
 
-                return loaded;
-            },
-        };
+            const applied = replies.find((r) => r.status === 200) as Reply;
 
-        const replies = await Promise.all([
-            attackAs(ids.player, { over }),
-            attackAs(ids.dm, { over }),
-        ]);
+            const refusedIndex = replies.findIndex((r) => r.status === 409);
 
-        expect(replies.map((r) => r.status).toSorted()).toEqual([200, 409]);
+            const refused = replies[refusedIndex].body;
 
-        const applied = replies.find((r) => r.status === 200) as Reply;
+            expect(refused).toMatchObject({
+                code: 'conflict',
+                version: version + 1,
+            });
 
-        const after = await stored();
+            const mid = await stored();
 
-        expect(after).toMatchObject({
-            version: version + 1,
-            goblinHp: GOBLIN_HP - damageIn(applied),
-            attacksLeft: ATTACKS_LEFT - 1,
+            expect(mid).toMatchObject({
+                version: version + 1,
+                goblinHp: GOBLIN_HP - damageIn(applied),
+                attacksLeft: ATTACKS_LEFT - 1,
+            });
+            expect(mid.log).toHaveLength(1);
+
+            const retry = await attackAs(users[refusedIndex], {
+                expectedVersion: refused.version,
+            });
+
+            expect(retry.status).toBe(200);
+            expect(await stored()).toMatchObject({
+                version: version + 2,
+                goblinHp: GOBLIN_HP - damageIn(applied) - damageIn(retry),
+                attacksLeft: ATTACKS_LEFT - 2,
+            });
         });
-        expect(after.log).toHaveLength(1);
-    });
-});
+
+        it('without the campaign lock two mutations loaded from one version cannot overwrite each other', async () => {
+            const { version } = (await current()).scene;
+
+            const bothLoaded = barrier(2);
+
+            const over: Partial<PipelineDeps> = {
+                withWrite: undefined,
+                loadBattle: async (args) => {
+                    const loaded = await loadBattle(prisma, args);
+
+                    await bothLoaded();
+
+                    return loaded;
+                },
+            };
+
+            const replies = await Promise.all([
+                attackAs(ids.player, { over }),
+                attackAs(ids.dm, { over }),
+            ]);
+
+            expect(replies.map((r) => r.status).toSorted()).toEqual([200, 409]);
+
+            const applied = replies.find((r) => r.status === 200) as Reply;
+
+            const after = await stored();
+
+            expect(after).toMatchObject({
+                version: version + 1,
+                goblinHp: GOBLIN_HP - damageIn(applied),
+                attacksLeft: ATTACKS_LEFT - 1,
+            });
+            expect(after.log).toHaveLength(1);
+        });
+    }
+);

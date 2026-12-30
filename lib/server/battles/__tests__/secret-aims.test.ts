@@ -15,7 +15,7 @@ import '@/lib/test/install-systems';
 import { memoryPipeline } from '@/lib/__tests__/helpers/pipeline-memory';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { sensorMoveMutation } from '@/lib/server/battles/mutations/sensor-move/sensor-move-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { zoneMoveMutation } from '@/lib/server/battles/mutations/zone-move/zone-move-mutation';
 import { readBattleScene } from '@/lib/server/battles/read/battle';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
@@ -173,7 +173,7 @@ type Battle = ReturnType<typeof battleOf>;
 const castOf =
     (row: Spell, casterId: string): Mutate =>
     (ctx) =>
-        createSpellMutation({
+        serverSpellMutation({
             loadSpell: async () => row,
             loadPool: async () => ({
                 units: [],

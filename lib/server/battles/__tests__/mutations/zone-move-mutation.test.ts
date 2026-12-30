@@ -4,6 +4,7 @@ import { context, goblin, hero } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { zoneMoveMutation } from '@/lib/server/battles/mutations/zone-move/zone-move-mutation';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
@@ -35,6 +36,7 @@ const spell: CastableSpell = {
 };
 
 const map = spellZoneHazard({
+    zoneKey: opaqueZoneKey,
     map: { cols: 20, rows: 20, background: null, opacity: 0.3 },
     spell,
     cells: ['3:3', '4:3', '3:4', '4:4'],
@@ -139,7 +141,11 @@ describe('zone-move mutation', () => {
 
     it.each([
         ['asks for a free move', {}, true],
-        ['moves it off turn', { scene: { ...context().scene, turnIndex: 1 } }, false],
+        [
+            'moves it off turn',
+            { scene: { ...context().scene, turnIndex: 1 } },
+            false,
+        ],
     ])(
         'corrects for nothing when the DM %s, even after the action',
         (_name, over, free) => {
@@ -181,6 +187,7 @@ describe('zone-move against an extra action for attacks only', () => {
     };
 
     const byAction = spellZoneHazard({
+        zoneKey: opaqueZoneKey,
         map: { cols: 20, rows: 20, background: null, opacity: 0.3 },
         spell: {
             ...spell,

@@ -5,7 +5,7 @@ import { SEEDED } from '../seeded-random';
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
 import { counterWindowSchema } from '@/lib/schemas/battle/battles';
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
+import { serverCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-default';
 import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { storedColumnUpdate } from '@/lib/utils/rules/systems/columns/stored-columns';
 
@@ -62,7 +62,7 @@ const counterWindow = () => ({
     requireStatus: 'active',
     allowWhileCritPending: true,
     schema: counterWindowSchema,
-    mutate: createCounterWindowMutation(),
+    mutate: serverCounterWindowMutation(),
 });
 
 type Others = { participantId: string; foe?: string; ally?: string };
@@ -78,10 +78,7 @@ const WFRP_ACTIONS: ReadonlyArray<[string, (others: Others) => object]> = [
     ['defensive', () => ({ skill: 'dodge' })],
     ['dispel', ({ foe }) => ({ targetId: foe, mode: 'persistent', ...ROLL })],
     ['movement', ({ foe }) => ({ kind: 'charge', targetId: foe, ...ROLL })],
-    [
-        'momentum',
-        ({ ally }) => ({ mode: 'leadership', allyId: ally, ...ROLL }),
-    ],
+    ['momentum', ({ ally }) => ({ mode: 'leadership', allyId: ally, ...ROLL })],
     ['disengage', () => ROLL],
     ['fortune-condition', () => ({ condition: 'broken' })],
     ['passion', () => ({ mode: 'release' })],

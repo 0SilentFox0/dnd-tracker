@@ -3,6 +3,7 @@ import path from 'node:path';
 import * as prettier from 'prettier';
 
 import {
+    at,
     CLOSE,
     contentKindsIn,
     d20PresetsIn,
@@ -12,6 +13,7 @@ import {
     OPEN,
     upper,
 } from './systems-index-facts';
+import { LAZY_ROOT_SPECS } from './systems-index-lazy-roots';
 import { imp, SCHEMA_ROOT_SPECS } from './systems-index-schema-roots';
 
 interface BlockSpec {
@@ -42,8 +44,6 @@ export interface RootSpec {
     derived?: true;
     blocks: BlockSpec[];
 }
-
-const at = (id: string, rest = '') => `@/systems/${id}${rest}`;
 
 const abilityLayer = (id: string) => `systems/${id}/rules/ability-install.ts`;
 
@@ -172,36 +172,7 @@ export const ROOT_SPECS: readonly RootSpec[] = [
             },
         ],
     },
-    {
-        file: 'components/systems/install.ts',
-        blocks: [
-            {
-                layer: (id) => `systems/${id}/index.ts`,
-                name: (id) => `${upper(id)}_MODULE`,
-                line: (id, exists, exported) => {
-                    const ui =
-                        exists(`systems/${id}/ui/index.ts`) &&
-                        exported(
-                            `systems/${id}/ui/index.ts`,
-                            `${upper(id)}_MODULE_UI`
-                        )
-                            ? `, ui: () => import("${at(id, `/ui`)}").then((m) => m.${upper(id)}_MODULE_UI)`
-                            : '';
-
-                    const ability =
-                        exists(abilityLayer(id)) &&
-                        exported(
-                            abilityLayer(id),
-                            `${upper(id)}_ABILITY_MODULE`
-                        )
-                            ? `, ability: () => import("${at(id, `/rules/ability-install`)}").then((m) => m.${upper(id)}_ABILITY_MODULE)`
-                            : '';
-
-                    return `${id}: { rules: () => import("${at(id)}").then((m) => m.${upper(id)}_MODULE)${ui}${ability} },`;
-                },
-            },
-        ],
-    },
+    ...LAZY_ROOT_SPECS,
     {
         file: 'lib/server/systems/registry.ts',
         blocks: [

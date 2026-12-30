@@ -1,7 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { assertAmmo } from '@/lib/server/battles/mutations/attack/attack-input';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemBattleOperation } from '@/lib/server/systems/lookup';
 import { validateAttackRequest } from '@/lib/utils/battle/attack-phase/request';
@@ -88,7 +88,7 @@ export function withServerBattleDice(
     if (operation === 'spell')
         return {
             ...definition,
-            mutate: createSpellMutation(undefined, {
+            mutate: serverSpellMutation(undefined, {
                 serverRolls: true,
             }) as RunBattleMutationOptions<unknown>['mutate'],
         };
@@ -96,7 +96,7 @@ export function withServerBattleDice(
     if (operation === 'attack')
         return {
             ...definition,
-            mutate: createAttackMutation(undefined, {
+            mutate: serverAttackMutation(undefined, {
                 serverRolls: true,
             }) as RunBattleMutationOptions<unknown>['mutate'],
         };

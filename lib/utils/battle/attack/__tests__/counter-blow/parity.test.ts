@@ -383,12 +383,16 @@ const CASES: Case[] = [
                 moveMutation(ctx, { participantId: 'a', to: { x: 0, y: 4 } })
             );
 
-            expect(step.events.some((e) => e.type === 'retaliation')).toBe(
-                true
-            );
+            expect(
+                step.events
+                    .filter((e) =>
+                        ['retaliation', 'opportunity'].includes(e.type)
+                    )
+                    .map((e) => [e.actorId, e.type])
+            ).toEqual([['d', 'opportunity']]);
         },
-        // the one event is the opportunity attack itself
-        answers: { d: 1, a: 0 },
+        // a strike for leaving reach is no answer
+        answers: { d: 0, a: 0 },
     },
     {
         name: 'a summoned creature answers',

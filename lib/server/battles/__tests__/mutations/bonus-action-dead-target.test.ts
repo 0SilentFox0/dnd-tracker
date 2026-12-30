@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { context, goblin, participant } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
+import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-default';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 

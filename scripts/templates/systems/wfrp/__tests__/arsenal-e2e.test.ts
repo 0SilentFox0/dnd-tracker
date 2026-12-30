@@ -17,7 +17,7 @@ import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { createSpellSchema } from '@/lib/schemas/content/spells';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { fakeModule } from '@/lib/test/fake-modules';
 import { initAmmo } from '@/lib/utils/battle/ammo';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -78,7 +78,7 @@ function spellOf(name: string): Spell {
     } as unknown as Spell;
 }
 
-const cast = createSpellMutation({
+const cast = serverSpellMutation({
     loadSpell: async (id) => spellOf(id),
     loadPool: async () => ({
         units: [],

@@ -13,13 +13,13 @@ import {
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { BattleConflictError } from '@/lib/utils/battle/store';
 import {
-    BattleConflictError,
     loadEventsBefore,
     loadRecentEvents,
     loadSnapshotsFrom,
     restoreParticipantsAt,
-} from '@/lib/utils/battle/store';
+} from '@/lib/utils/battle/store/history';
 import { upgradeStored } from '@/lib/utils/battle/store/upgrade-stored';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';

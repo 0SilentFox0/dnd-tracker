@@ -7,8 +7,8 @@ import {
     checkRollSchema,
 } from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
+import { createCheckRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
@@ -214,7 +214,7 @@ function fighter(
     };
 }
 
-const attack = createAttackMutation(
+const attack = serverAttackMutation(
     { loadPool: async () => [], loadSpells: async () => [] } as never,
     { serverRolls: true }
 );
@@ -333,11 +333,9 @@ async function play(rules: Ruleset, seed: number): Promise<Tally> {
             tally.checks += open.length;
             ctx = settle(
                 ctx,
-                await checkRollMutation(
-                    ctx,
-                    checkRollSchema.parse({ rolls: open }),
-                    { loadPool: async () => ({ units: [], races: [] }) }
-                )
+                await createCheckRollMutation({
+                    loadPool: async () => ({ units: [], races: [] }),
+                })(ctx, checkRollSchema.parse({ rolls: open }))
             );
             countExtraTurn(before, ctx, tally);
             continue;

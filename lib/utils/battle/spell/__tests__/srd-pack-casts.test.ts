@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
@@ -25,7 +26,11 @@ const packFile = (name: string): unknown =>
 
 const RULES = RulesetSchema.parse(packFile('rules.json'));
 
-const rows = packFile('spells.json') as (Record<string, unknown> & { slug: string; name: string; level: number })[];
+const rows = packFile('spells.json') as (Record<string, unknown> & {
+    slug: string;
+    name: string;
+    level: number;
+})[];
 
 const srd = (slug: string): CastableSpell => {
     const row = rows.find((r) => r.slug === `srd-2024_${slug}`);
@@ -183,32 +188,36 @@ describe('spells of the pack that had lost a part of their text', () => {
     it.each([
         [3, 5],
         [5, 7],
-    ])('Glyph of Warding by a slot of level %i blasts with %id8', (slot, dice) => {
-        const spell = srd('glyph-of-warding');
+    ])(
+        'Glyph of Warding by a slot of level %i blasts with %id8',
+        (slot, dice) => {
+            const spell = srd('glyph-of-warding');
 
-        const map = spellZoneHazard({
-            map: { cols: 9, rows: 9, background: null, opacity: 1 },
-            spell,
-            cells: ['4:4'],
-            round: 1,
-            casterId: 'mage',
-            caster: caster(),
-            dc: 30,
-            centre: { x: 4, y: 4 },
-            castLevel: slot,
-        }) as BattleMapConfig;
+            const map = spellZoneHazard({
+                zoneKey: opaqueZoneKey,
+                map: { cols: 9, rows: 9, background: null, opacity: 1 },
+                spell,
+                cells: ['4:4'],
+                round: 1,
+                casterId: 'mage',
+                caster: caster(),
+                dc: 30,
+                centre: { x: 4, y: 4 },
+                castLevel: slot,
+            }) as BattleMapConfig;
 
-        const [id, zone] = Object.entries(map.spellZones ?? {})[0];
+            const [id, zone] = Object.entries(map.spellZones ?? {})[0];
 
-        const out = fireZoneTrigger(
-            [caster(), foe],
-            id,
-            zone.triggers.onEnter,
-            'onEnter',
-            'foe',
-            { rules: RULES, rng: () => HALF, round: 1, map }
-        );
+            const out = fireZoneTrigger(
+                [caster(), foe],
+                id,
+                zone.triggers.onEnter,
+                'onEnter',
+                'foe',
+                { rules: RULES, rng: () => HALF, round: 1, map }
+            );
 
-        expect(hpOf(out.participants)).toBe(200 - dice * faceOf(8));
-    });
+            expect(hpOf(out.participants)).toBe(200 - dice * faceOf(8));
+        }
+    );
 });

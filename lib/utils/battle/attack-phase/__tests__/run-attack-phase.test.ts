@@ -680,8 +680,13 @@ describe('runAttackPhase — відсіч', () => {
 
         expect(
             r.allBattleActions
-                .filter((a) => a.actionType === 'retaliation')
-                .map((a) => a.actorId)
-        ).toEqual(['t1', 't2']);
+                .filter((a) =>
+                    ['retaliation', 'opportunity'].includes(a.actionType)
+                )
+                .map((a) => [a.actorId, a.actionType])
+        ).toEqual([
+            ['t1', 'retaliation'],
+            ['t2', 'opportunity'],
+        ]);
     });
 });

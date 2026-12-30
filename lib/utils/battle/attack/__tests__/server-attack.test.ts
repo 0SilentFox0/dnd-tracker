@@ -62,7 +62,9 @@ describe('resolveServerAttack', () => {
                     swordUnit('d', ParticipantSide.ENEMY),
                 ])?.battleAction as never
             )
-        ).toBe(eventTextOf(run('retaliation').battleAction));
+        ).toBe(
+            `Відсіч: d б'є у відповідь | ${eventTextOf(run('retaliation').battleAction)}`
+        );
     });
 
     it('промах: hit=false, ціль не падає', () => {

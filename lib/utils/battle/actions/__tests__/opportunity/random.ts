@@ -219,7 +219,7 @@ async function move(f: MapFight, random: () => number, seen: Seen) {
 
     const events = f.steps[from].events;
 
-    const strikes = events.filter((e) => e.type === 'retaliation');
+    const strikes = events.filter((e) => e.type === 'opportunity');
 
     seen.opportunity += strikes.length;
     seen.summonStrikes += strikes.filter((e) => e.actorId === WOLF_ID).length;

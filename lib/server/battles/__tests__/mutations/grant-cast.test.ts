@@ -5,7 +5,7 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { processStartOfTurn } from '@/lib/utils/battle/turn/start/turn-start';
 import { applyBattleResult } from '@/lib/utils/characters/resources/battle';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -97,7 +97,7 @@ const run = (
             },
         };
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: async () => spell,
         loadPool: async () => ({ units: [], races: [] }),
     })(ctx, {
@@ -130,7 +130,7 @@ async function granted(
 
     ctx.meta = { ...ctx.meta, rules };
 
-    const out = await createSpellMutation({
+    const out = await serverSpellMutation({
         loadSpell: async () => spell,
         loadPool: async () => ({ units: [], races: [] }),
     })(ctx, {

@@ -12,7 +12,7 @@ import {
     context,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { REJECT } from '@/lib/utils/battle/store/reject';
@@ -56,7 +56,10 @@ const at = (p: BattleParticipant, position: GridPoint): BattleParticipant => ({
     battleData: { ...p.battleData, position },
 });
 
-const down = (p: BattleParticipant, status: CombatStatusType): BattleParticipant => ({
+const down = (
+    p: BattleParticipant,
+    status: CombatStatusType
+): BattleParticipant => ({
     ...p,
     combatStats: { ...p.combatStats, currentHp: 0, status },
 });
@@ -98,7 +101,7 @@ function cast(
 
     const ctx = context({ participants, rng: () => 0.5, ...rest });
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: async () => spell,
         loadPool: async () => ({ units: [], races: [] }),
     })({ ...ctx, meta: { ...ctx.meta, rules, map: battleMap } }, {
@@ -155,9 +158,27 @@ describe('spell targets picked by the client', () => {
             'mustBeAlly',
         ],
         ['an unknown id', row(), party, ['ghost'], 'targetMissing'],
-        ['one bad id among good ones', area, party, ['a', 'ghost'], 'targetMissing'],
-        ['an ally among the enemies of an area', area, party, ['a', 'ally'], 'mustBeEnemy'],
-        ['more targets than the spell allows', area, party, ['a', 'b', 'c'], 'tooMany'],
+        [
+            'one bad id among good ones',
+            area,
+            party,
+            ['a', 'ghost'],
+            'targetMissing',
+        ],
+        [
+            'an ally among the enemies of an area',
+            area,
+            party,
+            ['a', 'ally'],
+            'mustBeEnemy',
+        ],
+        [
+            'more targets than the spell allows',
+            area,
+            party,
+            ['a', 'b', 'c'],
+            'tooMany',
+        ],
         ['nobody', row(), party, [], 'pickTarget'],
     ])('%s: refused', async (_name, spell, participants, targetIds, key) => {
         await expect(
@@ -224,12 +245,7 @@ describe('spell targets on the map', () => {
         const walls = Array.from({ length: 10 }, (_, y) => `1:${y}:e`);
 
         await expect(
-            cast(
-                near,
-                duel(3),
-                { targetIds: ['a'] },
-                { map: map({ walls }) }
-            )
+            cast(near, duel(3), { targetIds: ['a'] }, { map: map({ walls }) })
         ).rejects.toMatchObject({ message: REJECT.targetUnreachable });
     });
 

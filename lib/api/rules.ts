@@ -1,4 +1,6 @@
 import { campaignGet, campaignPatch, campaignPost } from '@/lib/api/client';
+import type { SimulationRequest } from '@/lib/schemas/campaign/rules-simulation';
+import type { SimPack } from '@/lib/utils/battle/simulation/types';
 import type { RulesetPatch } from '@/lib/utils/rules';
 import type {
     ActionFacts,
@@ -38,6 +40,13 @@ export function previewMagicConversion(
         '/rules/magic-conversion',
         patch
     );
+}
+
+export function simulateRules(
+    campaignId: string,
+    request: SimulationRequest
+): Promise<SimPack> {
+    return campaignPost<SimPack>(campaignId, '/rules/simulation', request);
 }
 
 export function getCustomConditionUsage(

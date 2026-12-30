@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 import type { BattleParticipant } from '@/types/battle';
@@ -71,7 +71,7 @@ const cast = (
     over: Record<string, unknown> = {},
     who: BattleParticipant[] = [caster, foe]
 ) =>
-    createSpellMutation({
+    serverSpellMutation({
         loadSpell: vi.fn(async () => spell),
         loadPool: async () => ({ units: [], races: [] }),
     })(context({ participants: who, isDM: true, userId: 'dm' }), {

@@ -15,6 +15,10 @@ import {
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 import {
+    hiddenNamesOf,
+    scrubKnowledge,
+} from '@/lib/utils/battle/view/redaction/hidden-names';
+import {
     alwaysSeesEnemyStats,
     redactLogForPlayers,
 } from '@/lib/utils/battle/view/redaction/visibility';
@@ -71,7 +75,17 @@ export async function buildScenePreview(
         { isDM: loaded.isDM, userId }
     );
 
-    return knowledge ? { ...battle, knowledge } : battle;
+    return knowledge
+        ? {
+              ...battle,
+              // only a player is given knowledge
+              knowledge: scrubKnowledge(
+                  knowledge,
+                  hiddenNamesOf(loaded.meta.rules),
+                  loaded.participants
+              ),
+          }
+        : battle;
 }
 
 /** Read path: the normalisations a no-op mutation would get, without a request, rate limit or write. */

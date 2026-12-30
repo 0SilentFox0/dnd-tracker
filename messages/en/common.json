@@ -273,9 +273,6 @@
     "createFailed": "Failed to create",
     "updateFailed": "Failed to update",
     "saveFailed": "Failed to save",
-    "preview": "Preview",
-    "previewTitle": "As players see it",
-    "more": "More actions",
     "playerView": "How players see it",
     "titleRequired": "Enter a title",
     "noteRequired": "Add a note",
@@ -323,9 +320,6 @@
       "badType": "Use a JPEG, PNG, WebP or GIF image",
       "tooLarge": "The image is larger than 15 MB",
       "failed": "Couldn't update the photo"
-    },
-    "sections": {
-      "account": "Account"
     }
   },
   "notificationCenter": {

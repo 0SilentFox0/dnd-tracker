@@ -6,6 +6,7 @@ import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { advanceGameClock } from '@/lib/server/campaigns/game-clock';
 import { lockCampaignRow } from '@/lib/server/campaigns/lock';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
+import { REST_LOG_KIND } from '@/lib/server/characters/core/rest-handler';
 import type { UtilityCastPlan } from '@/lib/server/characters/core/utility-cast/plan';
 import { planRestBenefit } from '@/lib/server/characters/core/utility-cast/rest';
 import { patchesByCharacter } from '@/lib/server/characters/core/utility-cast/targets';
@@ -113,6 +114,20 @@ export async function commitUtilityCast(
                 : CharacterLogKind.SPELL_CAST,
             data: log,
         },
+        // the rest the spell grants: a later switch of payment must see it
+        ...(rest?.ids ?? [])
+            .filter(
+                (id) =>
+                    !(id === character.id ? current : rows.get(id)?.resources)
+                        ?.dead
+            )
+            .map((characterId) => ({
+                campaignId: character.campaignId,
+                characterId,
+                actorUserId: access.userId,
+                kind: REST_LOG_KIND.short,
+                data: { spell: spell.name },
+            })),
     ]);
 
     const moved =
@@ -333,9 +348,7 @@ async function writeResources(
         : scalesAfterCast;
 
     const paid = (sheet: CharacterResources) =>
-        before.spellcasting.layer
-            ? pay(before, after, sheet, planned)
-            : sheet;
+        before.spellcasting.layer ? pay(before, after, sheet, planned) : sheet;
 
     paid(current);
 

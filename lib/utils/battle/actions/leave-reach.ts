@@ -26,6 +26,7 @@ import {
 } from '@/lib/utils/battle/grid';
 import { baseMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { cellsConnected } from '@/lib/utils/battle/grid/obstacles/edges';
+import { namedStrike } from '@/lib/utils/battle/log/mechanic-lines';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
@@ -127,7 +128,13 @@ function strike(walk: Walk, foeId: string, request: FreeStrikeRequest): void {
         label: 'opportunity',
     });
 
-    walk.actions.push(battleAction);
+    walk.actions.push(
+        namedStrike(battleAction, 'freeStruckBy', {
+            rules: input.rules,
+            owner: foe,
+            ability: request.ability,
+        })
+    );
     walk.melee.delete(foeId);
 }
 

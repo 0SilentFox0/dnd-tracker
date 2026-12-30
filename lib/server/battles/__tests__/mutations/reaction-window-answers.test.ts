@@ -17,7 +17,7 @@ import {
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { EXPIRE_SKEW_MS } from '@/lib/server/battles/mutations/counter-window/answer';
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
+import { serverCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-default';
 import { reactionAbility } from '@/lib/utils/battle/reaction/__tests__/helpers';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 
@@ -235,7 +235,7 @@ describe('when the reaction window closes', () => {
     it('an unexpected failure is not swallowed as a closed window', async () => {
         const { ctx, pending } = await alone();
 
-        const broken = createCounterWindowMutation({
+        const broken = serverCounterWindowMutation({
             attack: async () => {
                 throw new TypeError('boom');
             },
@@ -259,10 +259,13 @@ describe('what the table learns from an answer', () => {
             spellcasting: wizardOf().spellcasting,
         });
 
-        const { ctx, pending } = await openShieldWindow([foe(), dmWizard, guard()], {
-            ...HIT,
-            targetId: 'dmwiz',
-        });
+        const { ctx, pending } = await openShieldWindow(
+            [foe(), dmWizard, guard()],
+            {
+                ...HIT,
+                targetId: 'dmwiz',
+            }
+        );
 
         const { windowId } = pending.shown;
 

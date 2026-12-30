@@ -1,12 +1,14 @@
 import { withoutEntry } from './queue';
 import { refundStrike } from './strike-refund';
 
+import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { AbilityRunContext } from '@/lib/utils/abilities/engine/core/types';
 import {
     counterStrike,
     type CounterStrikeInput,
 } from '@/lib/utils/battle/attack/counter-strike';
 import type { EnteredStrike } from '@/lib/utils/battle/attack/server-attack';
+import { namedStrike } from '@/lib/utils/battle/log/mechanic-lines';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle/actions';
@@ -45,7 +47,13 @@ export function resolveStrike(
     return answer
         ? {
               participants: answer.participants,
-              actions: [answer.battleAction],
+              actions: [
+                  namedStrike(answer.battleAction, 'struckBy', {
+                      rules: ctx.rules,
+                      owner: findParticipant(ps, strike.ownerId),
+                      ability: strike.ability,
+                  }),
+              ],
               sceneState: answer.sceneState,
           }
         : {

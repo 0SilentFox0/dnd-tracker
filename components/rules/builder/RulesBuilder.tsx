@@ -1,9 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+import dynamic from 'next/dynamic';
 
 import { CORE_EDITORS } from '../editors';
-import { ConversionDialog } from '../magic/ConversionDialog';
 import { useMechanicText } from '../mechanic-text';
 import { RulesChangesContext } from '../RulesChanges';
 import { RulesPathsProvider, rulesSlotsOf } from '../RulesPaths';
@@ -13,6 +13,10 @@ import { ErrorState } from '@/components/common/states';
 import { RulesRouteSkeleton } from '@/components/rules/skeleton/RulesRouteSkeleton';
 import { systemUiOf } from '@/components/systems';
 import { type RulesFormState, useRulesForm } from '@/lib/hooks/rules-form';
+import type {
+    EnemyChoice,
+    EnemyChoiceState,
+} from '@/lib/hooks/rules-simulation';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { MechanicKey } from '@/lib/utils/rules';
 import { buildGroupViews } from '@/lib/utils/rules/builder/group-view';
@@ -31,6 +35,12 @@ import {
     moduleToggles,
 } from '@/lib/utils/rules/systems/catalog';
 
+// `loading` gives it a Suspense boundary of its own, else the whole page hides
+const ConversionDialog = dynamic(
+    () => import('../magic/ConversionDialog').then((m) => m.ConversionDialog),
+    { loading: () => null }
+);
+
 /** One draft for the dashboard and every group page: it lives in the layout, so navigating keeps unsaved changes */
 export function RulesBuilderProvider({
     campaignId,
@@ -42,6 +52,12 @@ export function RulesBuilderProvider({
     const text = useMechanicText();
 
     const t = useTranslator('rules');
+
+    const [enemies, setEnemies] = useState<EnemyChoice>({
+        source: 'auto',
+        battleId: '',
+        picks: [],
+    });
 
     const rules = useRulesForm(campaignId, {
         keeps: (url) =>
@@ -56,7 +72,12 @@ export function RulesBuilderProvider({
     if (rules.isLoading || !rules.form) return <RulesRouteSkeleton />;
 
     return (
-        <Loaded campaignId={campaignId} rules={rules} form={rules.form}>
+        <Loaded
+            campaignId={campaignId}
+            rules={rules}
+            form={rules.form}
+            enemyChoice={{ value: enemies, set: setEnemies }}
+        >
             {children}
         </Loaded>
     );
@@ -66,11 +87,13 @@ function Loaded({
     campaignId,
     rules,
     form,
+    enemyChoice,
     children,
 }: {
     campaignId: string;
     rules: ReturnType<typeof useRulesForm>;
     form: RulesFormState;
+    enemyChoice: EnemyChoiceState;
     children: ReactNode;
 }) {
     const t = useTranslator('rules');
@@ -128,6 +151,7 @@ function Loaded({
 
     const value: RulesBuilder = {
         campaignId,
+        enemyChoice,
         rules,
         form,
         active,
@@ -158,7 +182,9 @@ function Loaded({
                     }}
                 >
                     {children}
-                    <ConversionDialog request={rules.conversion} />
+                    {rules.conversion.data && (
+                        <ConversionDialog request={rules.conversion} />
+                    )}
                 </RulesPathsProvider>
             </RulesChangesContext.Provider>
         </BuilderContext.Provider>
