@@ -1,9 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 
 import { CORE_EDITORS } from '../editors';
-import { ConversionDialog } from '../magic/ConversionDialog';
 import { useMechanicText } from '../mechanic-text';
 import { RulesChangesContext } from '../RulesChanges';
 import { RulesPathsProvider, rulesSlotsOf } from '../RulesPaths';
@@ -26,6 +26,10 @@ import {
     composition,
     moduleToggles,
 } from '@/lib/utils/rules/systems/catalog';
+
+const ConversionDialog = dynamic(() =>
+    import('../magic/ConversionDialog').then((m) => m.ConversionDialog)
+);
 
 /** One draft for the dashboard and every group page: it lives in the layout, so navigating keeps unsaved changes */
 export function RulesBuilderProvider({
@@ -146,7 +150,9 @@ function Loaded({
                     }}
                 >
                     {children}
-                    <ConversionDialog request={rules.conversion} />
+                    {rules.conversion.data && (
+                        <ConversionDialog request={rules.conversion} />
+                    )}
                 </RulesPathsProvider>
             </RulesChangesContext.Provider>
         </BuilderContext.Provider>

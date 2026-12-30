@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -10,7 +11,6 @@ import { RULES_PAGE_CLASS } from './frame';
 import { GroupCard } from './GroupCard';
 import { LazyConflictSummary } from './LazyConflictSummary';
 import { RulesUnsavedStrip } from './RulesSaveBar';
-import { RulesSearchResults } from './RulesSearchResults';
 import { SimulatorButton } from './SimulatorButton';
 
 import { ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
@@ -20,6 +20,10 @@ import { LazyPresetMenu } from '@/components/rules/presets/LazyPresetMenu';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
+
+const RulesSearchResults = dynamic(() =>
+    import('./RulesSearchResults').then((m) => m.RulesSearchResults)
+);
 
 /** Groups drawn as a slim card without art */
 const isWide = (group: RulesGroup) =>
