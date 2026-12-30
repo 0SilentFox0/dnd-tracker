@@ -1,6 +1,7 @@
 import { canPay } from '@/lib/utils/battle/economy/access';
 import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import { castableByGrant } from '@/lib/utils/battle/flows/spell/grants';
+import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { spellActionNotes } from '@/lib/utils/battle/view/dock/action-price';
 import { canPayFor } from '@/lib/utils/battle/view/dock/hero';
@@ -20,10 +21,11 @@ export function quickCast(
     const granted = !!spell.grantKey || castableByGrant(hero, spell.id);
 
     return {
-        // without a mark the slots are checked by the book, as before
+        // without a mark or an own pay the slots are checked by the book, as before
         affordable:
             canPay(hero, costOfSpell(spell), rules) &&
-            (!layerOf(hero) || canPayFor(hero, spell, rules)),
+            ((!layerOf(hero) && !ownPayOf(rules, spell)) ||
+                canPayFor(hero, spell, rules)),
         price,
         reason:
             reason ??

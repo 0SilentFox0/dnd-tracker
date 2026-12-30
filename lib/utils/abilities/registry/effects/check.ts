@@ -130,7 +130,8 @@ export function settleCheck(
                       passed ||
                       !(
                           i.effect.failure?.length ||
-                          i.effect.criticalFailure?.length
+                          (degree !== undefined &&
+                              i.effect.criticalFailure?.length)
                       )
                           ? 'success'
                           : 'fail',

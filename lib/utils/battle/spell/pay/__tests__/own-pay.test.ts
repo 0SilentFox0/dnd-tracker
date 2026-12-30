@@ -26,6 +26,7 @@ import {
     spellPriceTag,
     testFailLine,
 } from '@/lib/utils/battle/view/magic';
+import { quickCast } from '@/lib/utils/battle/view/quick-cast';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
@@ -34,6 +35,7 @@ import {
 } from '@/lib/utils/rules/magic-layers/convert/reserve';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import type { BattleParticipant } from '@/types/battle';
+import type { BookSpell } from '@/types/content/spells';
 
 vi.mock('@/lib/utils/rules/systems/lookup', async (importOriginal) => ({
     ...(await importOriginal<object>()),
@@ -196,6 +198,22 @@ describe.each(CASES)('own pay under %s, shortfall %s', (payment, shortfall) => {
         expect(spellCounter(rules, p, own)).toBeUndefined();
         expect(payBlockReason(rules, hero(rules, 0), own)).toBeUndefined();
         expect(testFailLine(rules, p, own, undefined)).toBeUndefined();
+    });
+});
+
+describe('the quick card', () => {
+    const card = { ...own, cost: 'action' } as unknown as BookSpell;
+
+    it.each([
+        [2, true],
+        [0, false],
+    ])('with %s points of the pool is live: %s', (edge, affordable) => {
+        const rules = withLayers({ payment: 'system' });
+
+        const p = hero(rules, edge);
+
+        expect(p.spellcasting.layer).toBeUndefined();
+        expect(quickCast(p, card, rules).affordable).toBe(affordable);
     });
 });
 

@@ -129,6 +129,27 @@ describe('the four branches of a check', () => {
         expect(healed(1).hp).toBe(2);
     });
 
+    it('counts a critical failure alone only with degrees', () => {
+        const critical = {
+            ...CHECK,
+            scale: 'nerve',
+            failure: undefined,
+        };
+
+        const settled = () =>
+            runAbilities(
+                [makeParticipant({ id: 'a', abilities: [abilityOf(critical)] })],
+                { type: 'turnStart', actorId: 'a' },
+                { round: 1, rng: () => 0, rules: DEFAULT_RULES }
+            ).participants[0]!.battleData.settledChecks;
+
+        expect(settled()).toEqual([{ scale: 'nerve', result: 'success' }]);
+
+        useDegrees(() => 0);
+
+        expect(settled()).toEqual([{ scale: 'nerve', result: 'fail' }]);
+    });
+
     it('names the degree in the log only where there is one', () => {
         expect(healed(20).log).not.toContain('degree');
 

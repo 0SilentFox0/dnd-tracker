@@ -216,6 +216,7 @@ function spellChecks({
                 bypassCost ||
                     spells.some((s) => s.level === level && !!grantOf(s))
             ),
+        ownPaid: (s: BookSpell) => !!ownPayOf(scene.battle.rules, s),
         noSlot: (s: BookSpell) =>
             (!canSlot(s) ||
                 (!!caster && !!layerOf(caster)) ||

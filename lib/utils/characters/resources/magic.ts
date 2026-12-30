@@ -110,7 +110,8 @@ export function resourcesAfterCast(
     before: BattleParticipant,
     after: BattleParticipant,
     r: CharacterResources,
-    planned?: CharacterResources
+    planned?: CharacterResources,
+    stored: (key: string) => boolean = isMagicPool
 ): CharacterResources {
     const changed = () =>
         new ContentError(API_ERRORS.MAGIC_POOL_CHANGED, 409);
@@ -120,7 +121,7 @@ export function resourcesAfterCast(
     let spentFromPools = false;
 
     for (const [key, pool] of Object.entries(after.battleData.pools ?? {})) {
-        if (!isMagicPool(key) || pool.volatile) continue;
+        if (!stored(key) || pool.volatile) continue;
 
         const spent = usedOf(after, key) - usedOf(before, key);
 

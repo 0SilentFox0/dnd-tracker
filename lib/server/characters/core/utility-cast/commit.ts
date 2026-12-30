@@ -22,6 +22,7 @@ import { writeCharacterLog } from '@/lib/server/characters/log';
 import { assertSamePayment } from '@/lib/server/characters/payment-guard';
 import { ContentError, toJsonInput } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
+import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
 import {
     resourcesAfterCast,
@@ -35,6 +36,7 @@ import {
     upsertSheetEffect,
     withoutConcentrationOf,
 } from '@/lib/utils/characters/sheet-effects/read';
+import { isPersistedPool } from '@/lib/utils/items/pools';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/fields/utility-effects';
 import type { CharacterResources } from '@/types/characters/state';
@@ -312,7 +314,7 @@ function hookPatches(
 
 async function writeResources(
     tx: Prisma.TransactionClient,
-    { gate: { access, character }, payment }: UtilityCastPlan,
+    { gate: { access, character }, payment, spell }: UtilityCastPlan,
     { rows, current }: LockedCast,
     change: {
         slotsSpent: Record<string, number> | undefined;
@@ -342,13 +344,28 @@ async function writeResources(
 
     const planned = readResources(character.resources);
 
-    // a scale kept between battles is written even where nothing else is
-    const pay = access.campaign.rules.outOfCombat.persistResources
-        ? resourcesAfterCast
-        : scalesAfterCast;
+    const { persistResources } = access.campaign.rules.outOfCombat;
 
-    const paid = (sheet: CharacterResources) =>
-        before.spellcasting.layer ? pay(before, after, sheet, planned) : sheet;
+    // the base's own pool is not a magic one and is spent with or without a layer
+    const own = persistResources && !!ownPayOf(access.campaign.rules, spell);
+
+    // a scale kept between battles is written even where nothing else is
+    const pay = persistResources ? resourcesAfterCast : scalesAfterCast;
+
+    const paid = (sheet: CharacterResources) => {
+        if (own)
+            return resourcesAfterCast(
+                before,
+                after,
+                sheet,
+                planned,
+                isPersistedPool
+            );
+
+        return before.spellcasting.layer
+            ? pay(before, after, sheet, planned)
+            : sheet;
+    };
 
     paid(current);
 
