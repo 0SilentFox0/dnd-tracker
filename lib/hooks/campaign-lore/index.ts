@@ -5,3 +5,5 @@ export {
     useCampaignLoreDraft,
     useCampaignLoreSaving,
 } from './useCampaignLoreDraft';
+export { useLoreBookLink } from './useLoreBookLink';
+export { useLoreChapters } from './useLoreChapters';

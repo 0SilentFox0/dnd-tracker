@@ -120,9 +120,54 @@ function RuleSystemCard() {
     );
 }
 
-export function RuleGroupPage({ group }: { group: RulesGroup }) {
+function GroupHeader({ group }: { group: RulesGroup }) {
     const t = useTranslations('rulesBuilder');
 
+    const { campaignId } = useRulesBuilder();
+
+    const Icon = GROUP_ICONS[group];
+
+    return (
+        <header className="space-y-3">
+            <nav
+                aria-label={t('page.title')}
+                className="flex items-center gap-1.5 text-base text-hud-muted"
+            >
+                <ChevronLeft aria-hidden className="size-4" />
+                <Link
+                    href={`/campaigns/${campaignId}/dm/rules`}
+                    className="hover:text-hud-ink"
+                >
+                    {t('page.title')}
+                </Link>
+                <span aria-hidden>›</span>
+                <span aria-current="page" className="text-hud-ink">
+                    {t(`groups.${group}`)}
+                </span>
+            </nav>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex min-w-0 items-center gap-4">
+                    <Icon
+                        aria-hidden
+                        strokeWidth={1.25}
+                        className="size-14 shrink-0 text-hud-accent-fg"
+                    />
+                    <div className="min-w-0">
+                        <h1 className={cn(ART_TITLE_CLASS, 'text-4xl')}>
+                            {t(`groups.${group}`)}
+                        </h1>
+                        <p className="mt-1 text-lg text-hud-muted">
+                            {t(`groups.${group}Hint`)}
+                        </p>
+                    </div>
+                </div>
+                <RulesSaveActions status />
+            </div>
+        </header>
+    );
+}
+
+export function RuleGroupPage({ group }: { group: RulesGroup }) {
     const tc = useTranslations('common');
 
     const { campaignId, views } = useRulesBuilder();
@@ -147,48 +192,11 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
 
     if (!view) notFound();
 
-    const Icon = GROUP_ICONS[group];
-
     const picked = section !== null;
 
     return (
         <HudPage width="wide" className={RULES_PAGE_CLASS}>
-            <header className="space-y-3">
-                <nav
-                    aria-label={t('page.title')}
-                    className="flex items-center gap-1.5 text-base text-hud-muted"
-                >
-                    <ChevronLeft aria-hidden className="size-4" />
-                    <Link
-                        href={`/campaigns/${campaignId}/dm/rules`}
-                        className="hover:text-hud-ink"
-                    >
-                        {t('page.title')}
-                    </Link>
-                    <span aria-hidden>›</span>
-                    <span aria-current="page" className="text-hud-ink">
-                        {t(`groups.${group}`)}
-                    </span>
-                </nav>
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="flex min-w-0 items-center gap-4">
-                        <Icon
-                            aria-hidden
-                            strokeWidth={1.25}
-                            className="size-14 shrink-0 text-hud-accent-fg"
-                        />
-                        <div className="min-w-0">
-                            <h1 className={cn(ART_TITLE_CLASS, 'text-4xl')}>
-                                {t(`groups.${group}`)}
-                            </h1>
-                            <p className="mt-1 text-lg text-hud-muted">
-                                {t(`groups.${group}Hint`)}
-                            </p>
-                        </div>
-                    </div>
-                    <RulesSaveActions status />
-                </div>
-            </header>
+            <GroupHeader group={group} />
             <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_20rem]">
                 <div
                     className={cn(

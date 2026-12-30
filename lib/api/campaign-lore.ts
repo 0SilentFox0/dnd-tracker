@@ -8,4 +8,4 @@ export const getCampaignLore = (campaignId: string) =>
 export const saveCampaignLore = (
     campaignId: string,
     data: CampaignLoreUpdate
-) => campaignPatch<CampaignLore>(campaignId, '/lore', data);
+) => campaignPatch<Pick<CampaignLore, 'version'>>(campaignId, '/lore', data);

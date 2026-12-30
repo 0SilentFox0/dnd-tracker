@@ -5,12 +5,19 @@ import { useQuery } from '@tanstack/react-query';
 import { campaignLoreKeys } from './keys';
 
 import { getCampaignLore } from '@/lib/api/campaign-lore';
-import { LOCATION_PAGE_STALE_MS } from '@/lib/constants/campaign/world';
 
-export function useCampaignLore(campaignId: string) {
+/** Read anew by every editor before it seeds its draft: two DMs may write the same lore. */
+export function useCampaignLore(
+    campaignId: string,
+    { enabled }: { enabled: boolean }
+) {
     return useQuery({
         queryKey: campaignLoreKeys.detail(campaignId),
         queryFn: () => getCampaignLore(campaignId),
-        staleTime: LOCATION_PAGE_STALE_MS,
+        enabled,
+        staleTime: 0,
+        refetchOnMount: 'always',
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
     });
 }

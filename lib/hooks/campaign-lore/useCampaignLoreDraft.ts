@@ -29,8 +29,11 @@ export function useCampaignLoreDraft(campaignId: string, lore: CampaignLore) {
 
     const { mutateAsync: save } = useMutation({
         mutationKey: campaignLoreKeys.save(campaignId),
-        mutationFn: (update: CampaignLoreUpdate) =>
-            saveCampaignLore(campaignId, update),
+        mutationFn: async (update: CampaignLoreUpdate) => {
+            const { version } = await saveCampaignLore(campaignId, update);
+
+            return { chapters: update.chapters, version };
+        },
     });
 
     const io = useMemo(() => {

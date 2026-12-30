@@ -6,8 +6,10 @@ import {
     LORE_TEMPLATES,
     LORE_TITLE_MAX,
 } from '@/lib/constants/campaign/lore';
-import { richDocSchemaWith } from '@/lib/schemas/campaign/scenario';
-import { hostedImageOk } from '@/lib/server/profiles/profile-schema';
+import {
+    hostedImageOk,
+    richDocSchemaWith,
+} from '@/lib/schemas/campaign/scenario';
 
 const chapterSchema = z
     .object({

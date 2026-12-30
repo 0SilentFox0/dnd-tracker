@@ -43,7 +43,8 @@ export function patchCampaignLoreHandler(req: Request, campaignId: string) {
         );
 
         return saved
-            ? NextResponse.json(saved)
+            ? // the sender has the chapters: they are not sent back
+              NextResponse.json({ version: saved.version })
             : errorResponse(API_ERRORS.LORE_CONFLICT, 409);
     });
 }

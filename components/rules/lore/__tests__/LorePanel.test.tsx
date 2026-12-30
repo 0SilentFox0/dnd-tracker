@@ -72,7 +72,6 @@ beforeEach(() => {
     api.get.mockReset().mockResolvedValue(fresh());
     api.save.mockReset().mockImplementation(
         async (_id: string, update: CampaignLoreUpdate) => ({
-            chapters: update.chapters,
             version: update.expectedVersion + 1,
         })
     );
@@ -101,9 +100,10 @@ const open = async () => {
     return { leave: () => view.rerender(tree(false)) };
 };
 
+// `hidden`: an open dialog hides the panel behind it from the roles
 const rows = () =>
-    within(screen.getByRole('navigation'))
-        .getAllByRole('button')
+    within(screen.getByRole('navigation', { hidden: true }))
+        .getAllByRole('button', { hidden: true })
         .map((el) => el.textContent);
 
 const sent = () =>

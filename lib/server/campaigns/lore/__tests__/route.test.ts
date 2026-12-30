@@ -25,7 +25,8 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedLorePath: m.ownedPath,
 }));
-vi.mock('@/lib/utils/common/image-url', () => ({
+vi.mock('@/lib/utils/common/image-url', async (original) => ({
+    ...(await original<object>()),
     isHostedOnProjectStorage: (url: string) => url.startsWith('https://cdn/'),
     isBundledStaticAsset: () => false,
 }));
@@ -103,10 +104,7 @@ describe('/api/campaigns/[id]/lore', () => {
     it('creates the row on the first save', async () => {
         const res = await patch([chapter('a')], 0);
 
-        expect(await res.json()).toEqual({
-            chapters: [chapter('a')],
-            version: 1,
-        });
+        expect(await res.json()).toEqual({ version: 1 });
         expect(m.create.mock.calls[0][0].data.campaignId).toBe('c1');
     });
 

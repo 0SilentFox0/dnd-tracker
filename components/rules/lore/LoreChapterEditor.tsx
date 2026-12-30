@@ -7,18 +7,20 @@ import { LazyRichPageEditor } from '@/components/rich-page/LazyRichPageEditor';
 import { Button } from '@/components/ui/button';
 import { DraftInput } from '@/components/ui/draft-input';
 import { LORE_TITLE_MAX } from '@/lib/constants/campaign/lore';
-import { useRichPageImage } from '@/lib/hooks/world';
+import type { useRichPageImage } from '@/lib/hooks/world';
 import type { LoreChapter } from '@/types/campaign/lore';
 import type { RichDoc } from '@/types/campaign/scenario';
 
 export function LoreChapterEditor({
     campaignId,
+    image,
     chapter,
     title,
     position,
     actions,
 }: {
     campaignId: string;
+    image: ReturnType<typeof useRichPageImage>;
     chapter: LoreChapter;
     /** The shown one: `chapter.title` is empty on a template chapter nobody renamed */
     title: string;
@@ -31,8 +33,6 @@ export function LoreChapterEditor({
     };
 }) {
     const t = useTranslations('ruleBook.lore');
-
-    const image = useRichPageImage(campaignId, 'campaignLore');
 
     const { template } = chapter;
 
@@ -75,6 +75,7 @@ export function LoreChapterEditor({
                     variant="ghost"
                     size="icon"
                     aria-label={t('editor.remove')}
+                    disabled={image.uploading}
                     onClick={actions.remove}
                 >
                     <Trash2 aria-hidden />

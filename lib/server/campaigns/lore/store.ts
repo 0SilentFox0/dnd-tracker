@@ -1,7 +1,8 @@
 import { LORE_TEMPLATES } from '@/lib/constants/campaign/lore';
 import { prisma } from '@/lib/db';
 import type { Translator } from '@/lib/i18n/translate/translator';
-import { fromJson, jsonContentInput } from '@/lib/utils/common/records/json';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { jsonContentInput } from '@/lib/utils/common/records/json';
 import { EMPTY_DOC, isDocEmpty, stripSecrets } from '@/lib/utils/scenario/doc';
 import type { CampaignLore, LoreChapter } from '@/types/campaign/lore';
 import type { BookLoreChapter } from '@/types/rule-book';
@@ -16,6 +17,12 @@ const emptyLore = (): CampaignLore => ({
     version: 0,
 });
 
+const isStoredChapters = (value: unknown): value is LoreChapter[] =>
+    Array.isArray(value) &&
+    value.every(
+        (c) => isRecord(c) && typeof c.id === 'string' && isRecord(c.doc)
+    );
+
 export async function readCampaignLore(
     campaignId: string
 ): Promise<CampaignLore> {
@@ -24,11 +31,8 @@ export async function readCampaignLore(
         select: { chapters: true, version: true },
     });
 
-    return row
-        ? {
-              chapters: fromJson<LoreChapter[]>(row.chapters),
-              version: row.version,
-          }
+    return row && isStoredChapters(row.chapters)
+        ? { chapters: row.chapters, version: row.version }
         : emptyLore();
 }
 

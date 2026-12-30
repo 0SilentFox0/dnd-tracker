@@ -21,12 +21,14 @@ export function LoreChapterList({
     chapters,
     selectedId,
     titleOf,
+    locked,
     onSelect,
     onAdd,
 }: {
     chapters: LoreChapter[];
     selectedId: string | undefined;
     titleOf: (chapter: LoreChapter) => string;
+    locked: boolean;
     onSelect: (id: string) => void;
     onAdd: (template?: LoreTemplate) => void;
 }) {
@@ -50,6 +52,7 @@ export function LoreChapterList({
                                         ? 'true'
                                         : undefined
                                 }
+                                disabled={locked && chapter.id !== selectedId}
                                 onClick={() => onSelect(chapter.id)}
                                 className={cn(
                                     'w-full justify-start border border-transparent text-left text-base text-hud-muted',
@@ -72,7 +75,7 @@ export function LoreChapterList({
                         variant="outline"
                         size="sm"
                         className="w-full"
-                        disabled={chapters.length >= LORE_CHAPTERS_MAX}
+                        disabled={locked || chapters.length >= LORE_CHAPTERS_MAX}
                     >
                         <Plus aria-hidden />
                         {t('editor.add')}
