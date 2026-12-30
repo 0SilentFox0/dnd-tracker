@@ -107,6 +107,11 @@ export function Breadcrumbs() {
             continue;
         }
 
+        // a rules group names itself on its page, and "world" here would read as the world map
+        if (allSegments[i - 1] === 'rules' && allSegments[i - 2] === 'dm') {
+            continue;
+        }
+
         // the home icon is the "campaigns" crumb
         if (segment === 'campaigns' && i === 0 && !isLastSegment) {
             previousDisplaySegment = segment;
@@ -126,6 +131,8 @@ export function Breadcrumbs() {
         crumbs[crumbs.length - 1].label = t('notFound');
 
     if (crumbs.length === 0) return null;
+
+    crumbs[crumbs.length - 1].isLast = true;
 
     const homeCrumb = allSegments[0] !== 'campaigns' || allSegments.length > 1;
 
