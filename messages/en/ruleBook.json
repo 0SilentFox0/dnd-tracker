@@ -362,8 +362,8 @@
       "autosave": "Saves by itself · {state}",
       "hasSecret": "Holds a secret",
       "hidden": {
-          "empty": "empty, hidden from players",
-          "secretOnly": "only secrets, hidden from players"
+        "empty": "empty, hidden from players",
+        "secretOnly": "only secrets, hidden from players"
       },
       "chapters": "Chapters",
       "add": "Add chapter",

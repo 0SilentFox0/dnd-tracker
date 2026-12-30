@@ -26,8 +26,7 @@ body:has(.rb-screen) [data-toasts] { top: 56px; bottom: auto; }
 .rb-search[data-open] > div { flex: 1; background: var(--hud-panel-2); border-radius: 8px; }
 .rb-search[data-open] > .rb-search-open { margin: 0; background: var(--hud-panel-2); }
 .rb-hits { position: absolute; top: calc(100% + 6px); right: 0; width: max(100%, 280px); max-width: calc(100vw - 16px); padding: 6px; border: 1px solid var(--book-gold); border-radius: 8px; background: var(--book-inset); color: var(--book-inset-ink); box-shadow: 0 16px 40px rgb(0 0 0 / .6); }
-.rb-hit { display: flex; width: 100%; height: auto; min-height: 40px; justify-content: space-between; gap: 12px; color: inherit; text-align: left; white-space: normal; }
-.rb-hit { flex-direction: column; align-items: stretch; gap: 2px; padding-block: 6px; }
+.rb-hit { display: flex; flex-direction: column; align-items: stretch; width: 100%; height: auto; min-height: 40px; gap: 2px; padding-block: 6px; color: inherit; text-align: left; white-space: normal; }
 .rb-hit-head { display: flex; justify-content: space-between; gap: 12px; }
 .rb-hit small { flex: none; color: var(--book-gold-ink); }
 .rb-hit-snippet { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 14px; font-weight: 400; line-height: 1.3; opacity: .85; }

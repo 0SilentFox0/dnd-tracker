@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react';
 
 import { useNavigateFresh } from '@/lib/hooks/common';
 import type { DraftState } from '@/lib/hooks/common/save/useVersionedDraft';
+import { addressOf } from '@/lib/utils/rule-book/address';
 
 /** The link to the book players see; the book is read on the server, so the text lands first. */
 export function useLoreBookLink(
@@ -15,9 +16,7 @@ export function useLoreBookLink(
 ) {
     const navigate = useNavigateFresh();
 
-    const chapter = chapterId ? `/${chapterId}` : '';
-
-    const href = `/campaigns/${campaignId}/rules?view=player#book-lore${chapter}`;
+    const href = `/campaigns/${campaignId}/rules?view=player${addressOf('lore', chapterId)}`;
 
     const onClick = (e: MouseEvent) => {
         if (state === 'saved' || state === 'conflict') return;
