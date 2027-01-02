@@ -112,6 +112,16 @@ describe.each(['static', 'nonce'] as const)('the %s policy', (kind) => {
             'https://raw.githubusercontent.com/mbround18/vtt-maps/main/a.uvtt',
         ],
         ['connect-src', 'an image embedded in UVTT', 'data:image/png;base64,A'],
+        [
+            'connect-src',
+            'Google Analytics',
+            'https://region1.google-analytics.com/g/collect',
+        ],
+        [
+            'script-src',
+            'Google Tag Manager',
+            'https://www.googletagmanager.com/gtm.js',
+        ],
         ['media-src', 'storage audio', 'https://proj.supabase.co/a.mp3'],
         ['media-src', 'a recorded sound', 'blob:https://critnest.com/1'],
         ['media-src', 'the silent unlock clip', 'data:audio/wav;base64,A'],

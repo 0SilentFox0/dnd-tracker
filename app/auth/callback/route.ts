@@ -5,6 +5,7 @@ import { getRedirectOrigin } from './redirect-origin';
 
 import { RESET_PASSWORD_PATH } from '@/lib/constants/platform/auth';
 import { finishSignIn } from '@/lib/server/auth/post-sign-in';
+import { markGoogleSignUp } from '@/lib/server/auth/sign-up-event';
 import { createClient } from '@/lib/supabase/server';
 import { safeNextPath } from '@/lib/utils/auth';
 
@@ -75,6 +76,8 @@ export async function GET(request: Request) {
         const res = NextResponse.redirect(`${origin}${next}`);
 
         await finishSignIn(user, request, res);
+
+        if (!recovery) markGoogleSignUp(user, request, res);
 
         return res;
     } catch (error) {

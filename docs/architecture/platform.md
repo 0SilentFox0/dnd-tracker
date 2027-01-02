@@ -227,3 +227,7 @@ Route-скелетон повторює структуру реальної ст
 ## Типи й тести: памʼять
 
 `pnpm typecheck` (`scripts/shared/typecheck.ts`) перевіряє одну програму з `tsconfig.json` пʼятьма частинами по черзі, кожна в окремому процесі з купою 6 ГБ; у CI це матриця з пʼяти job. Один процес `tsc` на весь проєкт потребує понад 7 ГБ: pre-push лишає його з купою 12 ГБ. Скрипти `test`, `test:run`, `test:changed`, `test:related` запускають node з купою 8 ГБ, інакше головний процес vitest падає з OOM після підсумку.
+
+## Product events (Google Tag Manager)
+
+`trackEvent` (`lib/analytics/events.ts`) sends `sign_up` (`method`: `email`/`google`) and `campaign_create`. It does nothing without `NEXT_PUBLIC_GTM_ID` or the cookie `cn_consent=granted`, which the marketing site's banner writes. GTM loads with the first event, not on page load, and gets only the first path segment as `page_location`: full URLs hold invite codes and tokens. A sign-up followed by a redirect travels in the short-lived cookie `cn_signup` (`markGoogleSignUp` in the auth callback, `rememberSignUp` in the form) and is reported by `PendingSignUpEvent` on the next page.

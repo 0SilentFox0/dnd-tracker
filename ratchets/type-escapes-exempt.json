@@ -2,6 +2,7 @@
     "components/abilities/fields/FieldRenderer.tsx#asNever": 1,
     "components/battle/map/tokens/MapToken.tsx#eslintDisable": 1,
     "components/layout/root-document.tsx#eslintDisable": 1,
+    "lib/analytics/events.ts#eslintDisable": 1,
     "lib/constants/campaign/world.ts#eslintDisable": 1,
     "lib/constants/platform/ai.ts#eslintDisable": 1,
     "lib/hooks/ai/chat/useAiChat.ts#jsonCast": 1,

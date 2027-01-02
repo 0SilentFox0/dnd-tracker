@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 
 import { useAccountSeed } from './useSessionUser';
 
+import { rememberSignUp, trackEvent } from '@/lib/analytics/events';
 import { localeApi } from '@/lib/api/locale';
 import {
     AFTER_SIGN_IN_PATH,
@@ -144,6 +145,8 @@ export function useEmailSignUp() {
     const signUp = async ({ displayName, email, password }: SignUpValues) => {
         let signedIn = false;
 
+        let created = false;
+
         const next = safeNextPath(searchParams.get('next'));
 
         const ok = await run(async () => {
@@ -157,6 +160,8 @@ export function useEmailSignUp() {
             });
 
             signedIn = !!data.session;
+            // a taken address answers with a fake user that has no identities
+            created = !!data.user?.identities?.length;
 
             return failure;
         });
@@ -165,10 +170,14 @@ export function useEmailSignUp() {
 
         // projects without email confirmation hand back a session right away
         if (signedIn) {
+            if (created) rememberSignUp('email');
+
             leaveAuthPage(next);
 
             return;
         }
+
+        if (created) trackEvent({ event: 'sign_up', method: 'email' });
 
         setSentTo(email);
     };

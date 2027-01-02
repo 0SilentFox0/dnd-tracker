@@ -4,6 +4,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import '@/app/globals.css';
 import '@/app/fonts.css';
+import { PendingSignUpEvent } from '@/components/analytics/PendingSignUpEvent';
 import { PlanUpsellListener } from '@/components/billing/PlanUpsellListener';
 import { HelpSearchGate } from '@/components/help/search/HelpSearchGate';
 import { HUD_PRELOAD_FONTS, hudFontClassName } from '@/components/hud';
@@ -73,6 +74,7 @@ export async function RootDocument({
                         </ThemeProvider>
                     </QueryProvider>
                 </ClientLocaleProvider>
+                {process.env.NEXT_PUBLIC_GTM_ID && <PendingSignUpEvent />}
                 {process.env.VERCEL === '1' && <Analytics />}
                 {process.env.VERCEL === '1' && <SpeedInsights />}
             </body>

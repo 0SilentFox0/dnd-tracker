@@ -100,6 +100,36 @@ describe('GET /auth/callback', () => {
         expect(await call('')).toBe('/sign-in?error=no_code');
     });
 
+    it.each([
+        ['a new Google user who accepted analytics', 'granted', 'google', 0, true],
+        ['no consent', 'denied', 'google', 0, false],
+        ['a returning Google user', 'granted', 'google', 3_600_000, false],
+        ['an email confirmation', 'granted', 'email', 0, false],
+    ])('sign-up mark: %s', async (_, consent, provider, age, marked) => {
+        vi.stubEnv('NEXT_PUBLIC_GTM_ID', 'GTM-TEST');
+        auth.getUser.mockResolvedValue({
+            data: {
+                user: {
+                    id: 'u1',
+                    app_metadata: { provider },
+                    created_at: new Date(Date.now() - age).toISOString(),
+                },
+            },
+            error: null,
+        });
+
+        const res = await GET(
+            new Request('http://app.test/auth/callback?code=c1', {
+                headers: { cookie: `cn_consent=${consent}` },
+            })
+        );
+
+        expect(
+            (res.headers.get('set-cookie') ?? '').includes('cn_signup=google')
+        ).toBe(marked);
+        vi.unstubAllEnvs();
+    });
+
     it('still signs in when the DB sync fails', async () => {
         ensureDbUser.mockRejectedValue(new Error('db down'));
 

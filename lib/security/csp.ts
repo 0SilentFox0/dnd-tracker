@@ -27,8 +27,12 @@ export const STATIC_CSP_ENFORCED = false;
 
 const isDev = process.env.NODE_ENV !== 'production';
 
-/** Scripts injected by our own code: the YouTube player API and the Pusher HTTP fallback */
-const SCRIPT_HOSTS = 'https://www.youtube.com https://js.pusher.com';
+/** Scripts injected by our own code: the YouTube player API, the Pusher HTTP fallback and Google Tag Manager */
+const SCRIPT_HOSTS =
+    'https://www.youtube.com https://js.pusher.com https://www.googletagmanager.com';
+
+const ANALYTICS =
+    'https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';
 
 /** Free battle maps of the catalog (lib/api/map-catalog.ts) */
 const MAP_CATALOG = 'https://raw.githubusercontent.com/mbround18/vtt-maps/';
@@ -95,7 +99,7 @@ const RESOURCES = [
     "img-src 'self' data: blob: https:",
     "media-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' data: https://*.supabase.co wss://*.supabase.co${mediaOrigin()} https://*.pusher.com wss://*.pusher.com${pusherOrigins()}${callOrigins()} ${MAP_CATALOG}`,
+    `connect-src 'self' data: https://*.supabase.co wss://*.supabase.co${mediaOrigin()} https://*.pusher.com wss://*.pusher.com${pusherOrigins()}${callOrigins()} ${MAP_CATALOG} ${ANALYTICS}`,
     "frame-src 'self' https://www.youtube-nocookie.com",
     "worker-src 'self' blob:",
     "object-src 'none'",

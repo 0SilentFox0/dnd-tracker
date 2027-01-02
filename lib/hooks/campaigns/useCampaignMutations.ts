@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { campaignKeys } from './keys';
 
+import { trackEvent } from '@/lib/analytics/events';
 import {
     createCampaign,
     deleteCampaign,
@@ -18,7 +19,10 @@ import type { CampaignRoleValue } from '@/lib/constants/campaign/campaigns';
 import { useCrudMutation } from '@/lib/hooks/common';
 
 export function useCreateCampaign() {
-    return useMutation({ mutationFn: createCampaign });
+    return useMutation({
+        mutationFn: createCampaign,
+        onSuccess: () => trackEvent({ event: 'campaign_create' }),
+    });
 }
 
 export function useJoinCampaign() {
